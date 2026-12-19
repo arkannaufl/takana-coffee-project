@@ -1,10 +1,14 @@
 <?php
 
+use App\Enums\Role;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Compro\DashboardController as ComproDashboardController;
+use App\Http\Controllers\Manager\DashboardController as ManagerDashboardController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Models\LoginNotification;
 use Illuminate\Support\Facades\Route;
 
@@ -13,9 +17,7 @@ Route::get('/', function () {
         return redirect()->route('login');
     }
 
-    return redirect()->route(
-        auth()->user()->role === 'admin' ? 'admin.dashboard' : 'dashboard',
-    );
+    return redirect()->route(Role::from(auth()->user()->role)->dashboardRoute());
 });
 
 Route::middleware('guest')->group(function (): void {
@@ -25,19 +27,23 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', function () {
-        $role = auth()->user()->role;
-
-        return match ($role) {
-            'admin' => redirect()->route('admin.dashboard'),
-            'manager' => redirect('/manager/dashboard'),
-            'staf' => redirect('/staff/dashboard'),
-            'admin_compro' => redirect('/compro/dashboard'),
-            default => abort(403),
-        };
+        return redirect()->route(Role::from(auth()->user()->role)->dashboardRoute());
     })->name('dashboard');
 
     Route::middleware('role:admin')->group(function (): void {
         Route::get('/admin/dashboard', DashboardController::class)->name('admin.dashboard');
+    });
+
+    Route::middleware('role:manager')->group(function (): void {
+        Route::get('/manager/dashboard', ManagerDashboardController::class)->name('manager.dashboard');
+    });
+
+    Route::middleware('role:staf')->group(function (): void {
+        Route::get('/staff/dashboard', StaffDashboardController::class)->name('staff.dashboard');
+    });
+
+    Route::middleware('role:admin_compro')->group(function (): void {
+        Route::get('/compro/dashboard', ComproDashboardController::class)->name('compro.dashboard');
     });
 
     Route::get('/profile', ProfileController::class)->name('profile');

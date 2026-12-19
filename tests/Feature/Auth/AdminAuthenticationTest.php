@@ -24,22 +24,6 @@ test('admin can login and access the admin dashboard', function () {
         ->assertSee('Dashboard Admin');
 });
 
-test('non admin account cannot login through admin authentication', function () {
-    $manager = User::factory()->create([
-        'role' => 'manager',
-        'division' => 'operasional',
-    ]);
-
-    $this->from('/login')->post('/login', [
-        'email' => $manager->email,
-        'password' => 'password',
-    ])
-        ->assertRedirect('/login')
-        ->assertSessionHasErrors('email');
-
-    $this->assertGuest();
-});
-
 test('authenticated non admin cannot access admin dashboard', function () {
     $manager = User::factory()->create([
         'role' => 'manager',

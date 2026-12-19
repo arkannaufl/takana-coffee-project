@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\LoginNotification;
 use Illuminate\Http\RedirectResponse;
@@ -16,11 +17,7 @@ class AuthenticatedSessionController extends Controller
     {
         if ($request->isMethod('get')) {
             if (Auth::check()) {
-                return redirect()->route(
-                    Auth::user()->role === 'admin'
-                        ? 'admin.dashboard'
-                        : 'dashboard',
-                );
+                return redirect()->route(Role::from(Auth::user()->role)->dashboardRoute());
             }
 
             return view('auth.login');
@@ -31,13 +28,17 @@ class AuthenticatedSessionController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt([
-            'email' => $credentials['email'],
-            'password' => $credentials['password'],
-            'role' => 'admin',
-        ], $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
-                'email' => 'Email atau kata sandi tidak sesuai, atau akun ini bukan akun Admin.',
+                'email' => 'Email atau kata sandi tidak sesuai.',
+            ]);
+        }
+
+        if (! Auth::user()->is_active) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun Anda tidak aktif.',
             ]);
         }
 
@@ -47,6 +48,6 @@ class AuthenticatedSessionController extends Controller
             'role' => Auth::user()->role,
         ]);
 
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->intended(route(Role::from(Auth::user()->role)->dashboardRoute()));
     }
 }
