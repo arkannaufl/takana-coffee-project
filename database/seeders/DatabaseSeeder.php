@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Branch;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -18,6 +19,40 @@ class DatabaseSeeder extends Seeder
     {
         $password = Hash::make('password');
 
+        $branches = [
+            [
+                'name' => 'Rawamangun Paus',
+                'address' => 'Jl. Paus Raya No. 12, Rawamangun, Jakarta Timur',
+                'latitude' => -6.1930,
+                'longitude' => 106.8800,
+            ],
+            [
+                'name' => 'Rawamangun Sunan Sedayu',
+                'address' => 'Jl. Sunan Sedayu No. 8, Rawamangun, Jakarta Timur',
+                'latitude' => -6.1965,
+                'longitude' => 106.8840,
+            ],
+            [
+                'name' => 'Rawamangun Kayu Putih',
+                'address' => 'Jl. Kayu Putih Raya No. 5, Rawamangun, Jakarta Timur',
+                'latitude' => -6.1900,
+                'longitude' => 106.8875,
+            ],
+            [
+                'name' => 'Rawamangun Pemuda',
+                'address' => 'Jl. Pemuda No. 21, Rawamangun, Jakarta Timur',
+                'latitude' => -6.1990,
+                'longitude' => 106.8830,
+            ],
+        ];
+
+        foreach ($branches as $branch) {
+            Branch::updateOrCreate(
+                ['name' => $branch['name']],
+                $branch + ['radius_m' => 150, 'is_active' => true],
+            );
+        }
+
         User::updateOrCreate(
             ['email' => 'admin@takana.test'],
             [
@@ -26,7 +61,6 @@ class DatabaseSeeder extends Seeder
                 'password' => $password,
                 'role' => 'admin',
                 'employee_id' => null,
-                'branch' => null,
                 'division' => null,
                 'is_leader' => false,
             ],
@@ -38,24 +72,21 @@ class DatabaseSeeder extends Seeder
                 'email' => 'manager.keuangan@takana.test',
                 'phone' => '081200000011',
                 'employee_id' => 'MGR-001',
-                'branch' => 'Rawamangun',
-                'division' => 'Keuangan',
+                'division' => 'keuangan',
             ],
             [
                 'name' => 'Manager Operasional',
                 'email' => 'manager.operasional@takana.test',
                 'phone' => '081200000012',
                 'employee_id' => 'MGR-002',
-                'branch' => 'Dago',
-                'division' => 'Oprasional',
+                'division' => 'operasional',
             ],
             [
                 'name' => 'Manager Purchasing',
                 'email' => 'manager.purchasing@takana.test',
                 'phone' => '081200000013',
                 'employee_id' => 'MGR-003',
-                'branch' => 'Paskal',
-                'division' => 'Purchasing',
+                'division' => 'purchasing',
             ],
         ];
 
@@ -68,31 +99,8 @@ class DatabaseSeeder extends Seeder
                     'password' => $password,
                     'role' => 'manager',
                     'employee_id' => $manager['employee_id'],
-                    'branch' => $manager['branch'],
                     'division' => $manager['division'],
                     'is_leader' => false,
-                ],
-            );
-        }
-
-        $branches = ['Rawamangun', 'Rawamangun', 'Rawamangun', 'Rawamangun', 'Rawamangun', 'Rawamangun', 'Rawamangun', 'Rawamangun', 'Rawamangun',
-            'Dago', 'Dago', 'Dago', 'Dago', 'Dago', 'Dago', 'Dago', 'Dago', 'Dago',
-            'Paskal', 'Paskal', 'Paskal', 'Paskal', 'Paskal', 'Paskal', 'Paskal', 'Paskal'];
-
-        foreach ($branches as $index => $branch) {
-            $number = $index + 1;
-
-            User::updateOrCreate(
-                ['email' => sprintf('staf.%02d@takana.test', $number)],
-                [
-                    'name' => sprintf('Staf %02d', $number),
-                    'phone' => sprintf('0813000%04d', $number),
-                    'password' => $password,
-                    'role' => 'staf',
-                    'employee_id' => sprintf('STF-%03d', $number),
-                    'branch' => $branch,
-                    'division' => null,
-                    'is_leader' => $number === 1,
                 ],
             );
         }
@@ -105,7 +113,6 @@ class DatabaseSeeder extends Seeder
                 'password' => $password,
                 'role' => 'admin_compro',
                 'employee_id' => 'ADM-CMP-001',
-                'branch' => null,
                 'division' => null,
                 'is_leader' => false,
             ],

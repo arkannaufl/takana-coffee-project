@@ -32,9 +32,11 @@ class UserFactory extends Factory
             'phone' => fake()->phoneNumber(),
             'role' => 'staf',
             'employee_id' => fake()->unique()->numerify('EMP-####'),
-            'branch' => 'Dago',
+            'branch_id' => null,
             'division' => null,
             'is_leader' => false,
+            'staff_menus' => [],
+            'is_active' => true,
             'remember_token' => Str::random(10),
         ];
     }
