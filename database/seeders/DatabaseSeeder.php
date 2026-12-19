@@ -53,6 +53,8 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        $this->call(SettingsSeeder::class);
+
         User::updateOrCreate(
             ['email' => 'admin@takana.test'],
             [
