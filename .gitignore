@@ -1,0 +1,12 @@
+/node_modules
+/vendor
+/public/storage
+/storage/*.key
+.env
+.DS_Store
+npm-debug.log
+yarn-error.log
+.idea
+.vscode
+*.log
+*.sqlite
