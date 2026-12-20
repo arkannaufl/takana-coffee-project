@@ -1,7 +1,10 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ItemController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Compro\DashboardController as ComproDashboardController;
@@ -65,6 +68,31 @@ Route::middleware('auth')->group(function (): void {
 
         return back();
     })->name('notifications.read');
+
+    // Master cabang
+    Route::get('admin/branches', [BranchController::class, 'index'])->name('branches.index');
+    Route::get('admin/branches/create', [BranchController::class, 'create'])->name('branches.create');
+    Route::post('admin/branches', [BranchController::class, 'store'])->name('branches.store');
+    Route::get('admin/branches/{branch}/edit', [BranchController::class, 'edit'])->name('branches.edit');
+    Route::put('admin/branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
+    Route::delete('admin/branches/{branch}', [BranchController::class, 'destroy'])->name('branches.destroy');
+
+    // Master pengguna
+    Route::get('admin/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('admin/users/create', [UserController::class, 'create'])->name('users.create');
+    Route::post('admin/users', [UserController::class, 'store'])->name('users.store');
+    Route::get('admin/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('admin/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('admin/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+    // Master barang
+    Route::get('admin/items', [ItemController::class, 'index'])->name('items.index');
+    Route::get('admin/items/create', [ItemController::class, 'create'])->name('items.create');
+    Route::post('admin/items', [ItemController::class, 'store'])->name('items.store');
+    Route::get('admin/items/{item}/edit', [ItemController::class, 'edit'])->name('items.edit');
+    Route::put('admin/items/{item}', [ItemController::class, 'update'])->name('items.update');
+    Route::delete('admin/items/{item}', [ItemController::class, 'destroy'])->name('items.destroy');
+
     Route::get('/exports/{subject}', [ExportController::class, 'download'])->name('exports.download');
     Route::get('/files/{attachment}', [AttachmentController::class, 'show'])->name('files.show');
     Route::post('/logout', LogoutController::class)->name('logout');

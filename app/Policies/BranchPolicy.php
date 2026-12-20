@@ -16,4 +16,19 @@ class BranchPolicy
     {
         return $user->role === 'admin';
     }
+
+    public function create(User $user): bool
+    {
+        return $user->role === 'admin';
+    }
+
+    public function update(User $user, Branch $branch): bool
+    {
+        return $user->role === 'admin';
+    }
+
+    public function delete(User $user, Branch $branch): bool
+    {
+        return $user->role === 'admin';
+    }
 }

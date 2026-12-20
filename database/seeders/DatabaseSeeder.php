@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Branch;
+use App\Models\Item;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -119,5 +120,53 @@ class DatabaseSeeder extends Seeder
                 'is_leader' => false,
             ],
         );
+
+        $branchModels = Branch::query()->orderBy('id')->get();
+
+        foreach ($branchModels->values() as $branchIndex => $branchModel) {
+            foreach (range(1, 3) as $staffNumber) {
+                $isLeader = $staffNumber === 1;
+                $email = "staf.{$branchIndex}.{$staffNumber}@takana.test";
+
+                User::updateOrCreate(
+                    ['email' => $email],
+                    [
+                        'name' => ($isLeader ? 'Leader ' : 'Staf ').$branchModel->name.' '.$staffNumber,
+                        'phone' => sprintf('0812000%06d', $branchIndex * 10 + $staffNumber),
+                        'password' => $password,
+                        'role' => 'staf',
+                        'branch_id' => $branchModel->id,
+                        'employee_id' => sprintf('STF-%d%d', $branchIndex + 1, $staffNumber),
+                        'division' => null,
+                        'is_leader' => $isLeader,
+                        'staff_menus' => $isLeader
+                            ? ['pemakaian_stok', 'tukar_shift', 'penilaian_karyawan']
+                            : ['pemakaian_stok', 'tukar_shift'],
+                        'is_active' => true,
+                    ],
+                );
+            }
+        }
+
+        $items = [
+            ['name' => 'Susu UHT', 'unit' => 'liter', 'package_qty' => 12, 'package_price' => 180000, 'min_stock' => 24],
+            ['name' => 'Biji Arabika', 'unit' => 'kg', 'package_qty' => 1, 'package_price' => 250000, 'min_stock' => 10],
+            ['name' => 'Cup 12oz', 'unit' => 'pcs', 'package_qty' => 1000, 'package_price' => 750000, 'min_stock' => 500],
+            ['name' => 'Gula Pasir', 'unit' => 'kg', 'package_qty' => 1, 'package_price' => 18000, 'min_stock' => 20],
+            ['name' => 'Sirup Vanila', 'unit' => 'liter', 'package_qty' => 1, 'package_price' => 95000, 'min_stock' => 12],
+            ['name' => 'Matcha Powder', 'unit' => 'kg', 'package_qty' => 1, 'package_price' => 420000, 'min_stock' => 3],
+            ['name' => 'Es Batu', 'unit' => 'kg', 'package_qty' => 1, 'package_price' => 8000, 'min_stock' => 30],
+            ['name' => 'Plastik Takeaway', 'unit' => 'pcs', 'package_qty' => 100, 'package_price' => 45000, 'min_stock' => 1000],
+        ];
+
+        foreach ($items as $item) {
+            // model events disabled during seeding, so unit_price is set explicitly
+            $item['unit_price'] = round($item['package_price'] / $item['package_qty'], 2);
+
+            Item::updateOrCreate(
+                ['name' => $item['name']],
+                $item + ['is_active' => true],
+            );
+        }
     }
 }
