@@ -27,8 +27,9 @@
                 <label for="role" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Peran</label>
                 <select id="role" name="role" class="h-11 rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
                     <option value="">Semua</option>
-                    <option value="manager" @selected(request('role') === 'manager')>Manager</option>
-                    <option value="staf" @selected(request('role') === 'staf')>Staf</option>
+                    @foreach ($roles as $role)
+                        <option value="{{ $role }}" @selected(request('role') === $role)>{{ $role === 'manager' ? 'Manager' : 'Staf' }}</option>
+                    @endforeach
                 </select>
             </div>
             <div>

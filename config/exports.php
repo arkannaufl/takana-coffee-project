@@ -27,7 +27,9 @@ return [
             'Leader' => fn (App\Models\User $u) => $u->is_leader ? 'Ya' : 'Tidak',
             'Aktif' => fn (App\Models\User $u) => $u->is_active ? 'Ya' : 'Tidak',
         ],
-        'query' => fn () => App\Models\User::query()->with('branch'),
+        'query' => fn () => App\Models\User::query()
+            ->with('branch')
+            ->when(auth()->user()?->role === 'manager', fn ($q) => $q->where('role', 'staf')),
     ],
     'items' => [
         'ability' => 'item.viewAny',
