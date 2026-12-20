@@ -1,0 +1,49 @@
+<?php
+
+use App\Enums\StaffMenu;
+
+return [
+    [
+        'group' => 'Utama',
+        'items' => [
+            ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'icon' => 'grid', 'roles' => ['admin']],
+            ['label' => 'Dashboard', 'route' => 'manager.dashboard', 'icon' => 'grid', 'roles' => ['manager']],
+            ['label' => 'Dashboard', 'route' => 'staff.dashboard', 'icon' => 'grid', 'roles' => ['staf']],
+            ['label' => 'Dashboard', 'route' => 'compro.dashboard', 'icon' => 'grid', 'roles' => ['admin_compro']],
+        ],
+    ],
+    [
+        'group' => 'Master Data',
+        'items' => [
+            ['label' => 'Master Cabang', 'route' => 'admin.branches.index', 'icon' => 'store', 'roles' => ['admin']],
+            ['label' => 'Master Pengguna', 'route' => 'admin.users.index', 'icon' => 'users', 'roles' => ['admin']],
+            ['label' => 'Master Barang', 'route' => 'admin.items.index', 'icon' => 'box', 'roles' => ['admin']],
+        ],
+    ],
+    [
+        'group' => 'Operasional',
+        'items' => [
+            ['label' => 'Jadwal Shift', 'route' => 'manager.shifts.index', 'icon' => 'calendar', 'roles' => ['manager']],
+            ['label' => 'Presensi', 'route' => 'manager.attendance.index', 'icon' => 'clock', 'roles' => ['manager']],
+            ['label' => 'Cuti & Izin', 'route' => 'manager.leaves.index', 'icon' => 'file', 'roles' => ['manager']],
+            ['label' => 'Kas Kecil', 'route' => 'manager.cash.index', 'icon' => 'wallet', 'roles' => ['manager']],
+        ],
+    ],
+    [
+        'group' => 'Menu Staf',
+        'items' => [
+            ['label' => StaffMenu::PemakaianStok->label(), 'route' => 'staff.stock-usage.index', 'icon' => 'box', 'roles' => ['staf'], 'menu' => StaffMenu::PemakaianStok->value],
+            ['label' => StaffMenu::PengajuanPembelian->label(), 'route' => 'staff.purchase-requests.index', 'icon' => 'cart', 'roles' => ['staf'], 'menu' => StaffMenu::PengajuanPembelian->value],
+            ['label' => StaffMenu::TukarShift->label(), 'route' => 'staff.shift-swaps.index', 'icon' => 'swap', 'roles' => ['staf'], 'menu' => StaffMenu::TukarShift->value],
+            ['label' => StaffMenu::LogAktivitas->label(), 'route' => 'staff.activity.index', 'icon' => 'list', 'roles' => ['staf'], 'menu' => StaffMenu::LogAktivitas->value],
+            ['label' => StaffMenu::PenilaianKaryawan->label(), 'route' => 'staff.evaluations.index', 'icon' => 'star', 'roles' => ['staf'], 'menu' => StaffMenu::PenilaianKaryawan->value],
+        ],
+    ],
+    [
+        'group' => 'Company Profile',
+        'items' => [
+            ['label' => 'Profil Perusahaan', 'route' => 'compro.profile.edit', 'icon' => 'store', 'roles' => ['admin_compro']],
+            ['label' => 'Berita', 'route' => 'compro.posts.index', 'icon' => 'file', 'roles' => ['admin_compro']],
+        ],
+    ],
+];
