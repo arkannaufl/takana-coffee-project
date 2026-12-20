@@ -33,7 +33,7 @@
 
             <x-ui.form-input id="name" name="name" label="Nama" value="{{ old('name', $user->name) }}" required />
             <x-ui.form-input id="email" name="email" label="Email" type="email" value="{{ old('email', $user->email) }}" required />
-            <x-ui.form-input id="phone" name="phone" label="Telepon" value="{{ old('phone', $user->phone) }}" />
+            <x-ui.form-input id="phone" name="phone" label="Telepon" value="{{ old('phone', $user->phone) }}" required />
             <x-ui.form-input id="password" name="password" label="Kata Sandi" type="password" :required="! $user->exists" placeholder="{{ $user->exists ? 'Kosongkan bila tidak diubah' : '' }}" with-password-toggle />
 
             <div>

@@ -98,6 +98,7 @@ test('admin mengubah akunnya sendiri tanpa mengirim peran dan peran tetap', func
     $this->actingAs($admin)->put(route('users.update', $admin), [
         'name' => 'Admin Baru',
         'email' => $admin->email,
+        'phone' => $admin->phone,
         'is_active' => '1',
     ])->assertRedirect(route('users.index'));
 
