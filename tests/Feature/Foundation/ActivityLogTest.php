@@ -25,7 +25,7 @@ test('log hanya terlihat oleh pemiliknya kecuali admin', function () {
 
     ActivityLog::create(['user_id' => $staf->id, 'action' => 'update', 'description' => 'uji']);
 
-    expect(ActivityLog::visibleTo($admin)->count())->toBe(1)
-        ->and(ActivityLog::visibleTo($staf)->count())->toBe(1)
-        ->and(ActivityLog::visibleTo($lain)->count())->toBe(0);
+    expect(ActivityLog::visibleTo($admin)->where('description', 'uji')->count())->toBe(1)
+        ->and(ActivityLog::visibleTo($staf)->where('description', 'uji')->count())->toBe(1)
+        ->and(ActivityLog::visibleTo($lain)->where('description', 'uji')->count())->toBe(0);
 });

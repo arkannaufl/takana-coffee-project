@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Enums\ItemUnit;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Cast;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Item extends Model
 {
-    use HasFactory;
+    use HasFactory, LogsActivity;
 
     protected $fillable = [
         'name', 'unit', 'package_qty', 'package_price', 'min_stock', 'is_active',

@@ -8,27 +8,56 @@ trait LogsActivity
 {
     protected static function bootLogsActivity(): void
     {
+        static::created(function ($model): void {
+            $model->recordActivity('create', [], $model->getAttributes());
+        });
+
         static::updated(function ($model): void {
-            $changes = collect($model->getChanges())
-                ->except(['updated_at'])
-                ->all();
+            $changes = collect($model->getChanges())->except(['updated_at'])->all();
 
             if ($changes === []) {
                 return;
             }
 
-            ActivityLog::create([
-                'user_id' => auth()->id(),
-                'action' => 'update',
-                'subject_type' => $model::class,
-                'subject_id' => $model->getKey(),
-                'description' => class_basename($model).' diperbarui',
-                'old_values' => collect($model->getOriginal())
-                    ->only(array_keys($changes))
-                    ->all(),
-                'new_values' => $changes,
-                'ip' => request()->ip(),
-            ]);
+            $old = collect($model->getOriginal())->only(array_keys($changes))->all();
+
+            $model->recordActivity('update', $old, $changes);
         });
+
+        static::deleted(function ($model): void {
+            $model->recordActivity('delete', $model->getOriginal(), []);
+        });
+    }
+
+    /**
+     * Catat satu baris activity_logs untuk model ini.
+     *
+     * @param  array<string, mixed>  $old
+     * @param  array<string, mixed>  $new
+     */
+    protected function recordActivity(string $action, array $old, array $new): void
+    {
+        $old = collect($old)->except(['updated_at', 'created_at', 'password', 'remember_token'])->all();
+        $new = collect($new)->except(['updated_at', 'created_at', 'password', 'remember_token'])->all();
+
+        if ($action === 'update' && $new === []) {
+            return;
+        }
+
+        ActivityLog::create([
+            'user_id' => auth()->id(),
+            'action' => $action,
+            'subject_type' => static::class,
+            'subject_id' => $this->getKey(),
+            'description' => class_basename($this).' '.match ($action) {
+                'create' => 'dibuat',
+                'update' => 'diperbarui',
+                'delete' => 'dihapus',
+                default => $action,
+            },
+            'old_values' => $old ?: null,
+            'new_values' => $new ?: null,
+            'ip' => request()->ip(),
+        ]);
     }
 }
