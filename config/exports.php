@@ -11,7 +11,7 @@ return [
             'Alamat' => fn (App\Models\Branch $b) => $b->address,
             'Latitude' => fn (App\Models\Branch $b) => $b->latitude,
             'Longitude' => fn (App\Models\Branch $b) => $b->longitude,
-            'Radius' => fn (App\Models\Branch $b) => $b->radius_m,
+            'Radius (m)' => fn (App\Models\Branch $b) => $b->radius_m,
             'Aktif' => fn (App\Models\Branch $b) => $b->is_active ? 'Ya' : 'Tidak',
         ],
         'query' => fn () => App\Models\Branch::query(),
