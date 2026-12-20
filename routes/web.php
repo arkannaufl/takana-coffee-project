@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Compro\DashboardController as ComproDashboardController;
+use App\Http\Controllers\Exports\ExportController;
+use App\Http\Controllers\Files\AttachmentController;
 use App\Http\Controllers\Manager\DashboardController as ManagerDashboardController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
@@ -63,5 +65,7 @@ Route::middleware('auth')->group(function (): void {
 
         return back();
     })->name('notifications.read');
+    Route::get('/exports/{subject}', [ExportController::class, 'download'])->name('exports.download');
+    Route::get('/files/{attachment}', [AttachmentController::class, 'show'])->name('files.show');
     Route::post('/logout', LogoutController::class)->name('logout');
 });
