@@ -80,8 +80,12 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('status', 'Pengguna berhasil diperbarui.');
     }
 
-    public function destroy(User $user): RedirectResponse
+    public function destroy(Request $request, User $user): RedirectResponse
     {
+        if ($request->user()?->is($user)) {
+            return back()->withErrors(['user' => 'Anda tidak dapat menghapus akun sendiri.']);
+        }
+
         Gate::authorize('delete', $user);
 
         $user->delete();

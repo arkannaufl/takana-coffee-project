@@ -60,6 +60,9 @@ class BranchController extends Controller
             return back()->withErrors(['branch' => 'Cabang masih punya karyawan aktif.']);
         }
 
+        // P5: tambahkan pengecekan StockMovement::where('branch_id', $branch->id)->exists()
+        // agar cabang dengan riwayat stok tidak ikut terhapus (cascade diam-diam).
+
         $branch->delete();
 
         return redirect()->route('branches.index')->with('status', 'Cabang berhasil dihapus.');
