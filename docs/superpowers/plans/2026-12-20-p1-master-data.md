@@ -284,9 +284,9 @@ protected function recordActivity(string $action, array $old, array $new): void
 
 **Langkah**
 
-- [ ] 4.1 Test: manager purchasing membuka `/items` → tidak melihat teks "Tambah Barang", tidak melihat tombol hapus; admin melihat keduanya.
-- [ ] 4.2 Test: halaman `/users` untuk manager ops tidak menampilkan tombol hapus pada baris staf bila policy melarang (sesuaikan dengan aturan final: ops boleh hapus staf? PRD FR-03 → ya, ops penuh atas staf. Maka assert kebalikannya: **admin** tidak melihat tombol hapus untuk dirinya sendiri).
-- [ ] 4.3 Bungkus setiap aksi dengan Gate di Blade:
+- [x] 4.1 Test: manager purchasing membuka `/items` → tidak melihat teks "Tambah Barang", tidak melihat tombol hapus; admin melihat keduanya.
+- [x] 4.2 Test: halaman `/users` untuk manager ops tidak menampilkan tombol hapus pada baris staf bila policy melarang (sesuaikan dengan aturan final: ops boleh hapus staf? PRD FR-03 → ya, ops penuh atas staf. Maka assert kebalikannya: **admin** tidak melihat tombol hapus untuk dirinya sendiri).
+- [x] 4.3 Bungkus setiap aksi dengan Gate di Blade:
 
 ```blade
 @can('create', App\Models\Item::class)
@@ -302,10 +302,12 @@ protected function recordActivity(string $action, array $old, array $new): void
 @endcan
 ```
 
-- [ ] 4.4 Tombol export: bungkus `@can('viewAny', App\Models\Item::class)`.
-- [ ] 4.5 Form: field `role`, `division`, `branch_id`, `staff_menus` dirender kondisional sesuai role aktor dan role target (manager: division, tanpa cabang/menu; staf: cabang + checklist, tanpa divisi).
-- [ ] 4.6 `php artisan test --filter=MasterGuardUiTest` → hijau, lalu full suite.
-- [ ] 4.7 Commit: `git commit -am "fix: sembunyikan aksi master data sesuai policy"`
+- [x] 4.4 Tombol export: bungkus `@can('viewAny', App\Models\Item::class)`.
+- [x] 4.5 Form: field `role`, `division`, `branch_id`, `staff_menus` dirender kondisional sesuai role aktor dan role target (manager: division, tanpa cabang/menu; staf: cabang + checklist, tanpa divisi).
+- [x] 4.6 `php artisan test --filter=MasterGuardUiTest` → hijau, lalu full suite.
+- [x] 4.7 Commit: `git commit -am "fix: sembunyikan aksi master data sesuai policy"`
+
+**Catatan implementasi**: tombol Hapus belum ada di ketiga index sebelum task ini, jadi dibuat sekalian (dibungkus `@can('delete', $row)`). Field `role` dirender sebagai `<select>` hanya bila ada >1 peran yang boleh dipilih; bila tunggal → hidden input + label; bila peran target di luar kewenangan aktor (mis. admin mengubah akunnya sendiri) → tanpa input `role`, peran lama dipertahankan (`UserRequest` memakai `sometimes` saat update).
 
 **Acceptance**: tidak ada tombol yang berujung 403 saat diklik oleh role yang sah; role terbatas tidak melihat aksi terlarang.
 

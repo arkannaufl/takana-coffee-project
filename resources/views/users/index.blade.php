@@ -12,13 +12,17 @@
         <div class="flex items-center justify-between">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Master Pengguna</h3>
             <div class="flex items-center gap-2">
-                <a href="{{ route('users.create') }}" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-2 text-sm font-medium text-white hover:bg-brand-400">
-                    <svg class="mr-1 size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                    Tambah Pengguna
-                </a>
-                <a href="{{ route('exports.download', 'users') }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">
-                    Export XLSX
-                </a>
+                @can('create', App\Models\User::class)
+                    <a href="{{ route('users.create') }}" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-2 text-sm font-medium text-white hover:bg-brand-400">
+                        <svg class="mr-1 size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        Tambah Pengguna
+                    </a>
+                @endcan
+                @can('viewAny', App\Models\User::class)
+                    <a href="{{ route('exports.download', 'users') }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">
+                        Export XLSX
+                    </a>
+                @endcan
             </div>
         </div>
 
@@ -70,7 +74,18 @@
                                 <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $user->branch?->name ?? '—' }}</td>
                                 <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $user->is_active ? 'Ya' : 'Tidak' }}</td>
                                 <td class="px-4 py-2 text-right">
-                                    <a href="{{ route('users.edit', $user) }}" class="text-sm text-brand-600 hover:underline">Ubah</a>
+                                    <div class="flex items-center justify-end gap-3">
+                                        @can('update', $user)
+                                            <a href="{{ route('users.edit', $user) }}" class="text-sm text-brand-600 hover:underline">Ubah</a>
+                                        @endcan
+                                        @can('delete', $user)
+                                            <form method="POST" action="{{ route('users.destroy', $user) }}" onsubmit="return confirm('Hapus akun ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-sm text-red-600 hover:underline">Hapus</button>
+                                            </form>
+                                        @endcan
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

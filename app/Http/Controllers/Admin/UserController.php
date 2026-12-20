@@ -109,11 +109,13 @@ class UserController extends Controller
             unset($data['password']);
         }
 
-        if (($data['role'] ?? null) === 'manager') {
+        $role = $data['role'] ?? null;
+
+        if ($role === 'manager') {
             $data['branch_id'] = null;
             $data['staff_menus'] = [];
             $data['is_leader'] = false;
-        } else {
+        } elseif ($role === 'staf') {
             $data['division'] = null;
             $data['staff_menus'] = $request->input('staff_menus', []);
             $data['is_leader'] = $request->boolean('is_leader');

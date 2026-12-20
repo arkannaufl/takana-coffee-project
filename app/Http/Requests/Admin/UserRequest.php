@@ -45,7 +45,7 @@ class UserRequest extends FormRequest
             ],
             'password' => [$isUpdate ? 'nullable' : 'required', 'string', 'min:8'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'role' => ['required', Rule::in(['manager', 'staf'])],
+            'role' => [$isUpdate ? 'sometimes' : 'required', Rule::in(['manager', 'staf'])],
             'division' => [
                 'nullable',
                 'required_if:role,manager',
