@@ -34,16 +34,7 @@
         </div>
 
         <nav class="no-scrollbar flex-1 overflow-y-auto" aria-label="Navigasi utama">
-            <p data-sidebar-label class="mb-4 text-xs leading-5 text-brand-300 uppercase">Menu</p>
-            @if (auth()->user()->role === 'admin')
-                <a href="{{ route('admin.dashboard') }}"
-                   data-sidebar-item class="group flex h-11 items-center gap-3 rounded-lg bg-brand-300 px-3 text-sm font-medium text-brand-950">
-                    <svg class="size-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M5.5 3.25C4.257 3.25 3.25 4.257 3.25 5.5V9c0 1.243 1.007 2.25 2.25 2.25H9c1.243 0 2.25-1.007 2.25-2.25V5.5C11.25 4.257 10.243 3.25 9 3.25H5.5Zm-.75 2.25c0-.414.336-.75.75-.75H9c.414 0 .75.336.75.75V9A.75.75 0 0 1 9 9.75H5.5a.75.75 0 0 1-.75-.75V5.5ZM5.5 12.75C4.257 12.75 3.25 13.757 3.25 15v3.5c0 1.243 1.007 2.25 2.25 2.25H9c1.243 0 2.25-1.007 2.25-2.25V15c0-1.243-1.007-2.25-2.25-2.25H5.5Zm-.75 2.25c0-.414.336-.75.75-.75H9c.414 0 .75.336.75.75v3.5a.75.75 0 0 1-.75.75H5.5a.75.75 0 0 1-.75-.75V15Zm8-9.5c0-1.243 1.007-2.25 2.25-2.25H18.5c1.243 0 2.25 1.007 2.25 2.25V9c0 1.243-1.007 2.25-2.25 2.25H15c-1.243 0-2.25-1.007-2.25-2.25V5.5ZM15 4.75c-.414 0-.75.336-.75.75V9c0 .414.336.75.75.75h3.5A.75.75 0 0 0 19.25 9V5.5a.75.75 0 0 0-.75-.75H15Zm0 8C13.757 12.75 12.75 13.757 12.75 15v3.5c0 1.243 1.007 2.25 2.25 2.25h3.5c1.243 0 2.25-1.007 2.25-2.25V15c0-1.243-1.007-2.25-2.25-2.25H15Zm-.75 2.25c0-.414.336-.75.75-.75h3.5c.414 0 .75.336.75.75v3.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V15Z" fill="currentColor"/>
-                    </svg>
-                    <span data-sidebar-label>Dashboard</span>
-                </a>
-            @endif
+            @include('partials.sidebar')
         </nav>
     </aside>
 

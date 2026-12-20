@@ -1,0 +1,10 @@
+@extends('layouts.app')
+
+@section('title', 'Dashboard Staf | Takana Kopi')
+
+@section('content')
+    <section class="rounded-2xl border border-coffee-200 bg-coffee-100 p-6 sm:p-7 dark:border-coffee-800 dark:bg-coffee-card">
+        <h1 class="text-2xl font-semibold tracking-tight text-gray-800 dark:text-white/90">Dashboard Staf</h1>
+        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Aktivitas harian cabang.</p>
+    </section>
+@endsection

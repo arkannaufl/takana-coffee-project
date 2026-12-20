@@ -1,10 +1,19 @@
 <?php
 
+use App\Enums\Role;
+use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ItemController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Compro\DashboardController as ComproDashboardController;
+use App\Http\Controllers\Exports\ExportController;
+use App\Http\Controllers\Files\AttachmentController;
+use App\Http\Controllers\Manager\DashboardController as ManagerDashboardController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Models\LoginNotification;
 use Illuminate\Support\Facades\Route;
 
@@ -13,9 +22,7 @@ Route::get('/', function () {
         return redirect()->route('login');
     }
 
-    return redirect()->route(
-        auth()->user()->role === 'admin' ? 'admin.dashboard' : 'dashboard',
-    );
+    return redirect()->route(Role::from(auth()->user()->role)->dashboardRoute());
 });
 
 Route::middleware('guest')->group(function (): void {
@@ -25,19 +32,23 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', function () {
-        $role = auth()->user()->role;
-
-        return match ($role) {
-            'admin' => redirect()->route('admin.dashboard'),
-            'manager' => redirect('/manager/dashboard'),
-            'staf' => redirect('/staff/dashboard'),
-            'admin_compro' => redirect('/compro/dashboard'),
-            default => abort(403),
-        };
+        return redirect()->route(Role::from(auth()->user()->role)->dashboardRoute());
     })->name('dashboard');
 
     Route::middleware('role:admin')->group(function (): void {
         Route::get('/admin/dashboard', DashboardController::class)->name('admin.dashboard');
+    });
+
+    Route::middleware('role:manager')->group(function (): void {
+        Route::get('/manager/dashboard', ManagerDashboardController::class)->name('manager.dashboard');
+    });
+
+    Route::middleware('role:staf')->group(function (): void {
+        Route::get('/staff/dashboard', StaffDashboardController::class)->name('staff.dashboard');
+    });
+
+    Route::middleware('role:admin_compro')->group(function (): void {
+        Route::get('/compro/dashboard', ComproDashboardController::class)->name('compro.dashboard');
     });
 
     Route::get('/profile', ProfileController::class)->name('profile');
@@ -57,5 +68,32 @@ Route::middleware('auth')->group(function (): void {
 
         return back();
     })->name('notifications.read');
+
+    // Master cabang
+    Route::get('admin/branches', [BranchController::class, 'index'])->name('branches.index');
+    Route::get('admin/branches/create', [BranchController::class, 'create'])->name('branches.create');
+    Route::post('admin/branches', [BranchController::class, 'store'])->name('branches.store');
+    Route::get('admin/branches/{branch}/edit', [BranchController::class, 'edit'])->name('branches.edit');
+    Route::put('admin/branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
+    Route::delete('admin/branches/{branch}', [BranchController::class, 'destroy'])->name('branches.destroy');
+
+    // Master pengguna
+    Route::get('admin/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('admin/users/create', [UserController::class, 'create'])->name('users.create');
+    Route::post('admin/users', [UserController::class, 'store'])->name('users.store');
+    Route::get('admin/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('admin/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('admin/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+    // Master barang
+    Route::get('admin/items', [ItemController::class, 'index'])->name('items.index');
+    Route::get('admin/items/create', [ItemController::class, 'create'])->name('items.create');
+    Route::post('admin/items', [ItemController::class, 'store'])->name('items.store');
+    Route::get('admin/items/{item}/edit', [ItemController::class, 'edit'])->name('items.edit');
+    Route::put('admin/items/{item}', [ItemController::class, 'update'])->name('items.update');
+    Route::delete('admin/items/{item}', [ItemController::class, 'destroy'])->name('items.destroy');
+
+    Route::get('/exports/{subject}', [ExportController::class, 'download'])->name('exports.download');
+    Route::get('/files/{attachment}', [AttachmentController::class, 'show'])->name('files.show');
     Route::post('/logout', LogoutController::class)->name('logout');
 });

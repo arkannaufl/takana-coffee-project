@@ -3,19 +3,23 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Division;
+use App\Enums\StaffMenu;
+use App\Models\Concerns\LogsActivity;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'phone', 'avatar_path', 'role', 'employee_id', 'branch', 'division', 'is_leader'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'avatar_path', 'role', 'branch_id', 'employee_id', 'division', 'is_leader', 'staff_menus', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, LogsActivity, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -28,7 +32,29 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_leader' => 'boolean',
+            'staff_menus' => 'array',
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    public function hasStaffMenu(StaffMenu $menu): bool
+    {
+        return in_array($menu->value, $this->staff_menus ?? [], true);
+    }
+
+    public function isManagerOf(Division $division): bool
+    {
+        return $this->role === 'manager' && $this->division === $division->value;
+    }
+
+    public function isBranchStaff(): bool
+    {
+        return $this->role === 'staf' && $this->branch_id !== null;
     }
 
     public function roleLabel(): string
