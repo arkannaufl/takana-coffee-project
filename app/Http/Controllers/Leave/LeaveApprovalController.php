@@ -65,7 +65,7 @@ class LeaveApprovalController extends Controller
     private function consumesBalance(LeaveRequest $leaveRequest): bool
     {
         return $leaveRequest->type->value !== 'sakit'
-            || (! $leaveRequest->attachment && setting('sick_without_letter_cuts_balance', false));
+            || (! $leaveRequest->attachment && setting('sick_without_letter_cuts_balance', true));
     }
 
     private function syncAttendance(LeaveRequest $leaveRequest, LeaveBalanceService $balances, int $balanceDays): void

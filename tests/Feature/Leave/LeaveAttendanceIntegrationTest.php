@@ -95,19 +95,24 @@ test('approval cuti membuat presensi cuti pada setiap tanggal', function () {
         ->and($data['balance']->fresh()->used_days)->toBe(2);
 });
 
-test('approval izin dan sakit memakai status presensi sesuai tipe', function (string $type, int $expectedUsed) {
+test('approval izin dan sakit memakai status presensi sesuai tipe', function (string $type, int $expectedUsed, bool $needsNote) {
     $data = integrationFixtures();
     $leave = integrationLeave($data['employee'], $type, 1);
 
+    $payload = ['decision' => 'disetujui'];
+    if ($needsNote) {
+        $payload['decision_note'] = 'Sakit tanpa surat memotong saldo sesuai kebijakan.';
+    }
+
     $this->actingAs($data['admin'])
-        ->post(route('leaves.decide', $leave), ['decision' => 'disetujui'])
+        ->post(route('leaves.decide', $leave), $payload)
         ->assertRedirect(route('leaves.show', $leave));
 
     expect(Attendance::query()->where('user_id', $data['employee']->id)->sole()->status)->toBe($type)
         ->and($data['balance']->fresh()->used_days)->toBe($expectedUsed);
 })->with([
-    'izin' => ['izin', 1],
-    'sakit tanpa surat' => ['sakit', 0],
+    'izin' => ['izin', 1, false],
+    'sakit tanpa surat' => ['sakit', 1, true],
 ]);
 
 test('scheduler tidak membuat alpha pada tanggal yang sudah cuti', function () {

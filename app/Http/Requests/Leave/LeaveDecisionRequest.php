@@ -19,7 +19,7 @@ class LeaveDecisionRequest extends FormRequest
             || ($this->input('decision') === 'disetujui'
                 && $leaveRequest?->type?->value === 'sakit'
                 && ! $leaveRequest->attachment
-                && setting('sick_without_letter_cuts_balance', false));
+                && setting('sick_without_letter_cuts_balance', true));
 
         return [
             'decision' => ['required', Rule::in(['disetujui', 'ditolak'])],

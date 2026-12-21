@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AttachmentKind;
+use App\Models\ActivityLog;
 use App\Models\Attachment;
 use App\Models\Branch;
 use App\Models\LeaveBalance;
@@ -209,6 +210,25 @@ test('detail pengajuan dapat dibuka approver dan pengaju', function () {
 
     $this->actingAs($employee)->get(route('leaves.show', $leave))->assertOk()->assertSee('Saldo sebelum', false)->assertSee('Saldo sesudah', false);
     $this->actingAs(approver('admin'))->get(route('leaves.show', $leave))->assertOk();
+});
+
+test('sakit tanpa surat memakai default kebijakan dan tercatat di activity log', function () {
+    $employee = approvalUser();
+    $balance = approvalBalance($employee);
+    $leave = pendingLeave($employee, 'sakit', 2);
+
+    $this->actingAs(approver('admin'))
+        ->post(route('leaves.decide', $leave), ['decision' => 'disetujui'])
+        ->assertSessionHasErrors('decision_note');
+
+    expect($balance->fresh()->used_days)->toBe(0);
+
+    $this->actingAs(approver('admin'))
+        ->post(route('leaves.decide', $leave), ['decision' => 'disetujui', 'decision_note' => 'Sakit tanpa surat memotong saldo.'])
+        ->assertRedirect(route('leaves.show', $leave));
+
+    expect($balance->fresh()->used_days)->toBe(2)
+        ->and(ActivityLog::query()->where('subject_type', LeaveRequest::class)->where('subject_id', $leave->id)->exists())->toBeTrue();
 });
 
 test('persetujuan dalam kuota tidak menandai over balance', function () {
