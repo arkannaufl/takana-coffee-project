@@ -36,7 +36,7 @@ test('cabang yang masih punya staf tidak bisa dihapus', function () {
     User::factory()->create(['role' => 'staf', 'branch_id' => $branch->id]);
 
     $this->actingAs($admin)->delete("/admin/branches/{$branch->id}")
-        ->assertSessionHasErrors('branch');
+        ->assertSessionHasErrors(['branch' => 'Cabang masih punya karyawan aktif.']);
 
     expect(Branch::find($branch->id))->not->toBeNull();
 });

@@ -44,8 +44,8 @@ class UserRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($user?->id),
             ],
             'password' => [$isUpdate ? 'nullable' : 'required', 'string', 'min:8'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'role' => ['required', Rule::in(['manager', 'staf'])],
+            'phone' => ['required', 'string', 'max:30'],
+            'role' => [$isUpdate ? 'sometimes' : 'required', Rule::in(['manager', 'staf'])],
             'division' => [
                 'nullable',
                 'required_if:role,manager',
@@ -72,6 +72,7 @@ class UserRequest extends FormRequest
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah dipakai.',
+            'phone.required' => 'Telepon wajib diisi.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
             'role.required' => 'Peran wajib dipilih.',

@@ -1,5 +1,7 @@
 @php
     $sidebarRole = auth()->user()->role;
+    $sidebarDivision = auth()->user()->division;
+    $sidebarDivision = $sidebarDivision instanceof \App\Enums\Division ? $sidebarDivision->value : $sidebarDivision;
     $sidebarIcons = [
         'grid' => 'M5.5 3.25C4.257 3.25 3.25 4.257 3.25 5.5V9c0 1.243 1.007 2.25 2.25 2.25H9c1.243 0 2.25-1.007 2.25-2.25V5.5C11.25 4.257 10.243 3.25 9 3.25H5.5Zm8 0c-1.243 0-2.25 1.007-2.25 2.25V9c0 1.243 1.007 2.25 2.25 2.25h3.5c1.243 0 2.25-1.007 2.25-2.25V5.5c0-1.243-1.007-2.25-2.25-2.25H13.5Zm-8 8.5c-1.243 0-2.25 1.007-2.25 2.25v3.5c0 1.243 1.007 2.25 2.25 2.25H9c1.243 0 2.25-1.007 2.25-2.25V15c0-1.243-1.007-2.25-2.25-2.25H5.5Zm8 0c-1.243 0-2.25 1.007-2.25 2.25v3.5c0 1.243 1.007 2.25 2.25 2.25h3.5c1.243 0 2.25-1.007 2.25-2.25V15c0-1.243-1.007-2.25-2.25-2.25H13.5Z',
         'store' => 'M4 9h16M5.5 9V19a1 1 0 0 0 1 1H9v-6h6v6h2.5a1 1 0 0 0 1-1V9M4.5 9 6 4h12l1.5 5M9.5 4l-.75 5M14.5 4l.75 5',
@@ -15,10 +17,14 @@
         'star' => 'm12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.9L12 3Z',
     ];
     $sidebarGroups = collect(config('menu'))
-        ->map(function (array $group) use ($sidebarRole) {
+        ->map(function (array $group) use ($sidebarRole, $sidebarDivision) {
             $group['items'] = collect($group['items'])
-                ->filter(function (array $item) use ($sidebarRole) {
+                ->filter(function (array $item) use ($sidebarRole, $sidebarDivision) {
                     if (! in_array($sidebarRole, $item['roles'], true)) {
+                        return false;
+                    }
+
+                    if ($sidebarRole === 'manager' && isset($item['divisions']) && ! in_array($sidebarDivision, $item['divisions'], true)) {
                         return false;
                     }
 
@@ -43,16 +49,28 @@
 @foreach ($sidebarGroups as $group)
     <p data-sidebar-label class="mt-4 mb-2 text-xs leading-5 text-brand-300 uppercase">{{ $group['group'] }}</p>
     @foreach ($group['items'] as $item)
-        @php($active = request()->routeIs($item['route']))
-        @php($href = \Illuminate\Support\Facades\Route::has($item['route']) ? route($item['route']) : '#')
-        <a href="{{ $href }}"
-           data-sidebar-item
-           @if ($active) aria-current="page" @endif
-           class="group mb-1 flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors {{ $active ? 'bg-brand-300 text-brand-950' : 'text-brand-100 hover:bg-white/10 hover:text-white' }}">
-            <svg class="size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="{{ $sidebarIcons[$item['icon']] ?? $sidebarIcons['grid'] }}"/>
-            </svg>
-            <span data-sidebar-label>{{ $item['label'] }}</span>
-        </a>
+        @php($hasRoute = \Illuminate\Support\Facades\Route::has($item['route']))
+        @php($active = $hasRoute && request()->routeIs($item['route']))
+        @if ($hasRoute)
+            <a href="{{ route($item['route']) }}"
+               data-sidebar-item
+               @if ($active) aria-current="page" @endif
+               class="group mb-1 flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors {{ $active ? 'bg-brand-300 text-brand-950' : 'text-brand-100 hover:bg-white/10 hover:text-white' }}">
+                <svg class="size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="{{ $sidebarIcons[$item['icon']] ?? $sidebarIcons['grid'] }}"/>
+                </svg>
+                <span data-sidebar-label>{{ $item['label'] }}</span>
+            </a>
+        @else
+            <span data-sidebar-item
+                  aria-disabled="true"
+                  title="Segera hadir"
+                  class="mb-1 flex h-11 cursor-not-allowed items-center gap-3 rounded-lg px-3 text-sm font-medium text-brand-300/70">
+                <svg class="size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="{{ $sidebarIcons[$item['icon']] ?? $sidebarIcons['grid'] }}"/>
+                </svg>
+                <span data-sidebar-label>{{ $item['label'] }}</span>
+            </span>
+        @endif
     @endforeach
 @endforeach

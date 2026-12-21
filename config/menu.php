@@ -15,9 +15,9 @@ return [
     [
         'group' => 'Master Data',
         'items' => [
-            ['label' => 'Master Cabang', 'route' => 'admin.branches.index', 'icon' => 'store', 'roles' => ['admin']],
-            ['label' => 'Master Pengguna', 'route' => 'admin.users.index', 'icon' => 'users', 'roles' => ['admin']],
-            ['label' => 'Master Barang', 'route' => 'admin.items.index', 'icon' => 'box', 'roles' => ['admin']],
+            ['label' => 'Master Cabang', 'route' => 'branches.index', 'icon' => 'store', 'roles' => ['admin']],
+            ['label' => 'Master Pengguna', 'route' => 'users.index', 'icon' => 'users', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
+            ['label' => 'Master Barang', 'route' => 'items.index', 'icon' => 'box', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
         ],
     ],
     [

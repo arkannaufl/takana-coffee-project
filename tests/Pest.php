@@ -48,3 +48,28 @@ function something()
 {
     // ..
 }
+
+/**
+ * Read a streamed XLSX response into a plain array of rows.
+ */
+function readXlsxRows(\Illuminate\Testing\TestResponse $response): array
+{
+    $path = tempnam(sys_get_temp_dir(), 'xlsx');
+    file_put_contents($path, $response->streamedContent());
+
+    $reader = new \OpenSpout\Reader\XLSX\Reader;
+    $reader->open($path);
+
+    $rows = [];
+    foreach ($reader->getSheetIterator() as $sheet) {
+        foreach ($sheet->getRowIterator() as $row) {
+            $rows[] = $row->toArray();
+        }
+        break;
+    }
+
+    $reader->close();
+    @unlink($path);
+
+    return $rows;
+}

@@ -19,9 +19,13 @@ class UserController extends Controller
     {
         Gate::authorize('viewAny', User::class);
 
+        $actor = $request->user();
+        $roles = $this->creatableRoles($actor);
+
         $users = User::query()
             ->with('branch')
-            ->when($request->filled('role'), fn ($q) => $q->where('role', $request->string('role')))
+            ->when($actor->role === 'manager', fn ($q) => $q->where('role', 'staf'))
+            ->when($request->filled('role') && in_array((string) $request->string('role'), $roles, true), fn ($q) => $q->where('role', $request->string('role')))
             ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->integer('branch_id')))
             ->orderBy('name')
             ->paginate(15)
@@ -30,6 +34,7 @@ class UserController extends Controller
         return view('users.index', [
             'users' => $users,
             'branches' => Branch::query()->orderBy('name')->get(),
+            'roles' => $roles,
         ]);
     }
 
@@ -42,6 +47,7 @@ class UserController extends Controller
             'branches' => Branch::query()->orderBy('name')->get(),
             'divisions' => Division::cases(),
             'menus' => StaffMenu::cases(),
+            'roles' => $this->creatableRoles(auth()->user()),
         ]);
     }
 
@@ -61,6 +67,7 @@ class UserController extends Controller
             'branches' => Branch::query()->orderBy('name')->get(),
             'divisions' => Division::cases(),
             'menus' => StaffMenu::cases(),
+            'roles' => $this->creatableRoles(auth()->user()),
         ]);
     }
 
@@ -73,13 +80,26 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('status', 'Pengguna berhasil diperbarui.');
     }
 
-    public function destroy(User $user): RedirectResponse
+    public function destroy(Request $request, User $user): RedirectResponse
     {
+        if ($request->user()?->is($user)) {
+            return back()->withErrors(['user' => 'Anda tidak dapat menghapus akun sendiri.']);
+        }
+
         Gate::authorize('delete', $user);
 
         $user->delete();
 
         return redirect()->route('users.index')->with('status', 'Pengguna berhasil dihapus.');
+    }
+
+    /**
+     * Determine which roles the actor can assign/create.
+     * Admin → ['manager']; Ops → ['staf'];
+     */
+    private function creatableRoles(User $actor): array
+    {
+        return $actor->role === 'admin' ? ['manager'] : ['staf'];
     }
 
     /**
@@ -93,11 +113,13 @@ class UserController extends Controller
             unset($data['password']);
         }
 
-        if (($data['role'] ?? null) === 'manager') {
+        $role = $data['role'] ?? null;
+
+        if ($role === 'manager') {
             $data['branch_id'] = null;
             $data['staff_menus'] = [];
             $data['is_leader'] = false;
-        } else {
+        } elseif ($role === 'staf') {
             $data['division'] = null;
             $data['staff_menus'] = $request->input('staff_menus', []);
             $data['is_leader'] = $request->boolean('is_leader');
