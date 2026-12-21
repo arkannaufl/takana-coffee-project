@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title', 'Persetujuan Tukar Shift | Takana Coffee')
+@section('content')
+<div class="rounded-2xl border border-gray-200 bg-white p-5"><h3 class="text-lg font-semibold">Persetujuan Tukar Shift</h3><div class="mt-4"><table class="w-full"><thead><tr><th class="px-3 py-2 text-left">Pemohon</th><th class="px-3 py-2 text-left">Target</th><th class="px-3 py-2">Aksi</th></tr></thead><tbody>@forelse ($requests as $request)<tr><td class="px-3 py-2">{{ $request->requesterSchedule->user->name }}</td><td class="px-3 py-2">{{ $request->targetSchedule->user->name }}</td><td class="px-3 py-2"><form class="inline" method="POST" action="{{ route('shift-swaps.approve', $request) }}">@csrf<button class="text-green-600">Setujui</button></form><form class="ml-2 inline" method="POST" action="{{ route('shift-swaps.reject', $request) }}">@csrf<input name="note" required placeholder="Alasan"><button class="text-red-600">Tolak</button></form></td></tr>@empty<tr><td colspan="3" class="px-3 py-3 text-gray-500">Tidak ada pengajuan.</td></tr>@endforelse</tbody></table></div></div>
+@endsection

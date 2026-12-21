@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Branch;
 use App\Models\Item;
+use App\Models\Shift;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -55,6 +56,14 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(SettingsSeeder::class);
+
+        foreach ([
+            ['name' => 'Pagi', 'start_time' => '07:00', 'end_time' => '16:00', 'crosses_midnight' => false],
+            ['name' => 'Siang', 'start_time' => '11:00', 'end_time' => '20:00', 'crosses_midnight' => false],
+            ['name' => 'Malam', 'start_time' => '20:00', 'end_time' => '00:00', 'crosses_midnight' => true],
+        ] as $shift) {
+            Shift::updateOrCreate(['name' => $shift['name']], $shift);
+        }
 
         User::updateOrCreate(
             ['email' => 'admin@takana.test'],
@@ -122,6 +131,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $branchModels = Branch::query()->orderBy('id')->get();
+        User::where('email', 'manager.operasional@takana.test')->update(['branch_id' => $branchModels->first()?->id]);
 
         foreach ($branchModels->values() as $branchIndex => $branchModel) {
             foreach (range(1, 3) as $staffNumber) {

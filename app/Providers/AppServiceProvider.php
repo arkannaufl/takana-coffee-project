@@ -4,27 +4,39 @@ namespace App\Providers;
 
 use App\Policies\BranchPolicy;
 use App\Policies\ItemPolicy;
+use App\Policies\SchedulePolicy;
+use App\Policies\ShiftPolicy;
+use App\Policies\ShiftSwapPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
+        // P1 master data abilities (export/scope)
         Gate::define('branch.viewAny', [BranchPolicy::class, 'viewAny']);
         Gate::define('item.viewAny', [ItemPolicy::class, 'viewAny']);
         Gate::define('user.viewAny', [UserPolicy::class, 'viewAny']);
+
+        // Shift abilities
+        Gate::define('shift.viewAny', [ShiftPolicy::class, 'viewAny']);
+        Gate::define('shift.create', [ShiftPolicy::class, 'create']);
+        Gate::define('shift.update', [ShiftPolicy::class, 'update']);
+        Gate::define('shift.delete', [ShiftPolicy::class, 'delete']);
+
+        // Schedule abilities
+        Gate::define('schedule.viewAny', [SchedulePolicy::class, 'viewAny']);
+        Gate::define('schedule.create', [SchedulePolicy::class, 'create']);
+        Gate::define('schedule.update', [SchedulePolicy::class, 'update']);
+        Gate::define('schedule.delete', [SchedulePolicy::class, 'delete']);
+        Gate::define('shift-swap.create', [ShiftSwapPolicy::class, 'create']);
+        Gate::define('shift-swap.decide', [ShiftSwapPolicy::class, 'decide']);
     }
 }

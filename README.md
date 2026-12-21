@@ -4,14 +4,14 @@
 
 ---
 
-## Fitur yang sudah jalan (P0–P1)
+## Fitur yang sudah jalan (P0–P2)
 
 - **Fondasi** – auth 4 role (admin, manager, staf, admin compro), middleware `role` multi-nilai, helper `setting()`, tema gelap/terang, notifikasi in-app, activity log ber-diff, `ExcelExport` + route export generik, sidebar dari `config/menu.php`.
 - **Master cabang** – CRUD cabang (nama, alamat, koordinat, radius geofence, aktif). Cabang yang masih punya karyawan aktif tidak bisa dihapus.
 - **Master pengguna** – admin membuat manager (keuangan/operasional/purchasing); manager operasional membuat staf di cabangnya + checklist menu staf. Semua akun tidak bisa menghapus dirinya sendiri.
 - **Master barang** – CRUD barang dengan harga kemasan → harga satuan otomatis (`package_price / package_qty`), stok minimum.
 - **Wewenang per role** – tombol Tambah/Ubah/Hapus/Export hanya tampil bila policy mengizinkan; manager operasional hanya melihat, mengubah, dan mengekspor akun staf.
-- **Export XLSX** – `/exports/{branches|users|items}`; staf tidak berhak (403).
+- **Shift & jadwal (P2)** – CRUD shift, jadwal staf per cabang, assign jadwal manager oleh admin, tukar shift dengan approval manager, notifikasi in-app, dan export XLSX.
 - **Jejak audit** – setiap create/update/delete master data tercatat di `activity_logs` beserta nilai lama dan baru; seeder tidak membanjiri log.
 
 ---
@@ -147,7 +147,7 @@ Semua test harus hijau dan scheduler harus mengeksekusi job sesuai jadwal.
 
 ## Scope & Limitations
 
-- Proyek baru menyelesaikan **P1 (fondasi + master data)**; modul berikutnya (P2 shift & jadwal, presensi, cuti, stok, kas, audit, penilaian, SOP, log, compro) belum ada.
+- Proyek menyelesaikan **P2 (shift & jadwal)** setelah P1; modul berikutnya mencakup presensi, cuti, stok, kas, audit, penilaian, SOP, log, dan compro.
 - Porting UI **partial**: halaman master data dan sidebar sudah jalan; halaman attendance, cuti, purchase, laporan belum dipindahkan.
 - Sistem belum diuji secara ekstensif di lingkungan produksi (HTTPS wajib untuk kamera & geolokasi).
 - Tidak ada integrasi third‑party payment atau POS; semua transaksi kas manual.
