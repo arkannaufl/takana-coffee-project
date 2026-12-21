@@ -79,8 +79,9 @@ class AttendanceController extends Controller
         }
 
         $now = CarbonImmutable::now(config('app.timezone'));
+        $start = CarbonImmutable::parse($attendance->work_date->toDateString().' '.$attendance->shiftSchedule->shift->start_time, config('app.timezone'));
         $end = CarbonImmutable::parse($attendance->work_date->toDateString().' '.$attendance->shiftSchedule->shift->end_time, config('app.timezone'));
-        if ($attendance->shiftSchedule->shift->crosses_midnight) {
+        if ($attendance->shiftSchedule->shift->crosses_midnight || (! $attendance->shiftSchedule->shift->crosses_midnight && $end->lt($start))) {
             $end = $end->addDay();
         }
         $graceMinutes = (int) setting('auto_checkout_grace_minutes', 30);
@@ -89,14 +90,14 @@ class AttendanceController extends Controller
             return back()->withErrors(['reason' => 'Alasan checkout di luar jendela normal wajib minimal 10 karakter.'])->withInput();
         }
 
-        DB::transaction(function () use ($request, $attachments, $attendance, $distance, $now): void {
+        DB::transaction(function () use ($request, $attachments, $attendance, $distance, $now, $end): void {
             $attachment = $attachments->store($request->file('selfie'), $attendance, AttachmentKind::Selfie, $request->user(), 800);
             $attendance->update([
                 'check_out_at' => $now,
                 'check_out_distance_m' => $distance,
                 'check_out_attachment_id' => $attachment->id,
                 'check_out_reason' => $request->input('reason'),
-                'status' => $attendance->status === 'hadir' && $now->lt($attendance->shiftSchedule->shift->end_time) ? 'pulang_cepat' : $attendance->status,
+                'status' => $attendance->status === 'hadir' && $now->lt($end) ? 'pulang_cepat' : $attendance->status,
             ]);
         });
 
