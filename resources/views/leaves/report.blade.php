@@ -47,11 +47,13 @@
             <tbody>
                 @forelse ($rows as $row)
                     <tr>
-                        @foreach ($columns as $column)
+                        @foreach ($columns as $header => $column)
                             @php($value = $column($row))
                             <td class="px-3 py-2">
                                 @if (str_starts_with($value, 'http'))
                                     <a href="{{ $value }}" class="text-brand-700">Lihat</a>
+                                @elseif ($header === 'Status' && $row->leave_request_id && \Illuminate\Support\Facades\Gate::allows('leave.view', $row->leaveRequest))
+                                    <a href="{{ route('leaves.show', $row->leaveRequest) }}" class="text-brand-700">{{ $value }}</a>
                                 @else
                                     {{ $value }}
                                 @endif
