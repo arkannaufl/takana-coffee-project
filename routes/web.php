@@ -11,9 +11,13 @@ use App\Http\Controllers\Compro\DashboardController as ComproDashboardController
 use App\Http\Controllers\Exports\ExportController;
 use App\Http\Controllers\Files\AttachmentController;
 use App\Http\Controllers\Manager\DashboardController as ManagerDashboardController;
+use App\Http\Controllers\Manager\ScheduleController;
+use App\Http\Controllers\Manager\ShiftController;
+use App\Http\Controllers\Manager\ShiftSwapDecisionController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
+use App\Http\Controllers\Staff\ShiftSwapController;
 use App\Models\LoginNotification;
 use Illuminate\Support\Facades\Route;
 
@@ -41,19 +45,40 @@ Route::middleware('auth')->group(function (): void {
 
     // Shift management (manager operasional)
     Route::middleware(['role:manager,admin', 'staff-menu:shift'])->group(function () {
-        Route::get('manager/shifts', [\App\Http\Controllers\Manager\ShiftController::class, 'index'])->name('shifts.index');
+        Route::get('manager/shifts', [ShiftController::class, 'index'])->name('shifts.index');
     });
 
     Route::middleware(['role:manager', 'staff-menu:shift'])->group(function () {
-        Route::get('manager/shifts/create', [\App\Http\Controllers\Manager\ShiftController::class, 'create'])->name('shifts.create');
-        Route::post('manager/shifts', [\App\Http\Controllers\Manager\ShiftController::class, 'store'])->name('shifts.store');
-        Route::get('manager/shifts/{shift}/edit', [\App\Http\Controllers\Manager\ShiftController::class, 'edit'])->name('shifts.edit');
-        Route::put('manager/shifts/{shift}', [\App\Http\Controllers\Manager\ShiftController::class, 'update'])->name('shifts.update');
-        Route::delete('manager/shifts/{shift}', [\App\Http\Controllers\Manager\ShiftController::class, 'destroy'])->name('shifts.destroy');
+        Route::get('manager/shifts/create', [ShiftController::class, 'create'])->name('shifts.create');
+        Route::post('manager/shifts', [ShiftController::class, 'store'])->name('shifts.store');
+        Route::get('manager/shifts/{shift}/edit', [ShiftController::class, 'edit'])->name('shifts.edit');
+        Route::put('manager/shifts/{shift}', [ShiftController::class, 'update'])->name('shifts.update');
+        Route::delete('manager/shifts/{shift}', [ShiftController::class, 'destroy'])->name('shifts.destroy');
     });
 
     Route::middleware('role:manager')->group(function (): void {
         Route::get('/manager/dashboard', ManagerDashboardController::class)->name('manager.dashboard');
+    });
+
+    Route::middleware(['role:admin,manager'])->group(function (): void {
+        Route::get('manager/shift-swaps', [ShiftSwapDecisionController::class, 'index'])->name('shift-swaps.manager.index');
+        Route::post('manager/shift-swaps/{shiftSwap}/approve', [ShiftSwapDecisionController::class, 'approve'])->name('shift-swaps.approve');
+        Route::post('manager/shift-swaps/{shiftSwap}/reject', [ShiftSwapDecisionController::class, 'reject'])->name('shift-swaps.reject');
+    });
+
+    Route::middleware(['role:staf', 'staff-menu:tukar_shift'])->group(function (): void {
+        Route::get('staff/shift-swaps', [ShiftSwapController::class, 'index'])->name('shift-swaps.index');
+        Route::get('staff/shift-swaps/create', [ShiftSwapController::class, 'create'])->name('shift-swaps.create');
+        Route::post('staff/shift-swaps', [ShiftSwapController::class, 'store'])->name('shift-swaps.store');
+        Route::delete('staff/shift-swaps/{shiftSwap}', [ShiftSwapController::class, 'destroy'])->name('shift-swaps.destroy');
+    });
+    Route::middleware(['role:admin,manager'])->group(function (): void {
+        Route::get('manager/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
+        Route::get('manager/schedules/create', [ScheduleController::class, 'create'])->name('schedules.create');
+        Route::post('manager/schedules', [ScheduleController::class, 'store'])->name('schedules.store');
+        Route::get('manager/schedules/{schedule}/edit', [ScheduleController::class, 'edit'])->name('schedules.edit');
+        Route::put('manager/schedules/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
+        Route::delete('manager/schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
     });
 
     Route::middleware('role:staf')->group(function (): void {

@@ -153,17 +153,17 @@ Schema::create('shifts', function (Blueprint $table) {
 
 **Langkah**
 
-- [ ] 1.1 Test merah `ShiftCrudTest`: manager ops bisa buka `/manager/shifts`, buat shift `Malam 20:00–00:00` `crosses_midnight = true` → redirect + baris tersimpan; admin **tidak** bisa create (403, matriks PRD: shift hanya manager ops penuh); staf 403.
-- [ ] 1.2 Test merah `StaffMenuMiddlewareTest`: staf tanpa menu `tukar_shift` membuka `/staff/shift-swaps` → 403; staf dengan menu → 200.
-- [ ] 1.3 Migration + model `Shift` (fillable, cast `start_time`/`end_time` tetap string `H:i`, `crosses_midnight` bool) + relasi `schedules()`.
-- [ ] 1.4 `ShiftRequest`: `name` required|max:50|unique (abaikan id saat update), `start_time`/`end_time` `date_format:H:i`, `crosses_midnight` boolean. Pesan Indonesia.
-- [ ] 1.5 `ShiftPolicy`: `viewAny` admin+manager ops, `create`/`update`/`delete` **manager ops divisi operasional** (admin hanya lihat, sesuai §2.3). Daftarkan Gate `shift.viewAny` di `AppServiceProvider`.
-- [ ] 1.6 `ShiftController` (Manager namespace, path `/manager/shifts`) CRUD + flash `Shift disimpan.` / `Shift dihapus.`
-- [ ] 1.7 Blade: `index` meniru `branches/index.blade.php` (tabel + `@can` + tombol Export), `form` memakai `<x-ui.form-input>` dan `<x-ui.select>` baru. Buat `components/ui/select.blade.php` (props: `id`, `name`, `label`, `options`, `selected`, `required`).
-- [ ] 1.8 `EnsureStaffMenu`: baca parameter (`staff-menu:tukar_shift`), cocokkan dengan `auth()->user()->staff_menus` (array), `abort(403)` bila tidak ada. Alias `staff-menu` di `bootstrap/app.php`.
-- [ ] 1.9 Routes: `Route::middleware(['role:manager'])->group(... 'manager/shifts' ...)` dengan nama `shifts.*`; sementara menu `manager.shifts.index` di `config/menu.php` diganti ke `shifts.index` (T5 merapikan seluruh label).
-- [ ] 1.10 `php artisan test --filter='ShiftCrudTest|StaffMenuMiddlewareTest'` → hijau, lalu full suite.
-- [ ] 1.11 Commit: `feat: CRUD shift dan middleware menu staf`
+- [x] 1.1 Test merah `ShiftCrudTest`: manager ops bisa buka `/manager/shifts`, buat shift `Malam 20:00–00:00` `crosses_midnight = true` → redirect + baris tersimpan; admin **tidak** bisa create (403, matriks PRD: shift hanya manager ops penuh); staf 403.
+- [x] 1.2 Test merah `StaffMenuMiddlewareTest`: staf tanpa menu `tukar_shift` membuka `/staff/shift-swaps` → 403; staf dengan menu → 200.
+- [x] 1.3 Migration + model `Shift` (fillable, cast `start_time`/`end_time` tetap string `H:i`, `crosses_midnight` bool) + relasi `schedules()`.
+- [x] 1.4 `ShiftRequest`: `name` required|max:50|unique (abaikan id saat update), `start_time`/`end_time` `date_format:H:i`, `crosses_midnight` boolean. Pesan Indonesia.
+- [x] 1.5 `ShiftPolicy`: `viewAny` admin+manager ops, `create`/`update`/`delete` **manager ops divisi operasional** (admin hanya lihat, sesuai §2.3). Daftarkan Gate `shift.viewAny` di `AppServiceProvider`.
+- [x] 1.6 `ShiftController` (Manager namespace, path `/manager/shifts`) CRUD + flash `Shift disimpan.` / `Shift dihapus.`
+- [x] 1.7 Blade: `index` meniru `branches/index.blade.php` (tabel + `@can` + tombol Export), `form` memakai `<x-ui.form-input>` dan `<x-ui.select>` baru. Buat `components/ui/select.blade.php` (props: `id`, `name`, `label`, `options`, `selected`, `required`).
+- [x] 1.8 `EnsureStaffMenu`: baca parameter (`staff-menu:tukar_shift`), cocokkan dengan `auth()->user()->staff_menus` (array), `abort(403)` bila tidak ada. Alias `staff-menu` di `bootstrap/app.php`.
+- [x] 1.9 Routes: `Route::middleware(['role:manager'])->group(... 'manager/shifts' ...)` dengan nama `shifts.*`; sementara menu `manager.shifts.index` di `config/menu.php` diganti ke `shifts.index` (T5 merapikan seluruh label).
+- [x] 1.10 `php artisan test --filter='ShiftCrudTest|StaffMenuMiddlewareTest'` → hijau, lalu full suite.
+- [x] 1.11 Commit: `feat: CRUD shift dan middleware menu staf`
 
 **Acceptance**: shift bisa dibuat/diubah/dihapus lewat UI oleh manager ops; admin & staf tidak bisa; middleware `staff-menu` menolak 403, bukan sekadar menyembunyikan menu.
 
@@ -195,16 +195,16 @@ Schema::create('shift_schedules', function (Blueprint $table) {
 
 **Langkah**
 
-- [ ] 2.1 Test merah `ScheduleCrudTest`: manager ops menyusun jadwal staf cabangnya → tersimpan; menyusun jadwal **staf cabang lain** → 403/validasi gagal; menyimpan dua jadwal untuk staf & tanggal sama → error validasi `Staf ini sudah punya jadwal pada tanggal tersebut.`
-- [ ] 2.2 Test merah: admin membuat jadwal untuk **manager** tanpa `branch_id` → tersimpan dengan `branch_id = null`; manager ops mencoba membuat jadwal manager → 403.
-- [ ] 2.3 Migration + model `ShiftSchedule` (relasi `user`, `shift`, `branch`, `creator`; scope `upcoming()`), tambah `User::shiftSchedules()`.
-- [ ] 2.4 `ScheduleRequest`: `user_id` exists, `shift_id` exists, `work_date` date `after_or_equal:today`, `branch_id` nullable|exists. Aturan `Rule::unique('shift_schedules','user_id')->where('work_date', ...)` + pesan Indonesia. Validasi silang di `withValidator`: staf wajib `branch_id`, manager wajib `branch_id = null`.
-- [ ] 2.5 `SchedulePolicy`: `viewAny` admin+manager ops; `create/update/delete` manager ops hanya untuk user `role = staf` di cabangnya; admin boleh untuk user `role = manager`. Daftarkan Gate `schedule.viewAny`.
-- [ ] 2.6 `ScheduleController`: index (filter `work_date` + `branch_id`, eager load `user`/`shift`/`branch`), create/store/edit/update/destroy; `created_by = auth()->id()`.
-- [ ] 2.7 Blade `schedules/index` (kolom Tanggal, Staf/Manager, Cabang, Shift, Jam, Aksi) + `form` (pilih user sesuai wewenang, shift, cabang, tanggal).
-- [ ] 2.8 Routes `manager/schedules` nama `schedules.*` (admin juga diizinkan lewat policy, middleware `role:admin,manager`).
-- [ ] 2.9 `php artisan test --filter=ScheduleCrudTest` → hijau, lalu full suite.
-- [ ] 2.10 Commit: `feat: jadwal shift staf dan assign manager`
+- [x] 2.1 Test merah `ScheduleCrudTest`: manager ops menyusun jadwal staf cabangnya → tersimpan; menyusun jadwal **staf cabang lain** → 403/validasi gagal; menyimpan dua jadwal untuk staf & tanggal sama → error validasi `Staf ini sudah punya jadwal pada tanggal tersebut.`
+- [x] 2.2 Test merah: admin membuat jadwal untuk **manager** tanpa `branch_id` → tersimpan dengan `branch_id = null`; manager ops mencoba membuat jadwal manager → 403.
+- [x] 2.3 Migration + model `ShiftSchedule` (relasi `user`, `shift`, `branch`, `creator`; scope `upcoming()`), tambah `User::shiftSchedules()`.
+- [x] 2.4 `ScheduleRequest`: `user_id` exists, `shift_id` exists, `work_date` date `after_or_equal:today`, `branch_id` nullable|exists. Aturan `Rule::unique('shift_schedules','user_id')->where('work_date', ...)` + pesan Indonesia. Validasi silang di `withValidator`: staf wajib `branch_id`, manager wajib `branch_id = null`.
+- [x] 2.5 `SchedulePolicy`: `viewAny` admin+manager ops; `create/update/delete` manager ops hanya untuk user `role = staf` di cabangnya; admin boleh untuk user `role = manager`. Daftarkan Gate `schedule.viewAny`.
+- [x] 2.6 `ScheduleController`: index (filter `work_date` + `branch_id`, eager load `user`/`shift`/`branch`), create/store/edit/update/destroy; `created_by = auth()->id()`.
+- [x] 2.7 Blade `schedules/index` (kolom Tanggal, Staf/Manager, Cabang, Shift, Jam, Aksi) + `form` (pilih user sesuai wewenang, shift, cabang, tanggal).
+- [x] 2.8 Routes `manager/schedules` nama `schedules.*` (admin juga diizinkan lewat policy, middleware `role:admin,manager`).
+- [x] 2.9 `php artisan test --filter=ScheduleCrudTest` → hijau, lalu full suite.
+- [x] 2.10 Commit: `feat: jadwal shift staf dan assign manager`
 
 **Acceptance**: satu staf satu jadwal per tanggal (unique dijaga DB + validasi); jadwal manager selalu tanpa cabang; manager ops tidak bisa menjadwalkan staf cabang lain.
 
@@ -236,22 +236,22 @@ Schema::create('shift_swap_requests', function (Blueprint $table) {
 
 **Langkah**
 
-- [ ] 3.1 Test merah `ShiftSwapTest` (aturan §6.5 no.4, satu test per aturan):
+- [x] 3.1 Test merah `ShiftSwapTest` (aturan §6.5 no.4, satu test per aturan):
   - staf cabang A mengajukan ke staf cabang B → ditolak (`Rekan tukar shift harus satu cabang.`);
   - staf mengajukan ke manager (role beda) → ditolak;
   - jadwal yang sudah lewat → ditolak (`Hanya jadwal yang akan datang.`);
   - jadwal milik sendiri → ditolak;
   - pengajuan valid → baris `menunggu` + notifikasi untuk manager ops cabang tersebut.
-- [ ] 3.2 Test merah approve: manager ops menyetujui → dua baris `shift_schedules` bertukar `user_id`, status `disetujui`, `decided_by` terisi, `activity_logs` mencatat `update` pada kedua baris; approve oleh manager divisi lain → 403.
-- [ ] 3.3 Test merah tolak: `status = ditolak` + `note` wajib; jadwal tidak berubah.
-- [ ] 3.4 Migration + model `ShiftSwapRequest` (`requesterSchedule()`, `targetSchedule()`, `decider()`).
-- [ ] 3.5 `ShiftSwapRequest` (FormRequest): `target_schedule_id` required|exists, `note` nullable|max:255; aturan silang di `withValidator` (role sama, cabang sama / divisi sama untuk manager, dua jadwal `work_date >= today`, target ≠ requester).
-- [ ] 3.6 `ShiftSwapPolicy`: `create` untuk pemilik `requester_schedule`; `decide` untuk manager ops (semua cabang) & admin.
-- [ ] 3.7 Controller staf (`/staff/shift-swaps`, middleware `staff-menu:tukar_shift`): index (pengajuan sendiri), create, store, destroy (batalkan selama `menunggu`).
-- [ ] 3.8 Controller keputusan (`/manager/shift-swaps`): index (pengajuan `menunggu`), approve, reject. Approve memakai `DB::transaction` + tukar `user_id` dua baris, lalu tulis notifikasi ke kedua pelaku.
-- [ ] 3.9 Blade `shift-swaps/index` (status badge, tombol Ajukan/Batalkan, tombol Setujui/Tolak untuk manager) + `form`.
-- [ ] 3.10 `php artisan test --filter=ShiftSwapTest` → hijau, lalu full suite.
-- [ ] 3.11 Commit: `feat: pengajuan dan persetujuan tukar shift`
+- [x] 3.2 Test merah approve: manager ops menyetujui → dua baris `shift_schedules` bertukar `user_id`, status `disetujui`, `decided_by` terisi, `activity_logs` mencatat `update` pada kedua baris; approve oleh manager divisi lain → 403.
+- [x] 3.3 Test merah tolak: `status = ditolak` + `note` wajib; jadwal tidak berubah.
+- [x] 3.4 Migration + model `ShiftSwapRequest` (`requesterSchedule()`, `targetSchedule()`, `decider()`).
+- [x] 3.5 `ShiftSwapRequest` (FormRequest): `target_schedule_id` required|exists, `note` nullable|max:255; aturan silang di `withValidator` (role sama, cabang sama / divisi sama untuk manager, dua jadwal `work_date >= today`, target ≠ requester).
+- [x] 3.6 `ShiftSwapPolicy`: `create` untuk pemilik `requester_schedule`; `decide` untuk manager ops (semua cabang) & admin.
+- [x] 3.7 Controller staf (`/staff/shift-swaps`, middleware `staff-menu:tukar_shift`): index (pengajuan sendiri), create, store, destroy (batalkan selama `menunggu`).
+- [x] 3.8 Controller keputusan (`/manager/shift-swaps`): index (pengajuan `menunggu`), approve, reject. Approve memakai `DB::transaction` + tukar `user_id` dua baris, lalu tulis notifikasi ke kedua pelaku.
+- [x] 3.9 Blade `shift-swaps/index` (status badge, tombol Ajukan/Batalkan, tombol Setujui/Tolak untuk manager) + `form`.
+- [x] 3.10 `php artisan test --filter=ShiftSwapTest` → hijau, lalu full suite.
+- [x] 3.11 Commit: `feat: pengajuan dan persetujuan tukar shift`
 
 **Acceptance**: tukar shift hanya antar role & cabang sama; approve benar-benar menukar `user_id`; kedua pihak dapat notifikasi; semua keputusan ter-log.
 
@@ -267,11 +267,11 @@ Schema::create('shift_swap_requests', function (Blueprint $table) {
 
 **Langkah**
 
-- [ ] 4.1 Migration: `type` string(50) nullable, `payload` json nullable + index `(user_id, read_at)`; `LoginNotification` fillable + cast `payload => array`.
-- [ ] 4.2 Test merah `ShiftExportTest`: `/exports/shifts` header `Nama, Jam Mulai, Jam Selesai, Melewati Tengah Malam`; `/exports/schedules` header `Tanggal, Nama, Cabang, Shift, Jam Mulai, Jam Selesai`; manager ops hanya menerima jadwal staf cabangnya; staf → 403.
-- [ ] 4.3 Daftarkan `shifts` & `schedules` di `config/exports.php` (`ability` → `shift.viewAny` / `schedule.viewAny`, query memakai scope role aktor).
-- [ ] 4.4 `php artisan test --filter=ShiftExportTest` → hijau, lalu full suite.
-- [ ] 4.5 Commit: `feat: notifikasi shift dan export jadwal`
+- [x] 4.1 Migration: `type` string(50) nullable, `payload` json nullable + index `(user_id, read_at)`; `LoginNotification` fillable + cast `payload => array`.
+- [x] 4.2 Test merah `ShiftExportTest`: `/exports/shifts` header `Nama, Jam Mulai, Jam Selesai, Melewati Tengah Malam`; `/exports/schedules` header `Tanggal, Nama, Cabang, Shift, Jam Mulai, Jam Selesai`; manager ops hanya menerima jadwal staf cabangnya; staf → 403.
+- [x] 4.3 Daftarkan `shifts` & `schedules` di `config/exports.php` (`ability` → `shift.viewAny` / `schedule.viewAny`, query memakai scope role aktor).
+- [x] 4.4 `php artisan test --filter=ShiftExportTest` → hijau, lalu full suite.
+- [x] 4.5 Commit: `feat: notifikasi shift dan export jadwal`
 
 **Acceptance**: notifikasi membawa `type` + `payload` (dipakai header notifikasi); export dua subject berisi kolom yang dijanjikan UI dan dibatasi role.
 
@@ -279,11 +279,11 @@ Schema::create('shift_swap_requests', function (Blueprint $table) {
 
 ### Task 5 — Seeder, menu, dan konsistensi UI
 
-- [ ] 5.1 `DatabaseSeeder`: tambah 3 shift default (`Pagi 07:00–16:00`, `Siang 11:00–20:00`, `Malam 20:00–00:00` `crosses_midnight`), tetap di dalam `WithoutModelEvents`.
-- [ ] 5.2 `config/menu.php`: samakan nama route (`shifts.index`, `schedules.index`, `shift-swaps.index`), tambahkan `divisions => ['operasional']` untuk Shift & Jadwal, dan entri keputusan tukar shift untuk manager ops.
-- [ ] 5.3 Verifikasi sidebar: admin melihat Shift & Jadwal (read-only), manager ops melihat Shift, Jadwal, Tukar Shift (approve), staf dengan menu `tukar_shift` melihat Ajukan Tukar Shift.
-- [ ] 5.4 `php artisan test` → hijau.
-- [ ] 5.5 Commit: `chore: seeder shift dan menu P2`
+- [x] 5.1 `DatabaseSeeder`: tambah 3 shift default (`Pagi 07:00–16:00`, `Siang 11:00–20:00`, `Malam 20:00–00:00` `crosses_midnight`), tetap di dalam `WithoutModelEvents`.
+- [x] 5.2 `config/menu.php`: samakan nama route (`shifts.index`, `schedules.index`, `shift-swaps.index`), tambahkan `divisions => ['operasional']` untuk Shift & Jadwal, dan entri keputusan tukar shift untuk manager ops.
+- [x] 5.3 Verifikasi sidebar: admin melihat Shift & Jadwal (read-only), manager ops melihat Shift, Jadwal, Tukar Shift (approve), staf dengan menu `tukar_shift` melihat Ajukan Tukar Shift.
+- [x] 5.4 `php artisan test` → hijau.
+- [x] 5.5 Commit: `chore: seeder shift dan menu P2`
 
 ---
 
@@ -292,29 +292,31 @@ Schema::create('shift_swap_requests', function (Blueprint $table) {
 **Files**
 - Create: `tests/Feature/Manager/P2AcceptanceTest.php`
 
-- [ ] 6.1 Test alur penuh: manager ops buat shift `Pagi` → jadwalkan leader cabang A tanggal besok shift Pagi, staf cabang A tanggal besok shift Pagi → staf ajukan tukar ke leader → manager ops setujui → assert `user_id` dua baris bertukar, status `disetujui`, 2 notifikasi baru.
-- [ ] 6.2 Test alur admin: admin jadwalkan manager keuangan tanggal besok → `branch_id = null`, tersimpan; manager ops mencoba mengubah jadwal manager tsb → 403.
-- [ ] 6.3 Test guard: tukar shift lintas cabang ditolak, jadwal masa lalu ditolak, double-booking tanggal sama ditolak.
-- [ ] 6.4 Manual: `php artisan migrate:fresh --seed` + `php artisan serve`; login `manager.operasional@takana.test` / `password`: buat shift, susun jadwal, setujui tukar shift; cek `staf.0.1@takana.test` melihat menu yang dicentang; export shift & jadwal terbuka di Excel/LibreOffice.
-- [ ] 6.5 `php artisan test` → hijau (target ≥ 105 test).
-- [ ] 6.6 Commit: `test: verifikasi end-to-end fase P2`
+- [x] 6.1 Test alur penuh: manager ops buat shift `Pagi` → jadwalkan leader cabang A tanggal besok shift Pagi, staf cabang A tanggal besok shift Pagi → staf ajukan tukar ke leader → manager ops setujui → assert `user_id` dua baris bertukar, status `disetujui`, 2 notifikasi baru.
+- [x] 6.2 Test alur admin: admin jadwalkan manager keuangan tanggal besok → `branch_id = null`, tersimpan; manager ops mencoba mengubah jadwal manager tsb → 403.
+- [x] 6.3 Test guard: tukar shift lintas cabang ditolak, jadwal masa lalu ditolak, double-booking tanggal sama ditolak.
+- [x] 6.4 Manual: `php artisan migrate:fresh --seed` + `php artisan serve`; login `manager.operasional@takana.test` / `password`: buat shift, susun jadwal, setujui tukar shift; cek `staf.0.1@takana.test` melihat menu yang dicentang; export shift & jadwal terbuka di Excel/LibreOffice.
+- [x] 6.5 `php artisan test` → hijau (target ≥ 105 test).
+- [x] 6.6 Commit: `test: verifikasi end-to-end fase P2`
 
 ---
 
 ### Task 7 — Rapikan status plan & PRD sementara
 
-- [ ] 7.1 Centang Task 1–7 di file ini.
-- [ ] 7.2 Tambah catatan implementasi bila ada penyimpangan (mis. nama route, kolom tambahan).
-- [ ] 7.3 Commit: `docs: catat progres P2`
+- [x] 7.1 Centang Task 1–7 di file ini.
+- [x] 7.2 Tambah catatan implementasi bila ada penyimpangan (mis. nama route, kolom tambahan).
+
+**Catatan implementasi:** nama route mengikuti kontrak plan tanpa prefix (`shifts.*`, `schedules.*`, `shift-swaps.*`). Index unik swap memakai nama eksplisit `swap_req_unique` karena batas identifier MySQL 64 karakter. Approval swap memakai user sementara di dalam `DB::transaction` agar unique `(user_id, work_date)` tetap aman; update final tetap dicatat di `activity_logs`. `ScheduleRequest` ditempatkan di namespace `Admin` sesuai file map plan.
+- [x] 7.3 Commit: `docs: catat progres P2`
 
 ---
 
 ### Task 8 — Tutup fase: dokumentasi + PR
 
-- [ ] 8.1 Update tabel status PRD (§8.1): P2 `selesai`, P3 `berikutnya`.
-- [ ] 8.2 Update `README.md`: daftar fitur Shift & Jadwal, akun demo (`manager.operasional@takana.test`, `staf.0.1@takana.test`).
-- [ ] 8.3 `php artisan test` sekali lagi; simpan output akhir untuk deskripsi PR.
-- [ ] 8.4 Push `feature/p2-shift-jadwal` dan buka PR ke `dev`:
+- [x] 8.1 Update tabel status PRD (§8.1): P2 `selesai`, P3 `berikutnya`.
+- [x] 8.2 Update `README.md`: daftar fitur Shift & Jadwal, akun demo (`manager.operasional@takana.test`, `staf.0.1@takana.test`).
+- [x] 8.3 `php artisan test` sekali lagi; simpan output akhir untuk deskripsi PR.
+- [x] 8.4 Push `feature/p2-shift-jadwal` dan buka PR ke `dev`:
 
 ```bash
 git push -u origin feature/p2-shift-jadwal

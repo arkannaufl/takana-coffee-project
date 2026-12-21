@@ -6,6 +6,7 @@ use App\Policies\BranchPolicy;
 use App\Policies\ItemPolicy;
 use App\Policies\SchedulePolicy;
 use App\Policies\ShiftPolicy;
+use App\Policies\ShiftSwapPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -35,5 +36,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('schedule.create', [SchedulePolicy::class, 'create']);
         Gate::define('schedule.update', [SchedulePolicy::class, 'update']);
         Gate::define('schedule.delete', [SchedulePolicy::class, 'delete']);
+        Gate::define('shift-swap.create', [ShiftSwapPolicy::class, 'create']);
+        Gate::define('shift-swap.decide', [ShiftSwapPolicy::class, 'decide']);
     }
 }

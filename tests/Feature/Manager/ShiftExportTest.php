@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\User;
 use App\Models\Shift;
 use App\Models\ShiftSchedule;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 /** @test */
@@ -35,7 +35,7 @@ function manager_can_export_own_branch_schedules()
     $response->assertOk();
     $response->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     $response->assertSee('Tanggal');
-    $response->assertSee('Staf');
+    $response->assertSee('Nama');
     $response->assertSee('Cabang');
     $response->assertSee('Shift');
 }

@@ -310,7 +310,7 @@ Aturannya: **fondasi sekali, lalu modul satu per satu secara end-to-end** (migra
 | Design doc + PRD + plan P0–P1 | selesai |
 | **P0 — Fondasi** | selesai — 4 role login ke dashboard masing-masing, helper `setting()`, trait log aktivitas, export generik, sidebar dari `config/menu.php` |
 | **P1 — Master data** | selesai — CRUD cabang + pengguna + barang, wewenang per role, log aktivitas ber‑diff, export XLSX tiga subject, guard hapus |
-| **P2 — Shift & jadwal** | **berikutnya** — plan belum ditulis |
+| **P2 — Shift & jadwal** | **selesai** — CRUD shift, jadwal staf, assign manager, tukar shift + approval, notifikasi in-app, export XLSX |
 | Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang) dan sidebar ber‑route sudah jalan; halaman attendance, cuti, purchase, laporan, dsb. belum ada |
 
 ### 8.2 Fase
