@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Attendance;
 use App\Enums\AttachmentKind;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\AttendanceCheckInRequest;
+use App\Http\Requests\Staff\AttendanceCheckOutRequest;
 use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\ShiftSchedule;
@@ -31,6 +32,50 @@ class AttendanceController extends Controller
         $branches = Branch::query()->where('is_active', true)->orderBy('name')->get();
 
         return view('attendance.check-in', compact('branches'));
+    }
+
+    public function checkOutForm(): View
+    {
+        Gate::authorize('attendance.checkIn');
+
+        return view('attendance.check-out');
+    }
+
+    public function checkOut(AttendanceCheckOutRequest $request, AttachmentService $attachments): RedirectResponse
+    {
+        Gate::authorize('attendance.checkIn');
+        $attendance = Attendance::query()->with(['branch', 'shiftSchedule.shift'])->where('user_id', $request->user()->id)->whereDate('work_date', today())->first();
+
+        abort_if($attendance === null, 404);
+        Gate::authorize('attendance.checkOut', $attendance);
+        abort_if($attendance->check_out_at !== null, 403, 'Presensi sudah checkout.');
+
+        $distance = $attendance->branch->distanceTo((float) $request->input('latitude'), (float) $request->input('longitude'));
+        if ($distance > $attendance->branch->radius_m) {
+            return back()->withErrors(['latitude' => sprintf('Anda berada di luar radius cabang. Jarak Anda %.2f meter.', $distance)])->withInput();
+        }
+
+        $now = CarbonImmutable::now(config('app.timezone'));
+        $end = CarbonImmutable::parse($attendance->work_date->toDateString().' '.$attendance->shiftSchedule->shift->end_time, config('app.timezone'));
+        if ($attendance->shiftSchedule->shift->crosses_midnight) {
+            $end = $end->addDay();
+        }
+        if ($now->lt($end) && strlen((string) $request->input('reason')) < 10) {
+            return back()->withErrors(['reason' => 'Alasan checkout lebih awal wajib minimal 10 karakter.'])->withInput();
+        }
+
+        DB::transaction(function () use ($request, $attachments, $attendance, $distance, $now): void {
+            $attachment = $attachments->store($request->file('selfie'), $attendance, AttachmentKind::Selfie, $request->user(), 800);
+            $attendance->update([
+                'check_out_at' => $now,
+                'check_out_distance_m' => $distance,
+                'check_out_attachment_id' => $attachment->id,
+                'check_out_reason' => $request->input('reason'),
+                'status' => $attendance->status === 'hadir' && $now->lt($attendance->shiftSchedule->shift->end_time) ? 'pulang_cepat' : $attendance->status,
+            ]);
+        });
+
+        return redirect()->route('attendance.index')->with('status', 'Check-out berhasil.');
     }
 
     public function checkIn(AttendanceCheckInRequest $request, AttachmentService $attachments): RedirectResponse

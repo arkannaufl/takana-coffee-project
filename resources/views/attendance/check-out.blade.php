@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title', 'Check-out | Takana Coffee')
+@section('content')
+<div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6"><h3 class="mb-5 text-lg font-semibold">Check-out</h3><form method="POST" action="{{ route('attendance.check-out.store') }}" enctype="multipart/form-data" class="space-y-5">@csrf<input type="hidden" name="latitude" id="latitude"><input type="hidden" name="longitude" id="longitude"><x-ui.form-input id="reason" name="reason" label="Alasan (bila checkout lebih awal)" value="{{ old('reason') }}" /><div><label for="selfie" class="mb-1.5 block text-sm font-medium">Selfie</label><input id="selfie" name="selfie" type="file" accept="image/*" capture="user" required></div><button class="rounded-lg bg-brand-300 px-4 py-2 text-sm text-white">Check-out</button></form></div><script>navigator.geolocation?.getCurrentPosition((p)=>{document.querySelector('#latitude').value=p.coords.latitude;document.querySelector('#longitude').value=p.coords.longitude;});</script>
+@endsection

@@ -90,6 +90,8 @@ Route::middleware('auth')->group(function (): void {
         Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
         Route::get('attendance/check-in', [AttendanceController::class, 'checkInForm'])->name('attendance.check-in');
         Route::post('attendance/check-in', [AttendanceController::class, 'checkIn'])->name('attendance.check-in.store');
+        Route::get('attendance/check-out', [AttendanceController::class, 'checkOutForm'])->name('attendance.check-out');
+        Route::post('attendance/check-out', [AttendanceController::class, 'checkOut'])->name('attendance.check-out.store');
     });
 
     Route::middleware('role:admin_compro')->group(function (): void {
