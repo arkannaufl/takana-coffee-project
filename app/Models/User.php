@@ -42,6 +42,11 @@ class User extends Authenticatable
         return $this->hasMany(ShiftSchedule::class);
     }
 
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
     public function hasStaffMenu(StaffMenu $menu): bool
     {
         return in_array($menu->value, $this->staff_menus ?? [], true);
