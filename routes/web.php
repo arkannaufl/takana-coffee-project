@@ -13,6 +13,7 @@ use App\Http\Controllers\Exports\ExportController;
 use App\Http\Controllers\Files\AttachmentController;
 use App\Http\Controllers\Leave\LeaveApprovalController;
 use App\Http\Controllers\Leave\LeaveBalanceController;
+use App\Http\Controllers\Leave\LeaveReportController;
 use App\Http\Controllers\Leave\LeaveRequestController;
 use App\Http\Controllers\Manager\DashboardController as ManagerDashboardController;
 use App\Http\Controllers\Manager\ScheduleController;
@@ -98,6 +99,10 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware(['role:admin,manager,staf'])->group(function (): void {
         Route::get('leaves/balance/{user?}', [LeaveBalanceController::class, 'show'])->name('leaves.balance');
+    });
+
+    Route::middleware(['role:admin,manager'])->group(function (): void {
+        Route::get('leaves/report', [LeaveReportController::class, 'index'])->name('leaves.report');
     });
 
     Route::middleware(['role:admin,manager,staf'])->group(function (): void {

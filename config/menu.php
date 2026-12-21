@@ -28,6 +28,7 @@ return [
             ['label' => 'Persetujuan Tukar Shift', 'route' => 'shift-swaps.manager.index', 'icon' => 'swap', 'roles' => ['manager'], 'divisions' => ['operasional']],
             ['label' => 'Presensi', 'route' => 'attendance.index', 'icon' => 'clock', 'roles' => ['manager', 'staf']],
             ['label' => 'Cuti & Izin', 'route' => 'leaves.index', 'icon' => 'file', 'roles' => ['manager', 'staf']],
+            ['label' => 'Rekap Cuti & Presensi', 'route' => 'leaves.report', 'icon' => 'file', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
             ['label' => 'Kas Kecil', 'route' => 'manager.cash.index', 'icon' => 'wallet', 'roles' => ['manager']],
         ],
     ],
