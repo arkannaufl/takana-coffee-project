@@ -94,6 +94,11 @@ Route::middleware('auth')->group(function (): void {
         Route::post('attendance/check-out', [AttendanceController::class, 'checkOut'])->name('attendance.check-out.store');
     });
 
+    Route::middleware('role:admin,manager')->group(function (): void {
+        Route::get('attendance/report', [AttendanceController::class, 'report'])->name('attendance.report');
+        Route::put('attendance/{attendance}/correct', [AttendanceController::class, 'correct'])->name('attendance.correct');
+    });
+
     Route::middleware('role:admin_compro')->group(function (): void {
         Route::get('/compro/dashboard', ComproDashboardController::class)->name('compro.dashboard');
     });

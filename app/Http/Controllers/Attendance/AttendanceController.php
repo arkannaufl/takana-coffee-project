@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Attendance;
 
 use App\Enums\AttachmentKind;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Manager\AttendanceCorrectionRequest;
 use App\Http\Requests\Staff\AttendanceCheckInRequest;
 use App\Http\Requests\Staff\AttendanceCheckOutRequest;
 use App\Models\Attendance;
@@ -18,6 +19,26 @@ use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
+    public function report(): View
+    {
+        Gate::authorize('attendance.report');
+        $attendances = Attendance::query()->with(['user', 'branch', 'shiftSchedule.shift'])->latest('work_date')->paginate(15);
+
+        return view('attendance.report', compact('attendances'));
+    }
+
+    public function correct(AttendanceCorrectionRequest $request, Attendance $attendance): RedirectResponse
+    {
+        Gate::authorize('attendance.correct', $attendance);
+        $attendance->update([
+            'status' => $request->input('status'),
+            'check_in_reason' => $request->input('check_in_reason'),
+            'check_out_reason' => $request->input('check_out_reason'),
+        ]);
+
+        return redirect()->route('attendance.report')->with('status', 'Presensi berhasil dikoreksi.');
+    }
+
     public function index(): View
     {
         Gate::authorize('attendance.checkIn');
