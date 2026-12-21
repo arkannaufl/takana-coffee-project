@@ -72,6 +72,17 @@ test('rentang tanggal menghitung hari kalender dan menolak tanggal terbalik', fu
     expect(LeaveRequest::query()->count())->toBe(0);
 });
 
+test('rentang lintas tahun ditolak agar saldo tidak tercampur', function () {
+    $user = submissionUser();
+
+    $this->actingAs($user)->post(route('leaves.store'), leaveSubmissionPayload([
+        'start_date' => '2026-12-30',
+        'end_date' => '2027-01-02',
+    ]))->assertSessionHasErrors('end_date');
+
+    expect(LeaveRequest::query()->count())->toBe(0);
+});
+
 test('file surat dokter invalid ditolak dan file pada cuti ditolak', function () {
     Storage::fake('local');
     $user = submissionUser();

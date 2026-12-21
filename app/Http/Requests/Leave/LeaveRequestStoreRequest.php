@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Leave;
 
 use App\Enums\LeaveType;
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,6 +29,28 @@ class LeaveRequestStoreRequest extends FormRequest
                 'mimes:jpg,jpeg,png,webp',
                 'max:8192',
             ],
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function ($validator): void {
+                $start = $this->input('start_date');
+                $end = $this->input('end_date');
+
+                if (! is_string($start) || ! is_string($end)) {
+                    return;
+                }
+
+                try {
+                    if (Carbon::parse($start)->year !== Carbon::parse($end)->year) {
+                        $validator->errors()->add('end_date', 'Rentang cuti tidak boleh melewati tahun; buat pengajuan terpisah per tahun.');
+                    }
+                } catch (\Throwable) {
+                    // format tanggal tidak valid sudah ditangani rule date
+                }
+            },
         ];
     }
 
