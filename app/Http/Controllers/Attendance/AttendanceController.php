@@ -11,18 +11,20 @@ use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\ShiftSchedule;
 use App\Services\AttachmentService;
+use App\Support\AttendanceReportQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
-    public function report(): View
+    public function report(Request $request): View
     {
         Gate::authorize('attendance.report');
-        $attendances = Attendance::query()->with(['user', 'branch', 'shiftSchedule.shift'])->latest('work_date')->paginate(15);
+        $attendances = AttendanceReportQuery::build($request)->paginate(15)->withQueryString();
 
         return view('attendance.report', compact('attendances'));
     }
@@ -65,7 +67,7 @@ class AttendanceController extends Controller
     public function checkOut(AttendanceCheckOutRequest $request, AttachmentService $attachments): RedirectResponse
     {
         Gate::authorize('attendance.checkIn');
-        $attendance = Attendance::query()->with(['branch', 'shiftSchedule.shift'])->where('user_id', $request->user()->id)->whereDate('work_date', today())->first();
+        $attendance = Attendance::query()->with(['branch', 'shiftSchedule.shift'])->where('user_id', $request->user()->id)->whereNull('check_out_at')->latest('work_date')->first();
 
         abort_if($attendance === null, 404);
         Gate::authorize('attendance.checkOut', $attendance);
@@ -81,8 +83,10 @@ class AttendanceController extends Controller
         if ($attendance->shiftSchedule->shift->crosses_midnight) {
             $end = $end->addDay();
         }
-        if ($now->lt($end) && strlen((string) $request->input('reason')) < 10) {
-            return back()->withErrors(['reason' => 'Alasan checkout lebih awal wajib minimal 10 karakter.'])->withInput();
+        $graceMinutes = (int) setting('auto_checkout_grace_minutes', 30);
+        $normalWindowEnds = $end->addMinutes($graceMinutes);
+        if (($now->lt($end) || $now->gt($normalWindowEnds)) && strlen((string) $request->input('reason')) < 10) {
+            return back()->withErrors(['reason' => 'Alasan checkout di luar jendela normal wajib minimal 10 karakter.'])->withInput();
         }
 
         DB::transaction(function () use ($request, $attachments, $attendance, $distance, $now): void {

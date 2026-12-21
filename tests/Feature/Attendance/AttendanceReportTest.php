@@ -42,15 +42,34 @@ function reportFixtures(): array
     return compact('branch', 'admin', 'ops', 'staff', 'shift', 'schedule', 'attendance');
 }
 
-test('admin dapat melihat rekap presensi', function () {
+test('admin dapat melihat rekap presensi dengan filter status', function () {
+    $data = reportFixtures();
+    Attendance::create([
+        'user_id' => $data['staff']->id,
+        'branch_id' => $data['branch']->id,
+        'shift_schedule_id' => $data['schedule']->id,
+        'work_date' => today()->subDay(),
+        'status' => 'alpha',
+        'is_auto_checkout' => false,
+    ]);
+
+    $this->actingAs($data['admin'])->get('/attendance/report?status=hadir')
+        ->assertOk()
+        ->assertSee($data['staff']->name)
+        ->assertSee('name="status"', false)
+        ->assertSee('value="hadir"', false);
+});
+
+test('halaman rekap menyediakan filter yang sama dengan export', function () {
     $data = reportFixtures();
 
     $this->actingAs($data['admin'])->get('/attendance/report')
         ->assertOk()
-        ->assertSee($data['staff']->name)
-        ->assertSee('Hadir');
+        ->assertSee('name="status"', false)
+        ->assertSee('name="branch_id"', false)
+        ->assertSee('name="from"', false)
+        ->assertSee('name="to"', false);
 });
-
 test('manager ops dapat melihat rekap presensi', function () {
     $data = reportFixtures();
 

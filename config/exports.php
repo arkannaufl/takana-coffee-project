@@ -6,6 +6,7 @@ use App\Models\Item;
 use App\Models\Shift;
 use App\Models\ShiftSchedule;
 use App\Models\User;
+use App\Support\AttendanceReportQuery;
 
 return [
     'attendances' => [
@@ -22,13 +23,7 @@ return [
             'Status' => fn (Attendance $a) => ucfirst($a->status),
             'Auto Checkout' => fn (Attendance $a) => $a->is_auto_checkout ? 'Ya' : 'Tidak',
         ],
-        'query' => fn () => Attendance::query()
-            ->with(['user', 'branch', 'shiftSchedule.shift'])
-            ->when(request('status'), fn ($query, $status) => $query->where('status', $status))
-            ->when(request('branch_id'), fn ($query, $branchId) => $query->where('branch_id', $branchId))
-            ->when(request('from'), fn ($query, $from) => $query->whereDate('work_date', '>=', $from))
-            ->when(request('to'), fn ($query, $to) => $query->whereDate('work_date', '<=', $to))
-            ->orderByDesc('work_date'),
+        'query' => fn () => AttendanceReportQuery::build(request()),
     ],
 
     // Export shift data
