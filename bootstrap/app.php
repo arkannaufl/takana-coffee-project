@@ -14,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'role' => EnsureRole::class,
+            'staff-menu' => \App\Http\Middleware\EnsureStaffMenu::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

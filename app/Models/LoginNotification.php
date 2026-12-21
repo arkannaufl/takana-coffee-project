@@ -7,11 +7,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LoginNotification extends Model
 {
-    protected $fillable = ['user_id', 'role', 'read_at'];
+    protected $fillable = ['user_id', 'role', 'type', 'payload', 'read_at'];
 
     protected function casts(): array
     {
         return [
+            'payload' => 'array',
             'read_at' => 'datetime',
         ];
     }
