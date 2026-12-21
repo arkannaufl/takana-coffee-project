@@ -4,8 +4,9 @@ namespace App\Providers;
 
 use App\Policies\BranchPolicy;
 use App\Policies\ItemPolicy;
-use App\Policies\ShiftPolicy;
 use App\Policies\SchedulePolicy;
+use App\Policies\ShiftPolicy;
+use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -18,6 +19,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // P1 master data abilities (export/scope)
+        Gate::define('branch.viewAny', [BranchPolicy::class, 'viewAny']);
+        Gate::define('item.viewAny', [ItemPolicy::class, 'viewAny']);
+        Gate::define('user.viewAny', [UserPolicy::class, 'viewAny']);
+
         // Shift abilities
         Gate::define('shift.viewAny', [ShiftPolicy::class, 'viewAny']);
         Gate::define('shift.create', [ShiftPolicy::class, 'create']);

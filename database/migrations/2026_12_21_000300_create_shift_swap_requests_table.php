@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('decided_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('decided_at')->nullable();
             $table->timestamps();
-            $table->unique(['requester_schedule_id', 'target_schedule_id']);
+            $table->unique(['requester_schedule_id', 'target_schedule_id'], 'swap_req_unique');
         });
     }
 

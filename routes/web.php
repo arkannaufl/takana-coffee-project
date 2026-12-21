@@ -40,8 +40,11 @@ Route::middleware('auth')->group(function (): void {
     });
 
     // Shift management (manager operasional)
-    Route::middleware(['role:manager', 'staff-menu:shift'])->group(function () {
+    Route::middleware(['role:manager,admin', 'staff-menu:shift'])->group(function () {
         Route::get('manager/shifts', [\App\Http\Controllers\Manager\ShiftController::class, 'index'])->name('shifts.index');
+    });
+
+    Route::middleware(['role:manager', 'staff-menu:shift'])->group(function () {
         Route::get('manager/shifts/create', [\App\Http\Controllers\Manager\ShiftController::class, 'create'])->name('shifts.create');
         Route::post('manager/shifts', [\App\Http\Controllers\Manager\ShiftController::class, 'store'])->name('shifts.store');
         Route::get('manager/shifts/{shift}/edit', [\App\Http\Controllers\Manager\ShiftController::class, 'edit'])->name('shifts.edit');
@@ -49,6 +52,7 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('manager/shifts/{shift}', [\App\Http\Controllers\Manager\ShiftController::class, 'destroy'])->name('shifts.destroy');
     });
 
+    Route::middleware('role:manager')->group(function (): void {
         Route::get('/manager/dashboard', ManagerDashboardController::class)->name('manager.dashboard');
     });
 
