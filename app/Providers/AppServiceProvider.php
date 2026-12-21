@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Policies\AttendancePolicy;
 use App\Policies\BranchPolicy;
 use App\Policies\ItemPolicy;
 use App\Policies\SchedulePolicy;
@@ -38,5 +39,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('schedule.delete', [SchedulePolicy::class, 'delete']);
         Gate::define('shift-swap.create', [ShiftSwapPolicy::class, 'create']);
         Gate::define('shift-swap.decide', [ShiftSwapPolicy::class, 'decide']);
+        Gate::define('attendance.viewAny', [AttendancePolicy::class, 'viewAny']);
+        Gate::define('attendance.checkIn', [AttendancePolicy::class, 'checkIn']);
+        Gate::define('attendance.checkOut', [AttendancePolicy::class, 'checkOut']);
+        Gate::define('attendance.correct', [AttendancePolicy::class, 'correct']);
+        Gate::define('attendance.report', [AttendancePolicy::class, 'report']);
     }
 }

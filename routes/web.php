@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ItemController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Compro\DashboardController as ComproDashboardController;
@@ -83,6 +84,19 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware('role:staf')->group(function (): void {
         Route::get('/staff/dashboard', StaffDashboardController::class)->name('staff.dashboard');
+    });
+
+    Route::middleware(['role:manager,staf'])->group(function (): void {
+        Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('attendance/check-in', [AttendanceController::class, 'checkInForm'])->name('attendance.check-in');
+        Route::post('attendance/check-in', [AttendanceController::class, 'checkIn'])->name('attendance.check-in.store');
+        Route::get('attendance/check-out', [AttendanceController::class, 'checkOutForm'])->name('attendance.check-out');
+        Route::post('attendance/check-out', [AttendanceController::class, 'checkOut'])->name('attendance.check-out.store');
+    });
+
+    Route::middleware('role:admin,manager')->group(function (): void {
+        Route::get('attendance/report', [AttendanceController::class, 'report'])->name('attendance.report');
+        Route::put('attendance/{attendance}/correct', [AttendanceController::class, 'correct'])->name('attendance.correct');
     });
 
     Route::middleware('role:admin_compro')->group(function (): void {

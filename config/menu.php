@@ -26,7 +26,7 @@ return [
             ['label' => 'Jadwal Shift', 'route' => 'shifts.index', 'icon' => 'calendar', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
             ['label' => 'Jadwal Staf', 'route' => 'schedules.index', 'icon' => 'calendar', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
             ['label' => 'Persetujuan Tukar Shift', 'route' => 'shift-swaps.manager.index', 'icon' => 'swap', 'roles' => ['manager'], 'divisions' => ['operasional']],
-            ['label' => 'Presensi', 'route' => 'manager.attendance.index', 'icon' => 'clock', 'roles' => ['manager']],
+            ['label' => 'Presensi', 'route' => 'attendance.index', 'icon' => 'clock', 'roles' => ['manager', 'staf']],
             ['label' => 'Cuti & Izin', 'route' => 'manager.leaves.index', 'icon' => 'file', 'roles' => ['manager']],
             ['label' => 'Kas Kecil', 'route' => 'manager.cash.index', 'icon' => 'wallet', 'roles' => ['manager']],
         ],

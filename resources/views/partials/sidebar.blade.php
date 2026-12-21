@@ -28,11 +28,7 @@
                         return false;
                     }
 
-                    if ($sidebarRole === 'staf') {
-                        if (empty($item['menu'])) {
-                            return false;
-                        }
-
+                    if ($sidebarRole === 'staf' && ! empty($item['menu'])) {
                         return auth()->user()->hasStaffMenu(\App\Enums\StaffMenu::from($item['menu']));
                     }
 

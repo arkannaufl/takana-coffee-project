@@ -1,12 +1,31 @@
 <?php
 
+use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\Item;
 use App\Models\Shift;
 use App\Models\ShiftSchedule;
 use App\Models\User;
+use App\Support\AttendanceReportQuery;
 
 return [
+    'attendances' => [
+        'ability' => 'attendance.report',
+        'columns' => [
+            'Tanggal' => fn (Attendance $a) => $a->work_date->format('Y-m-d'),
+            'Nama' => fn (Attendance $a) => $a->user->name,
+            'Role' => fn (Attendance $a) => $a->user->roleLabel(),
+            'Cabang' => fn (Attendance $a) => $a->branch->name,
+            'Shift' => fn (Attendance $a) => $a->shiftSchedule?->shift?->name ?? '-',
+            'Check-in' => fn (Attendance $a) => $a->check_in_at?->format('Y-m-d H:i:s') ?? '-',
+            'Check-out' => fn (Attendance $a) => $a->check_out_at?->format('Y-m-d H:i:s') ?? '-',
+            'Jarak Masuk' => fn (Attendance $a) => $a->check_in_distance_m,
+            'Status' => fn (Attendance $a) => ucfirst($a->status),
+            'Auto Checkout' => fn (Attendance $a) => $a->is_auto_checkout ? 'Ya' : 'Tidak',
+        ],
+        'query' => fn () => AttendanceReportQuery::build(request()),
+    ],
+
     // Export shift data
     'shifts' => [
         'ability' => 'shift.viewAny',
