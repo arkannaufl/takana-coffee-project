@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Policies\AttendancePolicy;
 use App\Policies\BranchPolicy;
 use App\Policies\ItemPolicy;
+use App\Policies\LeaveRequestPolicy;
 use App\Policies\SchedulePolicy;
 use App\Policies\ShiftPolicy;
 use App\Policies\ShiftSwapPolicy;
@@ -44,5 +45,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('attendance.checkOut', [AttendancePolicy::class, 'checkOut']);
         Gate::define('attendance.correct', [AttendancePolicy::class, 'correct']);
         Gate::define('attendance.report', [AttendancePolicy::class, 'report']);
+        Gate::define('leave.viewAny', [LeaveRequestPolicy::class, 'viewAny']);
+        Gate::define('leave.view', [LeaveRequestPolicy::class, 'view']);
+        Gate::define('leave.create', [LeaveRequestPolicy::class, 'create']);
+        Gate::define('leave.decide', [LeaveRequestPolicy::class, 'decide']);
+        Gate::define('leave.cancel', [LeaveRequestPolicy::class, 'cancel']);
     }
 }
