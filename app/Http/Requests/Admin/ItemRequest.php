@@ -3,14 +3,16 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\ItemUnit;
+use App\Models\Item;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class ItemRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return \Illuminate\Support\Facades\Gate::allows('create', \App\Models\Item::class);
+        return Gate::allows('create', Item::class);
     }
 
     public function rules(): array

@@ -14,12 +14,14 @@ class ShiftController
     {
         Gate::authorize('viewAny', Shift::class);
         $shifts = Shift::orderBy('name')->paginate(15);
+
         return view('shifts.index', compact('shifts'));
     }
 
     public function create(): View
     {
         Gate::authorize('create', Shift::class);
+
         return view('shifts.form', ['shift' => new Shift]);
     }
 
@@ -27,12 +29,14 @@ class ShiftController
     {
         Gate::authorize('create', Shift::class);
         Shift::create($request->validated());
+
         return redirect()->route('shifts.index')->with('status', 'Shift berhasil disimpan.');
     }
 
     public function edit(Shift $shift): View
     {
         Gate::authorize('update', $shift);
+
         return view('shifts.form', compact('shift'));
     }
 
@@ -40,6 +44,7 @@ class ShiftController
     {
         Gate::authorize('update', $shift);
         $shift->update($request->validated());
+
         return redirect()->route('shifts.index')->with('status', 'Shift berhasil diperbarui.');
     }
 
@@ -47,6 +52,7 @@ class ShiftController
     {
         Gate::authorize('delete', $shift);
         $shift->delete();
+
         return redirect()->route('shifts.index')->with('status', 'Shift berhasil dihapus.');
     }
 }

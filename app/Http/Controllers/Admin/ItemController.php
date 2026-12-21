@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ItemUnit;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ItemRequest;
 use App\Models\Item;
@@ -26,7 +27,7 @@ class ItemController extends Controller
 
         return view('items.form', [
             'item' => new Item,
-            'units' => \App\Enums\ItemUnit::cases(),
+            'units' => ItemUnit::cases(),
         ]);
     }
 
@@ -48,7 +49,7 @@ class ItemController extends Controller
 
         return view('items.form', [
             'item' => $item,
-            'units' => \App\Enums\ItemUnit::cases(),
+            'units' => ItemUnit::cases(),
         ]);
     }
 

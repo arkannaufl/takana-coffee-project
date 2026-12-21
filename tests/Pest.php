@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use OpenSpout\Reader\XLSX\Reader;
 use Tests\TestCase;
 
 /*
@@ -52,12 +54,12 @@ function something()
 /**
  * Read a streamed XLSX response into a plain array of rows.
  */
-function readXlsxRows(\Illuminate\Testing\TestResponse $response): array
+function readXlsxRows(TestResponse $response): array
 {
     $path = tempnam(sys_get_temp_dir(), 'xlsx');
     file_put_contents($path, $response->streamedContent());
 
-    $reader = new \OpenSpout\Reader\XLSX\Reader;
+    $reader = new Reader;
     $reader->open($path);
 
     $rows = [];
