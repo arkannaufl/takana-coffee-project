@@ -11,6 +11,7 @@ use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\ShiftSchedule;
 use App\Services\AttachmentService;
+use App\Services\LeaveBalanceService;
 use App\Support\AttendanceReportQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -29,16 +30,33 @@ class AttendanceController extends Controller
         return view('attendance.report', compact('attendances'));
     }
 
-    public function correct(AttendanceCorrectionRequest $request, Attendance $attendance): RedirectResponse
+    public function correct(AttendanceCorrectionRequest $request, Attendance $attendance, LeaveBalanceService $balances): RedirectResponse
     {
         Gate::authorize('attendance.correct', $attendance);
-        $attendance->update([
-            'status' => $request->input('status'),
-            'check_in_reason' => $request->input('check_in_reason'),
-            'check_out_reason' => $request->input('check_out_reason'),
-        ]);
+
+        DB::transaction(function () use ($request, $attendance, $balances): void {
+            $locked = Attendance::query()->whereKey($attendance->id)->lockForUpdate()->firstOrFail();
+            $status = (string) $request->input('status');
+
+            $locked->update([
+                'status' => $status,
+                'check_in_reason' => $request->input('check_in_reason'),
+                'check_out_reason' => $request->input('check_out_reason'),
+            ]);
+
+            $balances->syncAttendanceUsage($locked, $this->targetBalanceDays($locked, $status));
+        });
 
         return redirect()->route('attendance.report')->with('status', 'Presensi berhasil dikoreksi.');
+    }
+
+    private function targetBalanceDays(Attendance $attendance, string $status): int
+    {
+        return match ($status) {
+            'alpha' => 1,
+            'hadir', 'terlambat', 'pulang_cepat' => 0,
+            default => (int) $attendance->balance_days,
+        };
     }
 
     public function index(): View
@@ -79,8 +97,9 @@ class AttendanceController extends Controller
         }
 
         $now = CarbonImmutable::now(config('app.timezone'));
+        $start = CarbonImmutable::parse($attendance->work_date->toDateString().' '.$attendance->shiftSchedule->shift->start_time, config('app.timezone'));
         $end = CarbonImmutable::parse($attendance->work_date->toDateString().' '.$attendance->shiftSchedule->shift->end_time, config('app.timezone'));
-        if ($attendance->shiftSchedule->shift->crosses_midnight) {
+        if ($attendance->shiftSchedule->shift->crosses_midnight || (! $attendance->shiftSchedule->shift->crosses_midnight && $end->lt($start))) {
             $end = $end->addDay();
         }
         $graceMinutes = (int) setting('auto_checkout_grace_minutes', 30);
@@ -89,14 +108,14 @@ class AttendanceController extends Controller
             return back()->withErrors(['reason' => 'Alasan checkout di luar jendela normal wajib minimal 10 karakter.'])->withInput();
         }
 
-        DB::transaction(function () use ($request, $attachments, $attendance, $distance, $now): void {
+        DB::transaction(function () use ($request, $attachments, $attendance, $distance, $now, $end): void {
             $attachment = $attachments->store($request->file('selfie'), $attendance, AttachmentKind::Selfie, $request->user(), 800);
             $attendance->update([
                 'check_out_at' => $now,
                 'check_out_distance_m' => $distance,
                 'check_out_attachment_id' => $attachment->id,
                 'check_out_reason' => $request->input('reason'),
-                'status' => $attendance->status === 'hadir' && $now->lt($attendance->shiftSchedule->shift->end_time) ? 'pulang_cepat' : $attendance->status,
+                'status' => $attendance->status === 'hadir' && $now->lt($end) ? 'pulang_cepat' : $attendance->status,
             ]);
         });
 

@@ -4,7 +4,7 @@
 
 ---
 
-## Fitur yang sudah jalan (P0–P3)
+## Fitur yang sudah jalan (P0–P4)
 
 - **Fondasi** – auth 4 role (admin, manager, staf, admin compro), middleware `role` multi-nilai, helper `setting()`, tema gelap/terang, notifikasi in-app, activity log ber-diff, `ExcelExport` + route export generik, sidebar dari `config/menu.php`.
 - **Master cabang** – CRUD cabang (nama, alamat, koordinat, radius geofence, aktif). Cabang yang masih punya karyawan aktif tidak bisa dihapus.
@@ -12,6 +12,13 @@
 - **Master barang** – CRUD barang dengan harga kemasan → harga satuan otomatis (`package_price / package_qty`), stok minimum.
 - **Wewenang per role** – tombol Tambah/Ubah/Hapus/Export hanya tampil bila policy mengizinkan; manager operasional hanya melihat, mengubah, dan mengekspor akun staf.
 - **Presensi (P3)** – check-in/out selfie kamera, geofence server, toleransi telat/datang awal, auto-checkout, alpha, koreksi beralasan, rekap dan export XLSX. Production membutuhkan HTTPS untuk kamera dan geolocation.
+- **Cuti & izin (P4)**:
+  - Pengajuan cuti/izin/sakit dengan rentang tanggal (hari kalender), alasan wajib, dan surat dokter opsional khusus sakit.
+  - Surat dokter disimpan di disk privat dan hanya dibuka lewat signed URL; file non-gambar atau surat pada cuti/izin ditolak.
+  - Saldo tahunan per pengguna dengan kuota dari settings (`cuti_quota_days`, default 12); admin/manager ops bisa menyesuaikan kuota.
+  - Approval hanya manager operasional atau admin; penolakan wajib catatan, keputusan kedua ditolak, dan tanggal yang sudah punya presensi manual tidak bisa di-approve.
+  - Cuti/izin dan alpha memotong saldo 1 hari per tanggal lewat penanda `attendances.balance_days` (idempotent); sakit bersurat tidak memotong; persetujuan di luar kuota tetap tercatat dengan `is_beyond_balance`.
+  - Rekap gabungan presensi + cuti/izin/sakit dengan filter tanggal, cabang, status, pengguna, plus export XLSX dan tautan lampiran.
 - **Jejak audit** – setiap create/update/delete master data tercatat di `activity_logs` beserta nilai lama dan baru; seeder tidak membanjiri log.
 
 ---
@@ -37,7 +44,7 @@
 
 1. **Autentikasi & Otorisasi** – login menggunakan Laravel Auth, middleware `role:{admin,manager,staff,admin_compro}` mengeksekusi akses per‑role.
 2. **Presensi (FR‑06)** – check‑in/out memakai selfie + geofencing, toleransi `late/early` (default 5 menit). Job `AutoCheckoutAttendance` menutup presensi otomatis `+30 menit` setelah `end_time`. Job `MarkAbsentAttendance` (23:55) menandai *alpha* dan memotong saldo cuti.
-3. **Cuti & Izin (FR‑07)** – formulir cuti/izin menambah `used_days`. Surat dokter (`attachments.kind = surat_dokter`) dapat dilampirkan pada cuti sakit; bila ada, tidak memotong saldo.
+3. **Cuti & Izin (FR‑07)** – pengajuan cuti/izin/sakit dengan rentang tanggal; surat dokter (`attachments.kind = surat_dokter`) hanya untuk sakit, disimpan privat, dan membuka lewat signed URL. Cuti/izin/alpha memotong `used_days` 1 hari per tanggal via `attendances.balance_days`, sakit bersurat tidak memotong, dan approval dibatasi manager operasional/admin.
 4. **Pengadaan (FR‑09)** – tiga tahap terpisah:
    - **Pengajuan** – kode `PR‑YYYYMM‑NNN`, detail barang, `qty_requested`.
    - **Keputusan** – tabel `purchase_decisions` immutable; approval ≥ Rp 1.000.000 hanya `admin`, di bawah hanya `manager purchasing`. Jika disetujui sebagian atau ditolak, `reason` wajib.
@@ -147,8 +154,8 @@ Semua test harus hijau dan scheduler harus mengeksekusi job sesuai jadwal.
 
 ## Scope & Limitations
 
-- Proyek menyelesaikan **P3 (presensi)** setelah P2; modul berikutnya mencakup cuti, stok, kas, audit, penilaian, SOP, log, dan compro.
-- Porting UI **partial**: halaman master data dan sidebar sudah jalan; halaman attendance, cuti, purchase, laporan belum dipindahkan.
+- Proyek menyelesaikan **P4 (cuti & izin)** setelah P3; modul berikutnya mencakup stok, kas, audit, penilaian, SOP, log, dan compro.
+- Porting UI **partial**: halaman master data, presensi, dan cuti (pengajuan, detail/approval, saldo, rekap) sudah jalan; halaman purchase, laporan, dsb. belum dipindahkan.
 - Sistem belum diuji secara ekstensif di lingkungan produksi (HTTPS wajib untuk kamera & geolokasi).
 - Tidak ada integrasi third‑party payment atau POS; semua transaksi kas manual.
 - Dokumentasi ini tidak mencakup metrik kinerja atau SLA.

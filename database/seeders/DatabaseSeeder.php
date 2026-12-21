@@ -131,7 +131,14 @@ class DatabaseSeeder extends Seeder
         );
 
         $branchModels = Branch::query()->orderBy('id')->get();
-        User::where('email', 'manager.operasional@takana.test')->update(['branch_id' => $branchModels->first()?->id]);
+        // Semua manager demo ditempatkan di cabang pertama agar alur cuti/presensi punya cabang nyata.
+        User::query()
+            ->whereIn('email', [
+                'manager.keuangan@takana.test',
+                'manager.operasional@takana.test',
+                'manager.purchasing@takana.test',
+            ])
+            ->update(['branch_id' => $branchModels->first()?->id]);
 
         foreach ($branchModels->values() as $branchIndex => $branchModel) {
             foreach (range(1, 3) as $staffNumber) {

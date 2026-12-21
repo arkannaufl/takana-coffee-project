@@ -312,8 +312,8 @@ Aturannya: **fondasi sekali, lalu modul satu per satu secara end-to-end** (migra
 | **P1 — Master data** | selesai — CRUD cabang + pengguna + barang, wewenang per role, log aktivitas ber‑diff, export XLSX tiga subject, guard hapus |
 | **P2 — Shift & jadwal** | **selesai** — CRUD shift, jadwal staf, assign manager, tukar shift + approval, notifikasi in-app, export XLSX |
 | **P3 — Presensi** | **selesai** — check-in/out selfie + geofence, toleransi waktu, auto-checkout, alpha, koreksi, rekap & export XLSX |
-| **P4 — Cuti & izin** | berikutnya |
-| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang) dan sidebar ber‑route sudah jalan; halaman attendance, cuti, purchase, laporan, dsb. belum ada |
+| **P4 — Cuti & izin** | **selesai** — pengajuan cuti/izin/sakit + surat dokter privat, saldo tahunan dengan kuota dari settings, approval manager ops/admin + `is_beyond_balance`, alpha & koreksi menyinkronkan saldo sekali, rekap gabungan presensi+cuti & export XLSX |
+| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang), presensi, dan cuti (pengajuan/detail/saldo/rekap) serta sidebar ber‑route sudah jalan; halaman purchase, laporan, dsb. belum ada |
 
 ### 8.2 Fase
 
@@ -332,10 +332,11 @@ CRUD shift (jam per shift) → penjadwalan staf per cabang → assign manager ol
 Halaman absen HP (kamera `capture` + geolokasi) → check-in/out radius + selfie → alasan telat/datang duluan → job `AutoCheckoutAttendance` → job `MarkAbsentAttendance` (alpha potong saldo) → koreksi presensi oleh admin/manager ops → rekap + export.
 *Ini modul paling berisiko*: butuh HTTPS di production dan selfie tidak boleh dari galeri.
 
-**P4 — Cuti & izin**
+**P4 — Cuti & izin** *(selesai)*
 Pengajuan (cuti/izin/sakit + surat dokter) → saldo tahunan (kuota diatur admin) → approve manager ops atau admin → alpha & cuti memotong saldo, sakit bersurat tidak → `is_beyond_balance` → rekap gabungan presensi+cuti.
+Aturan tetap: surat dokter hanya sah untuk sakit, disimpan privat, dan dibaca lewat signed URL; pemotongan saldo 1 hari per tanggal ditandai di `attendances.balance_days` sehingga job alpha dan koreksi presensi idempotent; keputusan kedua ditolak; tanggal yang sudah berisi presensi manual tidak dapat disetujui; pengajuan di luar kuota tetap disetujui dengan tanda over balance.
 
-**P5 — Stok & pengadaan**
+**P5 — Stok & pengadaan** *(berikutnya)*
 Ledger stok per cabang → pemakaian harian staf (tolak qty > stok) → pengajuan beli + approval sebagian + alasan wajib + bukti → penerimaan dengan qty aktual + foto + draft kas → transfer antar cabang (movements saat diterima, tidak menyentuh kas) → dashboard stok menipis.
 
 **P6 — Kas**

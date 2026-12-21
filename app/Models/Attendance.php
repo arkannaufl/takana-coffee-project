@@ -15,6 +15,7 @@ class Attendance extends Model
         'user_id',
         'branch_id',
         'shift_schedule_id',
+        'leave_request_id',
         'work_date',
         'check_in_at',
         'check_in_lat',
@@ -30,6 +31,7 @@ class Attendance extends Model
         'is_auto_checkout',
         'late_minutes',
         'early_minutes',
+        'balance_days',
     ];
 
     protected function casts(): array
@@ -45,6 +47,7 @@ class Attendance extends Model
             'is_auto_checkout' => 'boolean',
             'late_minutes' => 'integer',
             'early_minutes' => 'integer',
+            'balance_days' => 'integer',
         ];
     }
 
@@ -61,6 +64,11 @@ class Attendance extends Model
     public function shiftSchedule(): BelongsTo
     {
         return $this->belongsTo(ShiftSchedule::class);
+    }
+
+    public function leaveRequest(): BelongsTo
+    {
+        return $this->belongsTo(LeaveRequest::class);
     }
 
     public function checkInAttachment(): BelongsTo

@@ -7,6 +7,7 @@ use App\Models\Shift;
 use App\Models\ShiftSchedule;
 use App\Models\User;
 use App\Support\AttendanceReportQuery;
+use App\Support\LeaveReportQuery;
 
 return [
     'attendances' => [
@@ -24,6 +25,13 @@ return [
             'Auto Checkout' => fn (Attendance $a) => $a->is_auto_checkout ? 'Ya' : 'Tidak',
         ],
         'query' => fn () => AttendanceReportQuery::build(request()),
+    ],
+
+    // Export rekap gabungan presensi + cuti/izin/sakit
+    'leave_report' => [
+        'ability' => 'attendance.report',
+        'columns' => LeaveReportQuery::columns(),
+        'query' => fn () => LeaveReportQuery::build(request()),
     ],
 
     // Export shift data
