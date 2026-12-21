@@ -11,6 +11,7 @@ use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\ShiftSchedule;
 use App\Services\AttachmentService;
+use App\Services\LeaveBalanceService;
 use App\Support\AttendanceReportQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -29,16 +30,33 @@ class AttendanceController extends Controller
         return view('attendance.report', compact('attendances'));
     }
 
-    public function correct(AttendanceCorrectionRequest $request, Attendance $attendance): RedirectResponse
+    public function correct(AttendanceCorrectionRequest $request, Attendance $attendance, LeaveBalanceService $balances): RedirectResponse
     {
         Gate::authorize('attendance.correct', $attendance);
-        $attendance->update([
-            'status' => $request->input('status'),
-            'check_in_reason' => $request->input('check_in_reason'),
-            'check_out_reason' => $request->input('check_out_reason'),
-        ]);
+
+        DB::transaction(function () use ($request, $attendance, $balances): void {
+            $locked = Attendance::query()->whereKey($attendance->id)->lockForUpdate()->firstOrFail();
+            $status = (string) $request->input('status');
+
+            $locked->update([
+                'status' => $status,
+                'check_in_reason' => $request->input('check_in_reason'),
+                'check_out_reason' => $request->input('check_out_reason'),
+            ]);
+
+            $balances->syncAttendanceUsage($locked, $this->targetBalanceDays($locked, $status));
+        });
 
         return redirect()->route('attendance.report')->with('status', 'Presensi berhasil dikoreksi.');
+    }
+
+    private function targetBalanceDays(Attendance $attendance, string $status): int
+    {
+        return match ($status) {
+            'alpha' => 1,
+            'hadir', 'terlambat', 'pulang_cepat' => 0,
+            default => (int) $attendance->balance_days,
+        };
     }
 
     public function index(): View
