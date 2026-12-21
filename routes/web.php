@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Compro\DashboardController as ComproDashboardController;
 use App\Http\Controllers\Exports\ExportController;
 use App\Http\Controllers\Files\AttachmentController;
+use App\Http\Controllers\Leave\LeaveApprovalController;
 use App\Http\Controllers\Leave\LeaveBalanceController;
 use App\Http\Controllers\Leave\LeaveRequestController;
 use App\Http\Controllers\Manager\DashboardController as ManagerDashboardController;
@@ -97,6 +98,14 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware(['role:admin,manager,staf'])->group(function (): void {
         Route::get('leaves/balance/{user?}', [LeaveBalanceController::class, 'show'])->name('leaves.balance');
+    });
+
+    Route::middleware(['role:admin,manager,staf'])->group(function (): void {
+        Route::get('leaves/{leaveRequest}', [LeaveApprovalController::class, 'show'])->name('leaves.show');
+    });
+
+    Route::middleware(['role:admin,manager'])->group(function (): void {
+        Route::post('leaves/{leaveRequest}/decide', [LeaveApprovalController::class, 'decide'])->name('leaves.decide');
     });
 
     Route::middleware('role:admin')->group(function (): void {
