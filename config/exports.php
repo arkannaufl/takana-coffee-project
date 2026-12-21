@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\Item;
 use App\Models\Shift;
@@ -7,6 +8,29 @@ use App\Models\ShiftSchedule;
 use App\Models\User;
 
 return [
+    'attendances' => [
+        'ability' => 'attendance.report',
+        'columns' => [
+            'Tanggal' => fn (Attendance $a) => $a->work_date->format('Y-m-d'),
+            'Nama' => fn (Attendance $a) => $a->user->name,
+            'Role' => fn (Attendance $a) => $a->user->roleLabel(),
+            'Cabang' => fn (Attendance $a) => $a->branch->name,
+            'Shift' => fn (Attendance $a) => $a->shiftSchedule?->shift?->name ?? '-',
+            'Check-in' => fn (Attendance $a) => $a->check_in_at?->format('Y-m-d H:i:s') ?? '-',
+            'Check-out' => fn (Attendance $a) => $a->check_out_at?->format('Y-m-d H:i:s') ?? '-',
+            'Jarak Masuk' => fn (Attendance $a) => $a->check_in_distance_m,
+            'Status' => fn (Attendance $a) => ucfirst($a->status),
+            'Auto Checkout' => fn (Attendance $a) => $a->is_auto_checkout ? 'Ya' : 'Tidak',
+        ],
+        'query' => fn () => Attendance::query()
+            ->with(['user', 'branch', 'shiftSchedule.shift'])
+            ->when(request('status'), fn ($query, $status) => $query->where('status', $status))
+            ->when(request('branch_id'), fn ($query, $branchId) => $query->where('branch_id', $branchId))
+            ->when(request('from'), fn ($query, $from) => $query->whereDate('work_date', '>=', $from))
+            ->when(request('to'), fn ($query, $to) => $query->whereDate('work_date', '<=', $to))
+            ->orderByDesc('work_date'),
+    ],
+
     // Export shift data
     'shifts' => [
         'ability' => 'shift.viewAny',
