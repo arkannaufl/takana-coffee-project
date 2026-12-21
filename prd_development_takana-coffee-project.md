@@ -305,12 +305,13 @@ Aturannya: **fondasi sekali, lalu modul satu per satu secara end-to-end** (migra
 | Hal | Status |
 |---|---|
 | Login, profil, avatar, ubah password, logout | selesai |
-| Dashboard admin (kosong) | selesai |
-| Route dashboard manager/staf/compro | belum ada |
-| Skema DB | masih lama (enum cabang Dago/Paskal, typo `Oprasional`) → akan `migrate:fresh` |
+| Dashboard admin, manager, staf, compro | selesai |
+| Skema DB baru (cabang, `users` ber-role, activity log, settings, attachments) | selesai (`migrate:fresh --seed`) |
 | Design doc + PRD + plan P0–P1 | selesai |
-| Kode fitur operasional | belum ada |
-| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil & halaman edit profil sudah dipindahkan; sidebar masih hanya menu Dashboard; halaman lain (attendance, cuti, purchase, laporan, dsb.) belum ada |
+| **P0 — Fondasi** | selesai — 4 role login ke dashboard masing-masing, helper `setting()`, trait log aktivitas, export generik, sidebar dari `config/menu.php` |
+| **P1 — Master data** | selesai — CRUD cabang + pengguna + barang, wewenang per role, log aktivitas ber‑diff, export XLSX tiga subject, guard hapus |
+| **P2 — Shift & jadwal** | **berikutnya** — plan belum ditulis |
+| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang) dan sidebar ber‑route sudah jalan; halaman attendance, cuti, purchase, laporan, dsb. belum ada |
 
 ### 8.2 Fase
 
