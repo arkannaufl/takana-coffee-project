@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Compro\DashboardController as ComproDashboardController;
 use App\Http\Controllers\Exports\ExportController;
 use App\Http\Controllers\Files\AttachmentController;
+use App\Http\Controllers\Leave\LeaveBalanceController;
 use App\Http\Controllers\Leave\LeaveRequestController;
 use App\Http\Controllers\Manager\DashboardController as ManagerDashboardController;
 use App\Http\Controllers\Manager\ScheduleController;
@@ -92,6 +93,14 @@ Route::middleware('auth')->group(function (): void {
         Route::get('leaves/create', [LeaveRequestController::class, 'create'])->name('leaves.create');
         Route::post('leaves', [LeaveRequestController::class, 'store'])->name('leaves.store');
         Route::delete('leaves/{leaveRequest}/cancel', [LeaveRequestController::class, 'cancel'])->name('leaves.cancel');
+    });
+
+    Route::middleware(['role:admin,manager,staf'])->group(function (): void {
+        Route::get('leaves/balance/{user?}', [LeaveBalanceController::class, 'show'])->name('leaves.balance');
+    });
+
+    Route::middleware('role:admin')->group(function (): void {
+        Route::put('leaves/balance/{user}', [LeaveBalanceController::class, 'update'])->name('leaves.balance.update');
     });
 
     Route::middleware(['role:manager,staf'])->group(function (): void {

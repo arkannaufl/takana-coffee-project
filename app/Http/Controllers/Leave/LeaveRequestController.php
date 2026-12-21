@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Leave\LeaveRequestStoreRequest;
 use App\Models\LeaveRequest;
 use App\Services\AttachmentService;
+use App\Services\LeaveBalanceService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ use Illuminate\View\View;
 
 class LeaveRequestController extends Controller
 {
-    public function index(): View
+    public function index(LeaveBalanceService $balances): View
     {
         Gate::authorize('leave.viewAny');
 
@@ -25,32 +26,39 @@ class LeaveRequestController extends Controller
             ->latest('start_date')
             ->paginate(15);
 
-        return view('leaves.index', compact('leaveRequests'));
+        return view('leaves.index', [
+            'leaveRequests' => $leaveRequests,
+            'balance' => $balances->forUser(auth()->user(), now()->year),
+        ]);
     }
 
-    public function create(): View
+    public function create(LeaveBalanceService $balances): View
     {
         Gate::authorize('leave.create');
 
-        return view('leaves.form');
+        return view('leaves.form', [
+            'balance' => $balances->forUser(auth()->user(), now()->year),
+        ]);
     }
 
-    public function store(LeaveRequestStoreRequest $request, AttachmentService $attachments): RedirectResponse
+    public function store(LeaveRequestStoreRequest $request, AttachmentService $attachments, LeaveBalanceService $balances): RedirectResponse
     {
         $data = $request->validated();
         $startDate = CarbonImmutable::parse($data['start_date']);
         $endDate = CarbonImmutable::parse($data['end_date']);
+        $daysCount = $startDate->diffInDays($endDate) + 1;
+        $balance = $balances->forUser($request->user(), $startDate->year);
 
-        DB::transaction(function () use ($data, $request, $attachments, $startDate, $endDate): void {
+        DB::transaction(function () use ($data, $request, $attachments, $startDate, $endDate, $daysCount, $balance, $balances): void {
             $leaveRequest = LeaveRequest::create([
                 'user_id' => $request->user()->id,
                 'type' => $data['type'],
                 'start_date' => $startDate->toDateString(),
                 'end_date' => $endDate->toDateString(),
-                'days_count' => $startDate->diffInDays($endDate) + 1,
+                'days_count' => $daysCount,
                 'reason' => $data['reason'],
                 'status' => 'menunggu',
-                'is_beyond_balance' => false,
+                'is_beyond_balance' => $balances->isBeyondBalance($balance, $daysCount),
             ]);
 
             if ($request->hasFile('doctor_letter')) {

@@ -7,6 +7,7 @@
         @can('leave.create')<a href="{{ route('leaves.create') }}" class="inline-flex rounded-lg bg-brand-300 px-4 py-2 text-sm font-medium text-white">Ajukan</a>@endcan
     </div>
     @if (session('status'))<div class="rounded-lg bg-green-50 p-3 text-sm text-green-700">{{ session('status') }}</div>@endif
+    <div class="rounded-xl border border-gray-200 bg-white p-4"><p class="text-xs text-gray-500">Saldo tahun berjalan</p><p class="mt-1 text-lg font-semibold">{{ $balance->remainingDays() }} hari</p><p class="text-xs text-gray-500">dari {{ $balance->quota_days }} hari</p></div>
     <div class="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
         <table class="min-w-full text-left text-sm"><thead class="border-b border-gray-200 text-xs uppercase text-gray-500"><tr><th class="px-4 py-3">Jenis</th><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Hari</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Aksi</th></tr></thead><tbody>
         @forelse ($leaveRequests as $leave)

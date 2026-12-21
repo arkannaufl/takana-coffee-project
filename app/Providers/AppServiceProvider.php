@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Policies\AttendancePolicy;
 use App\Policies\BranchPolicy;
 use App\Policies\ItemPolicy;
+use App\Policies\LeaveBalancePolicy;
 use App\Policies\LeaveRequestPolicy;
 use App\Policies\SchedulePolicy;
 use App\Policies\ShiftPolicy;
@@ -50,5 +51,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('leave.create', [LeaveRequestPolicy::class, 'create']);
         Gate::define('leave.decide', [LeaveRequestPolicy::class, 'decide']);
         Gate::define('leave.cancel', [LeaveRequestPolicy::class, 'cancel']);
+        Gate::define('leave.balance.view', [LeaveBalancePolicy::class, 'view']);
+        Gate::define('leave.balance.update', [LeaveBalancePolicy::class, 'update']);
     }
 }

@@ -3,6 +3,7 @@
 @section('content')
 <div class="max-w-2xl rounded-2xl border border-gray-200 bg-white p-5 lg:p-6">
     <h1 class="text-lg font-semibold">Ajukan Cuti & Izin</h1>
+    <div class="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-4"><p class="text-xs text-gray-500">Saldo tahun berjalan</p><p class="mt-1 text-lg font-semibold">{{ $balance->remainingDays() }} hari</p><p class="text-xs text-gray-500">dari {{ $balance->quota_days }} hari</p></div>
     <form method="POST" action="{{ route('leaves.store') }}" enctype="multipart/form-data" class="mt-5 space-y-5">
         @csrf
         <x-ui.select id="type" name="type" label="Jenis pengajuan" :options="['cuti' => 'Cuti', 'izin' => 'Izin', 'sakit' => 'Sakit']" :value="old('type')" required />
