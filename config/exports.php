@@ -5,6 +5,7 @@ use App\Models\Branch;
 use App\Models\Item;
 use App\Models\Shift;
 use App\Models\ShiftSchedule;
+use App\Models\StockUsageItem;
 use App\Models\User;
 use App\Support\AttendanceReportQuery;
 use App\Support\LeaveReportQuery;
@@ -106,5 +107,27 @@ return [
             'Aktif' => fn (Item $i) => $i->is_active ? 'Ya' : 'Tidak',
         ],
         'query' => fn () => Item::query(),
+    ],
+
+    // Export pemakaian stok harian
+    'stock_usages' => [
+        'ability' => 'stock.report',
+        'columns' => [
+            'Kode' => fn (StockUsageItem $row) => $row->stockUsage->code,
+            'Tanggal' => fn (StockUsageItem $row) => $row->stockUsage->usage_date->format('Y-m-d'),
+            'Cabang' => fn (StockUsageItem $row) => $row->stockUsage->branch->name,
+            'Barang' => fn (StockUsageItem $row) => $row->item->name,
+            'Qty' => fn (StockUsageItem $row) => $row->qty,
+            'Harga Satuan' => fn (StockUsageItem $row) => $row->unit_cost,
+            'Subtotal' => fn (StockUsageItem $row) => $row->subtotal,
+            'Dicatat oleh' => fn (StockUsageItem $row) => $row->stockUsage->submitter->name,
+            'Catatan' => fn (StockUsageItem $row) => $row->stockUsage->note ?? '-',
+        ],
+        'query' => fn () => StockUsageItem::query()
+            ->with(['stockUsage.branch', 'stockUsage.submitter', 'item'])
+            ->when(request()->filled('branch_id'), fn ($query) => $query->whereHas('stockUsage', fn ($q) => $q->where('branch_id', request()->integer('branch_id'))))
+            ->when(request()->filled('from'), fn ($query) => $query->whereHas('stockUsage', fn ($q) => $q->whereDate('usage_date', '>=', request()->string('from')->toString())))
+            ->when(request()->filled('to'), fn ($query) => $query->whereHas('stockUsage', fn ($q) => $q->whereDate('usage_date', '<=', request()->string('to')->toString())))
+            ->orderBy('stock_usage_id'),
     ],
 ];
