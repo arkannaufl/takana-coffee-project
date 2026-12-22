@@ -14,7 +14,9 @@ class CashDraftController extends Controller
 {
     public function index(): View
     {
-        Gate::authorize('cash.confirm');
+        // Admin boleh melihat daftar draft (matriks PRD: arus kas "lihat"),
+        // tetapi konfirmasi dan hapus tetap milik manager keuangan.
+        Gate::authorize('cash.viewAny');
 
         $drafts = CashTransaction::query()
             ->with(['account', 'expenseCategory', 'creator', 'source'])

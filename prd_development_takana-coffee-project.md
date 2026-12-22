@@ -314,7 +314,8 @@ Aturannya: **fondasi sekali, lalu modul satu per satu secara end-to-end** (migra
 | **P3 — Presensi** | **selesai** — check-in/out selfie + geofence, toleransi waktu, auto-checkout, alpha, koreksi, rekap & export XLSX |
 | **P4 — Cuti & izin** | **selesai** — pengajuan cuti/izin/sakit + surat dokter privat, saldo tahunan dengan kuota dari settings, approval manager ops/admin + `is_beyond_balance`, alpha & koreksi menyinkronkan saldo sekali, rekap gabungan presensi+cuti & export XLSX |
 | **P5 — Stok & pengadaan** | **selesai** — ledger stok dari `SUM(stock_movements.qty)`, pemakaian staf tanpa approval, penyesuaian wajib alasan, pengajuan `PR-YYYYMM-NNN` + keputusan berjenjang immutable, penerimaan berbukti + draft kas `1.2`, transfer antar cabang (movement saat diterima), rekap & export XLSX |
-| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang), presensi, cuti (pengajuan/detail/saldo/rekap), stok (dashboard/movements), pengajuan pembelian, penerimaan, dan transfer sudah jalan; halaman kas & laporan P6 belum ada |
+| **P6 — Kas & laporan** | **selesai** — akun kas + saldo awal (admin), kategori pengeluaran berkode (manager keuangan, kategori sistem dilindungi), transaksi manual selalu final tanpa `source`, konfirmasi draft penerimaan sekali + immutable, `CashBalance` tanpa kolom cache, arus kas harian dengan saldo berjalan, laba rugi harian/bulanan + grafik ApexCharts dinamis, lima export kas, menu kas + ringkasan dashboard admin |
+| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang), presensi, cuti (pengajuan/detail/saldo/rekap), stok (dashboard/movements), pengajuan pembelian, penerimaan, transfer, serta seluruh halaman kas & laporan (akun kas, kategori, transaksi, draft, arus kas, laba rugi) sudah jalan; sisa P7–P12 |
 
 ### 8.2 Fase
 
@@ -339,12 +340,13 @@ Aturan tetap: surat dokter hanya sah untuk sakit, disimpan privat, dan dibaca le
 
 **P5 — Stok & pengadaan** *(selesai)*
 Ledger stok per cabang → pemakaian harian staf (tolak qty > stok) → pengajuan beli + approval sebagian + alasan wajib + bukti → penerimaan dengan qty aktual + foto + draft kas → transfer antar cabang (movements saat diterima, tidak menyentuh kas) → dashboard stok menipis.
-Aturan tetap: stok hanya dihitung dari `SUM(stock_movements.qty)` (tanpa kolom cache); approve transfer tidak memindahkan stok; keputusan pembelian immutable dan yang kedua ditolak; wewenang keputusan mengikuti `total_requested` terhadap `approval_threshold` (≥ threshold hanya admin, di bawahnya manager purchasing); bukti wajib saat penerimaan menurut PRD §6.9, bukan saat approval; satu draft kas `1.2 Beli Barang` per penerimaan dan belum ada UI konfirmasi sampai P6.
+Aturan tetap: stok hanya dihitung dari `SUM(stock_movements.qty)` (tanpa kolom cache); approve transfer tidak memindahkan stok; keputusan pembelian immutable dan yang kedua ditolak; wewenang keputusan mengikuti `total_requested` terhadap `approval_threshold` (≥ threshold hanya admin, di bawahnya manager purchasing); bukti wajib saat penerimaan menurut PRD §6.9, bukan saat approval; satu draft kas `1.2 Beli Barang` per penerimaan (dikonfirmasi manager keuangan di P6, sekali dan immutable).
 
-**P6 — Kas** *(berikutnya)*
+**P6 — Kas & laporan** *(selesai)*
 Akun kas + saldo awal → kategori pengeluaran berkode → transaksi masuk/keluar → konfirmasi draft dari penerimaan → arus kas harian + saldo berjalan → laba rugi harian/bulanan + grafik ApexCharts.
+Aturan tetap: satu filter `status = final` dipakai arus kas, laba rugi, dan (nanti) audit; transaksi manual selalu `final` tanpa `source`; kategori sistem (`is_system`) tidak bisa diganti kode, dinonaktifkan, atau dihapus; konfirmasi draft hanya sekali, dicatat `confirmed_by`/`confirmed_at`, dan setelah final baris immutable; kas tidak per cabang (tidak ada `branch_id` di `cash_transactions`); saldo selalu `opening_balance` + masuk final − keluar final tanpa tabel rekap.
 
-**P7 — Audit**
+**P7 — Audit** *(berikutnya)*
 Akumulasi 12 bulan (arus kas + laba rugi) → tampilan audit khusus admin → export.
 
 **P8 — Penilaian karyawan**
