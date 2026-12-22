@@ -73,7 +73,12 @@
             <div class="mt-6 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h4 class="text-sm font-semibold text-gray-800 dark:text-white/90">Draft Kas</h4>
-                    <a href="{{ route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft']) }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">Export XLSX</a>
+                    <div class="flex items-center gap-2">
+                        @can('cash.confirm')
+                            <a href="{{ route('cash.drafts.index') }}" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-2 text-sm font-medium text-white hover:bg-brand-400">Konfirmasi Draft</a>
+                        @endcan
+                        <a href="{{ route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft']) }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">Export XLSX</a>
+                    </div>
                 </div>
 
                 <dl class="mt-3 grid grid-cols-1 gap-2 text-sm text-gray-700 sm:grid-cols-2 dark:text-gray-200">
@@ -95,7 +100,7 @@
                     </div>
                 </dl>
 
-                <p class="mt-2 text-xs text-gray-500">Draft belum dihitung sebagai kas final; konfirmasi tersedia di P6.</p>
+                <p class="mt-2 text-xs text-gray-500">Draft belum dihitung sebagai kas final; konfirmasi dilakukan manager keuangan di halaman Draft Kas.</p>
             </div>
             @endif
         @endcan

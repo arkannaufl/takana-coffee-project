@@ -271,6 +271,8 @@ return [
             ->when(request()->filled('from'), fn ($q) => $q->whereDate('date', '>=', request()->string('from')->toString()))
             ->when(request()->filled('to'), fn ($q) => $q->whereDate('date', '<=', request()->string('to')->toString()))
             ->when(request()->filled('q'), fn ($q) => $q->where('note', 'like', '%'.request()->string('q')->toString().'%'))
+            ->when(request()->string('source')->toString() === 'with', fn ($q) => $q->whereNotNull('source_type'))
+            ->when(request()->string('source')->toString() === 'without', fn ($q) => $q->whereNull('source_type'))
             ->orderByDesc('date')
             ->orderByDesc('id'),
     ],
