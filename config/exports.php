@@ -244,7 +244,7 @@ return [
     ],
     // Export transfer stok antar cabang
     'stock_transfers' => [
-        'ability' => 'transfers.report',
+        'ability' => 'transfer.report',
         'columns' => [
             'Kode' => fn (StockTransfer $t) => $t->code,
             'Dari' => fn (StockTransfer $t) => $t->fromBranch?->name ?? '-',

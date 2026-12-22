@@ -32,6 +32,8 @@ return [
             ['label' => 'Kas Kecil', 'route' => 'manager.cash.index', 'icon' => 'wallet', 'roles' => ['manager']],
             ['label' => 'Stok Cabang', 'route' => 'stock.index', 'icon' => 'box', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
             ['label' => 'Pergerakan Stok', 'route' => 'stock.movements', 'icon' => 'list', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
+            ['label' => 'Pengajuan Pembelian', 'route' => 'purchases.index', 'icon' => 'cart', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
+            ['label' => 'Transfer Stok', 'route' => 'transfers.index', 'icon' => 'swap', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
         ],
     ],
     [

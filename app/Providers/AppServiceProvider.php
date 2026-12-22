@@ -80,5 +80,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('transfers.decide', [StockTransferPolicy::class, 'decide']);
         Gate::define('transfers.receive', [StockTransferPolicy::class, 'receive']);
         Gate::define('transfers.report', [StockTransferPolicy::class, 'report']);
+
+        // Alias nama gate sesuai plan P5 (subject export memakai `transfer.report`).
+        Gate::define('transfer.viewAny', [StockTransferPolicy::class, 'viewAny']);
+        Gate::define('transfer.report', [StockTransferPolicy::class, 'report']);
     }
 }
