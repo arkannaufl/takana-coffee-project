@@ -315,7 +315,8 @@ Aturannya: **fondasi sekali, lalu modul satu per satu secara end-to-end** (migra
 | **P4 — Cuti & izin** | **selesai** — pengajuan cuti/izin/sakit + surat dokter privat, saldo tahunan dengan kuota dari settings, approval manager ops/admin + `is_beyond_balance`, alpha & koreksi menyinkronkan saldo sekali, rekap gabungan presensi+cuti & export XLSX |
 | **P5 — Stok & pengadaan** | **selesai** — ledger stok dari `SUM(stock_movements.qty)`, pemakaian staf tanpa approval, penyesuaian wajib alasan, pengajuan `PR-YYYYMM-NNN` + keputusan berjenjang immutable, penerimaan berbukti + draft kas `1.2`, transfer antar cabang (movement saat diterima), rekap & export XLSX |
 | **P6 — Kas & laporan** | **selesai** — akun kas + saldo awal (admin), kategori pengeluaran berkode (manager keuangan, kategori sistem dilindungi), transaksi manual selalu final tanpa `source`, konfirmasi draft penerimaan sekali + immutable, `CashBalance` tanpa kolom cache, arus kas harian dengan saldo berjalan, laba rugi harian/bulanan + grafik ApexCharts dinamis, lima export kas, menu kas + ringkasan dashboard admin |
-| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang), presensi, cuti (pengajuan/detail/saldo/rekap), stok (dashboard/movements), pengajuan pembelian, penerimaan, transfer, serta seluruh halaman kas & laporan (akun kas, kategori, transaksi, draft, arus kas, laba rugi) sudah jalan; sisa P7–P12 |
+| **P7 — Audit** | **selesai** — `AuditQuery` (jendela 12 bulan penuh, `monthly`/`byCategory`/`byAccount`/`drafts`/`consistency`), halaman audit khusus admin + manager keuangan (view only) dengan grafik bulanan dan tabel kategori/saldo per akun, verifikasi konsistensi terhadap arus kas & laba rugi, dua export XLSX (`audit_monthly`, `audit_categories`) khusus admin, menu sidebar |
+| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang), presensi, cuti (pengajuan/detail/saldo/rekap), stok (dashboard/movements), pengajuan pembelian, penerimaan, transfer, serta seluruh halaman kas & laporan (akun kas, kategori, transaksi, draft, arus kas, laba rugi, audit 12 bulan) sudah jalan; sisa P8–P12 |
 
 ### 8.2 Fase
 
@@ -346,10 +347,11 @@ Aturan tetap: stok hanya dihitung dari `SUM(stock_movements.qty)` (tanpa kolom c
 Akun kas + saldo awal → kategori pengeluaran berkode → transaksi masuk/keluar → konfirmasi draft dari penerimaan → arus kas harian + saldo berjalan → laba rugi harian/bulanan + grafik ApexCharts.
 Aturan tetap: satu filter `status = final` dipakai arus kas, laba rugi, dan (nanti) audit; transaksi manual selalu `final` tanpa `source`; kategori sistem (`is_system`) tidak bisa diganti kode, dinonaktifkan, atau dihapus; konfirmasi draft hanya sekali, dicatat `confirmed_by`/`confirmed_at`, dan setelah final baris immutable; kas tidak per cabang (tidak ada `branch_id` di `cash_transactions`); saldo selalu `opening_balance` + masuk final − keluar final tanpa tabel rekap.
 
-**P7 — Audit** *(berikutnya)*
+**P7 — Audit** *(selesai)*
 Akumulasi 12 bulan (arus kas + laba rugi) → tampilan audit khusus admin → export.
+Aturan tetap: audit memakai filter `status = final` yang sama dengan arus kas & laba rugi, 12 baris bulanan selalu lengkap termasuk bulan kosong, saldo lewat `CashBalance`, draft ditampilkan terpisah dan tidak pernah masuk angka, halaman boleh dilihat manager keuangan tetapi export hanya admin.
 
-**P8 — Penilaian karyawan**
+**P8 — Penilaian karyawan** *(berikutnya)*
 Form leader (kriteria dari settings) → rekap admin & manager ops → yang dinilai tidak bisa melihat skor.
 
 **P9 — SOP & resep**
