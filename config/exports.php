@@ -15,6 +15,7 @@ use App\Models\StockTransfer;
 use App\Models\StockUsageItem;
 use App\Models\User;
 use App\Support\AttendanceReportQuery;
+use App\Support\AuditQuery;
 use App\Support\CashFlowQuery;
 use App\Support\LeaveReportQuery;
 use App\Support\ProfitLossQuery;
@@ -275,6 +276,30 @@ return [
             'Saldo' => fn (array $row) => (float) $row['saldo'],
         ],
         'rows' => fn () => CashFlowQuery::build(request()),
+    ],
+
+    // Export audit 12 bulan: rekap bulanan (baris agregat, selalu 12 baris)
+    'audit_monthly' => [
+        'ability' => 'cash.auditExport',
+        'columns' => [
+            'Bulan' => fn (array $row) => $row['label'],
+            'Kas Masuk' => fn (array $row) => (float) $row['masuk'],
+            'Kas Keluar' => fn (array $row) => (float) $row['keluar'],
+            'Laba Bersih' => fn (array $row) => (float) $row['net'],
+            'Saldo Akhir' => fn (array $row) => (float) $row['saldo_akhir'],
+        ],
+        'rows' => fn () => AuditQuery::monthly(request())['rows'],
+    ],
+
+    // Export audit 12 bulan: pengeluaran per kategori
+    'audit_categories' => [
+        'ability' => 'cash.auditExport',
+        'columns' => [
+            'Kode' => fn (array $row) => $row['code'],
+            'Kategori' => fn (array $row) => $row['name'],
+            'Total Pengeluaran' => fn (array $row) => (float) $row['total'],
+        ],
+        'rows' => fn () => AuditQuery::byCategory(request()),
     ],
 
     // Export penerimaan barang dan draft kas
