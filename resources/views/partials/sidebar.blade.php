@@ -15,6 +15,7 @@
         'swap' => 'M4 8h13m0 0-3-3m3 3-3 3M20 16H7m0 0 3-3m-3 3 3 3',
         'list' => 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
         'star' => 'm12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.9L12 3Z',
+        'chart' => 'M4 20h16M7 20V10m5 10V4m5 16v-7',
     ];
     $sidebarGroups = collect(config('menu'))
         ->map(function (array $group) use ($sidebarRole, $sidebarDivision) {
