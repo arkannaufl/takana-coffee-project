@@ -3,7 +3,9 @@
 use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\BranchItemStock;
+use App\Models\CashAccount;
 use App\Models\CashTransaction;
+use App\Models\ExpenseCategory;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\Shift;
@@ -223,6 +225,31 @@ return [
             ->when(request()->filled('status'), fn ($q) => $q->where('status', request()->string('status')->toString()))
             ->orderByDesc('submitted_at'),
     ],
+    // Export master akun kas
+    'cash_accounts' => [
+        'ability' => 'cashAccount.viewAny',
+        'columns' => [
+            'Nama' => fn (CashAccount $a) => $a->name,
+            'Jenis' => fn (CashAccount $a) => $a->type === 'bank' ? 'Bank' : 'Tunai',
+            'Saldo Awal' => fn (CashAccount $a) => (float) $a->opening_balance,
+            'Tanggal Saldo Awal' => fn (CashAccount $a) => $a->opening_date?->format('Y-m-d') ?? '-',
+            'Aktif' => fn (CashAccount $a) => $a->is_active ? 'Ya' : 'Tidak',
+        ],
+        'query' => fn () => CashAccount::query()->orderBy('name'),
+    ],
+
+    // Export kategori pengeluaran
+    'expense_categories' => [
+        'ability' => 'expenseCategory.viewAny',
+        'columns' => [
+            'Kode' => fn (ExpenseCategory $c) => $c->code,
+            'Nama' => fn (ExpenseCategory $c) => $c->name,
+            'Sistem' => fn (ExpenseCategory $c) => $c->is_system ? 'Ya' : 'Tidak',
+            'Aktif' => fn (ExpenseCategory $c) => $c->is_active ? 'Ya' : 'Tidak',
+        ],
+        'query' => fn () => ExpenseCategory::query()->orderBy('code'),
+    ],
+
     // Export penerimaan barang dan draft kas
     'cash_transactions' => [
         'ability' => 'cash.viewAny',

@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Policies\AttendancePolicy;
 use App\Policies\BranchPolicy;
+use App\Policies\CashAccountPolicy;
 use App\Policies\CashTransactionPolicy;
+use App\Policies\ExpenseCategoryPolicy;
 use App\Policies\ItemPolicy;
 use App\Policies\LeaveBalancePolicy;
 use App\Policies\LeaveRequestPolicy;
@@ -72,6 +74,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('purchase.receive', [PurchaseRequestPolicy::class, 'receive']);
         Gate::define('purchase.report', [PurchaseRequestPolicy::class, 'report']);
         Gate::define('cash.viewAny', [CashTransactionPolicy::class, 'viewAny']);
+
+        // Master kas
+        Gate::define('cashAccount.viewAny', [CashAccountPolicy::class, 'viewAny']);
+        Gate::define('cashAccount.manage', [CashAccountPolicy::class, 'create']);
+        Gate::define('expenseCategory.viewAny', [ExpenseCategoryPolicy::class, 'viewAny']);
+        Gate::define('expenseCategory.manage', [ExpenseCategoryPolicy::class, 'create']);
 
         // Transfer stok
         Gate::define('transfers.viewAny', [StockTransferPolicy::class, 'viewAny']);
