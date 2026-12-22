@@ -113,7 +113,30 @@ class EvaluationQuery
     }
 
     /**
+     * Semua kriteria yang pernah dipakai menyimpan skor.
+     *
+     * Ruling 2: kriteria disimpan sebagai kunci di `scores`, bukan disalin ke tabel,
+     * sehingga rekap periode lama tetap menampilkan aspek yang dulu dinilai
+     * meski `settings.evaluation_criteria` sudah berubah.
+     *
+     * @return array<int, string>
+     */
+    public static function storedCriteria(): array
+    {
+        return EmployeeEvaluation::query()
+            ->pluck('scores')
+            ->flatMap(fn ($scores) => is_array($scores) ? array_keys($scores) : [])
+            ->map(fn ($criterion) => is_string($criterion) ? trim($criterion) : '')
+            ->filter(fn (string $criterion) => $criterion !== '')
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
      * Kolom tabel rekap sekaligus kolom export: header => closure baris.
+     *
+     * Kriteria aktif didahulukan, lalu aspek lama yang masih tersimpan di baris mana pun.
      *
      * @return array<string, callable(EmployeeEvaluation): (string|int|float)>
      */
@@ -126,7 +149,9 @@ class EvaluationQuery
             'Penilai' => fn (EmployeeEvaluation $evaluation) => $evaluation->evaluator?->name ?? '-',
         ];
 
-        foreach (self::criteria() as $criterion) {
+        $criteria = array_values(array_unique(array_merge(self::criteria(), self::storedCriteria())));
+
+        foreach ($criteria as $criterion) {
             $columns[$criterion] = fn (EmployeeEvaluation $evaluation) => $evaluation->scores[$criterion] ?? '-';
         }
 
