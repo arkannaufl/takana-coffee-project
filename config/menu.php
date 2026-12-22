@@ -40,6 +40,7 @@ return [
             ['label' => 'Pergerakan Stok', 'route' => 'stock.movements', 'icon' => 'list', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
             ['label' => 'Pengajuan Pembelian', 'route' => 'purchases.index', 'icon' => 'cart', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
             ['label' => 'Transfer Stok', 'route' => 'transfers.index', 'icon' => 'swap', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
+            ['label' => 'Penilaian Karyawan', 'route' => 'evaluations.index', 'icon' => 'star', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
         ],
     ],
     [

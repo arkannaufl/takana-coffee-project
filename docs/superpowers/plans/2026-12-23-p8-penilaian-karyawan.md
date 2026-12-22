@@ -237,9 +237,9 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 5.1 Tulis `EvaluationMenuTest` + ubah whitelist/`toHaveCount`; jalankan `--filter='EvaluationMenuTest|CashMenuTest'`; expected **RED**.
-- [ ] 5.2 Tambah entri menu; jalankan ulang; expected **PASS**. Full suite + Pint.
-- [ ] 5.3 Commit `feat: tambah menu penilaian karyawan`.
+- [x] 5.1 Tulis `EvaluationMenuTest` + ubah whitelist/`toHaveCount`; jalankan `--filter='EvaluationMenuTest|CashMenuTest'`; expected **RED**.
+- [x] 5.2 Tambah entri menu; jalankan ulang; expected **PASS**. Full suite + Pint.
+- [x] 5.3 Commit `feat: tambah menu penilaian karyawan`.
 
 **Acceptance:** leader & admin/manager ops mencapai fitur dari sidebar; tidak ada tautan mati; whitelist rute masa depan menyusut tepat satu dan jumlahnya dipaku.
 
