@@ -444,11 +444,11 @@ docs/superpowers/plans/2026-12-22-p5-stok-pengadaan.md   T9
 
 **Langkah:**
 
-- [ ] 8.1 Tulis `StockReportTest`: setiap subject export mengembalikan 200 + header benar untuk role berwenang; role tanpa wewenang 403; filter `branch_id` mempersempit baris export; `stock_usages` export memuat kode dan subtotal; tidak ada subject yang membocorkan `storage/app/private` path (kolom lampiran hanya URL signed).
-- [ ] 8.2 Jalankan `php artisan test --filter=StockReportTest`; expected RED untuk subject yang belum ada.
-- [ ] 8.3 Lengkapi `config/exports.php`, tambahkan tombol Export XLSX di tiap halaman index, dan entri menu yang belum ada.
-- [ ] 8.4 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
-- [ ] 8.5 Commit `feat: tambah rekap dan export stok`.
+- [x] 8.1 Tulis `StockReportTest`: setiap subject export mengembalikan 200 + header benar untuk role berwenang; role tanpa wewenang 403; filter `branch_id` mempersempit baris export; `stock_usages` export memuat kode dan subtotal; tidak ada subject yang membocorkan `storage/app/private` path (kolom lampiran hanya URL signed).
+- [x] 8.2 Jalankan `php artisan test --filter=StockReportTest`; expected RED untuk subject yang belum ada.
+- [x] 8.3 Lengkapi `config/exports.php`, tambahkan tombol Export XLSX di tiap halaman index, dan entri menu yang belum ada.
+- [x] 8.4 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
+- [x] 8.5 Commit `feat: tambah rekap dan export stok`.
 
 **Acceptance:** enam subject export bekerja dengan filter sama seperti UI; tidak ada halaman tabel baru tanpa tombol export; sidebar hanya merender route yang benar-benar ada.
 
