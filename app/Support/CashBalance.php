@@ -35,10 +35,15 @@ class CashBalance
     /**
      * @return array<int, array{masuk: string, keluar: string, saldo: string}>
      */
-    public static function summary(?CarbonInterface $until = null): array
+    public static function summary(?CarbonInterface $until = null, ?int $accountId = null): array
     {
         $until = self::normalize($until);
-        $accounts = CashAccount::query()->where('is_active', true)->orderBy('name')->get();
+
+        $accounts = CashAccount::query()
+            ->where('is_active', true)
+            ->when($accountId !== null, fn ($q) => $q->whereKey($accountId))
+            ->orderBy('name')
+            ->get();
 
         if ($accounts->isEmpty()) {
             return [];

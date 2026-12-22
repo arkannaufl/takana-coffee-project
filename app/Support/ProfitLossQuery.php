@@ -22,10 +22,12 @@ class ProfitLossQuery
         $period = $request->string('period')->toString() === 'bulanan' ? 'bulanan' : 'harian';
         $from = $request->string('from')->toString() ?: now()->startOfMonth()->toDateString();
         $to = $request->string('to')->toString() ?: now()->toDateString();
+        $accountId = $request->filled('cash_account_id') ? $request->integer('cash_account_id') : null;
 
         $mutations = CashTransaction::query()
             ->select('type', 'date', DB::raw('SUM(amount) as total'))
             ->where('status', CashTransactionStatus::Final->value)
+            ->when($accountId !== null, fn ($q) => $q->where('cash_account_id', $accountId))
             ->whereDate('date', '>=', $from)
             ->whereDate('date', '<=', $to)
             ->groupBy('type', 'date')
@@ -73,7 +75,7 @@ class ProfitLossQuery
             'income' => self::format($income),
             'expense' => self::format($expense),
             'net' => self::format($income - $expense),
-            'by_category' => self::byCategory($from, $to),
+            'by_category' => self::byCategory($from, $to, $accountId),
         ];
     }
 
@@ -82,7 +84,7 @@ class ProfitLossQuery
      *
      * @return array<int, array<string, string>>
      */
-    private static function byCategory(string $from, string $to): array
+    private static function byCategory(string $from, string $to, ?int $accountId = null): array
     {
         $rows = CashTransaction::query()
             ->select('expense_category_id', DB::raw('SUM(amount) as total'))
@@ -90,6 +92,7 @@ class ProfitLossQuery
             ->where('status', CashTransactionStatus::Final->value)
             ->where('type', 'keluar')
             ->whereNotNull('expense_category_id')
+            ->when($accountId !== null, fn ($q) => $q->where('cash_account_id', $accountId))
             ->whereDate('date', '>=', $from)
             ->whereDate('date', '<=', $to)
             ->groupBy('expense_category_id')

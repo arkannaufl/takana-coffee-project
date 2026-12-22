@@ -49,7 +49,7 @@ class AuditQuery
         $window = self::window($request);
         $accountId = self::accountId($request);
 
-        $mutations = self::buckets($request, $window['start'], $window['end']);
+        $mutations = self::buckets($request, $window['start'], $window['end'], ['cash_account_id']);
 
         $labels = [];
         $cursor = Carbon::parse($window['start'])->startOfMonth();
@@ -59,16 +59,41 @@ class AuditQuery
             $cursor->addMonth();
         }
 
+        // Saldo dipinjam dari CashBalance (yang hanya menghitung akun aktif),
+        // lalu dimajukan dengan mutasi akun aktif per bulan. Satu query mutasi
+        // untuk seluruh 12 bulan — bukan satu query saldo per bulan.
+        $saldoAwal = CashBalance::summary(Carbon::parse($window['start'])->subDay(), $accountId);
+        $aktifIds = array_keys($saldoAwal);
+
+        $saldo = 0.0;
+
+        foreach ($saldoAwal as $summary) {
+            $saldo += (float) $summary['saldo'];
+        }
+
         $rows = [];
         $totalMasuk = 0.0;
         $totalKeluar = 0.0;
-        $saldoAkhir = '0.00';
 
         foreach ($labels as $label) {
-            $masuk = $mutations[$label][0]['masuk'] ?? 0.0;
-            $keluar = $mutations[$label][0]['keluar'] ?? 0.0;
+            $perAkun = $mutations[$label] ?? [];
 
-            $saldoAkhir = self::saldoAkhirBulan($label, $accountId);
+            // Baris mengikuti seluruh akun (sama dengan arus kas & laba rugi),
+            // sedangkan saldo hanya bergerak dari akun aktif — persis CashBalance.
+            $masuk = 0.0;
+            $keluar = 0.0;
+            $deltaSaldo = 0.0;
+
+            foreach ($perAkun as $akunId => $sums) {
+                $masuk += $sums['masuk'];
+                $keluar += $sums['keluar'];
+
+                if (in_array($akunId, $aktifIds, true)) {
+                    $deltaSaldo += $sums['masuk'] - $sums['keluar'];
+                }
+            }
+
+            $saldo += $deltaSaldo;
 
             $totalMasuk += $masuk;
             $totalKeluar += $keluar;
@@ -78,7 +103,7 @@ class AuditQuery
                 'masuk' => self::format($masuk),
                 'keluar' => self::format($keluar),
                 'net' => self::format($masuk - $keluar),
-                'saldo_akhir' => $saldoAkhir,
+                'saldo_akhir' => self::format($saldo),
             ];
         }
 
@@ -88,7 +113,7 @@ class AuditQuery
                 'masuk' => self::format($totalMasuk),
                 'keluar' => self::format($totalKeluar),
                 'net' => self::format($totalMasuk - $totalKeluar),
-                'saldo_akhir' => $saldoAkhir,
+                'saldo_akhir' => self::format($saldo),
             ],
             'window' => $window,
         ];
@@ -282,26 +307,6 @@ class AuditQuery
         }
 
         return $normalized;
-    }
-
-    /**
-     * Saldo akhir bulan lewat CashBalance (bukan hitungan baru).
-     */
-    private static function saldoAkhirBulan(string $label, ?int $accountId): string
-    {
-        $until = Carbon::createFromFormat('Y-m-d', $label.'-01')->endOfMonth();
-
-        if ($accountId !== null) {
-            return CashBalance::balanceFor($accountId, $until);
-        }
-
-        $total = 0.0;
-
-        foreach (CashBalance::summary($until) as $summary) {
-            $total += (float) $summary['saldo'];
-        }
-
-        return self::format($total);
     }
 
     private static function periodEnd(Request $request): string
