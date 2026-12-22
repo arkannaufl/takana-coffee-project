@@ -318,12 +318,12 @@ docs/superpowers/plans/2026-12-22-p5-stok-pengadaan.md   T9
 
 **Langkah:**
 
-- [ ] 4.1 Tulis `PurchaseRequestTest`: staf dengan menu membuat pengajuan dua item → kode `PR-YYYYMM-001`, `total_requested` = sum subtotal, `unit_price` = snapshot `items.unit_price`, status `menunggu`; pengajuan kedua di bulan sama → `-002`; staf tanpa menu 403; `needed_at` kemarin 422; item qty 0 422; staf hanya melihat pengajuannya sendiri di index, purchasing melihat semua; export `purchase_requests` memuat kode dan total.
-- [ ] 4.2 Jalankan `php artisan test --filter=PurchaseRequestTest`; expected RED (tabel/route/controller belum ada).
-- [ ] 4.3 Implementasikan migration, enum, dua model (`items()`, `requester()`, `branch()`, `decisions()`), policy, FormRequest, controller `index|create|store|show`, gate, route, dua view.
-- [ ] 4.4 Tambahkan subject export `purchase_requests` (ability `purchase.report`).
-- [ ] 4.5 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
-- [ ] 4.6 Commit `feat: tambah pengajuan pembelian`.
+- [x] 4.1 Tulis `PurchaseRequestTest`: staf dengan menu membuat pengajuan dua item → kode `PR-YYYYMM-001`, `total_requested` = sum subtotal, `unit_price` = snapshot `items.unit_price`, status `menunggu`; pengajuan kedua di bulan sama → `-002`; staf tanpa menu 403; `needed_at` kemarin 422; item qty 0 422; staf hanya melihat pengajuannya sendiri di index, purchasing melihat semua; export `purchase_requests` memuat kode dan total.
+- [x] 4.2 Jalankan `php artisan test --filter=PurchaseRequestTest`; expected RED (tabel/route/controller belum ada).
+- [x] 4.3 Implementasikan migration, enum, dua model (`items()`, `requester()`, `branch()`, `decisions()`), policy, FormRequest, controller `index|create|store|show`, gate, route, dua view.
+- [x] 4.4 Tambahkan subject export `purchase_requests` (ability `purchase.report`).
+- [x] 4.5 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
+- [x] 4.6 Commit `feat: tambah pengajuan pembelian`.
 
 **Acceptance:** pengajuan tersimpan dengan kode unik berurutan dan total benar; harga satuan terkunci pada saat pengajuan; staf hanya melihat miliknya.
 
