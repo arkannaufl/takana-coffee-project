@@ -56,6 +56,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(SettingsSeeder::class);
+        $this->call(CashSeeder::class);
 
         foreach ([
             ['name' => 'Pagi', 'start_time' => '07:00', 'end_time' => '16:00', 'crosses_midnight' => false],

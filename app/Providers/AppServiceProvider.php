@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Policies\AttendancePolicy;
 use App\Policies\BranchPolicy;
+use App\Policies\CashTransactionPolicy;
 use App\Policies\ItemPolicy;
 use App\Policies\LeaveBalancePolicy;
 use App\Policies\LeaveRequestPolicy;
@@ -67,6 +68,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('purchase.view', [PurchaseRequestPolicy::class, 'view']);
         Gate::define('purchase.create', [PurchaseRequestPolicy::class, 'create']);
         Gate::define('purchase.decide', [PurchaseDecisionPolicy::class, 'decide']);
+        Gate::define('purchase.receive', [PurchaseRequestPolicy::class, 'receive']);
         Gate::define('purchase.report', [PurchaseRequestPolicy::class, 'report']);
+        Gate::define('cash.viewAny', [CashTransactionPolicy::class, 'viewAny']);
     }
 }

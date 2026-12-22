@@ -50,4 +50,12 @@ class PurchaseRequestPolicy
     {
         return (new PurchaseDecisionPolicy)->decide($user, $purchaseRequest);
     }
+
+    /**
+     * Penerimaan barang hanya boleh dilakukan manager purchasing.
+     */
+    public function receive(User $user, PurchaseRequest $purchaseRequest): bool
+    {
+        return $user->role === 'manager' && $user->division === 'purchasing';
+    }
 }

@@ -8,6 +8,8 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
 
 class PurchaseRequest extends Model
@@ -76,5 +78,15 @@ class PurchaseRequest extends Model
     public function decisions(): HasMany
     {
         return $this->hasMany(PurchaseDecision::class);
+    }
+
+    public function attachments(): MorphMany
+    {
+        return $this->morphMany(Attachment::class, 'attachable');
+    }
+
+    public function cashTransaction(): MorphOne
+    {
+        return $this->morphOne(CashTransaction::class, 'source');
     }
 }

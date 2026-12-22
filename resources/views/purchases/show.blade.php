@@ -62,6 +62,12 @@
             </table>
         </div>
 
+        @if ($purchase->status->value === 'disetujui' || $purchase->status->value === 'disetujui_sebagian')
+            @can('receive', $purchase)
+                <a href="{{ route('purchases.receive.create', $purchase) }}" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-2 text-sm font-medium text-white hover:bg-brand-400">Terima Barang</a>
+            @endcan
+        @endif
+
         @if ($purchase->decisions->isNotEmpty())
             <div class="mt-6">
                 <h4 class="text-sm font-semibold text-gray-800 dark:text-white/90">Riwayat Keputusan</h4>

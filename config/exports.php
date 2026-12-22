@@ -3,6 +3,7 @@
 use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\BranchItemStock;
+use App\Models\CashTransaction;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\Shift;
@@ -220,5 +221,24 @@ return [
             ->when(request()->filled('branch_id'), fn ($q) => $q->where('branch_id', request()->integer('branch_id')))
             ->when(request()->filled('status'), fn ($q) => $q->where('status', request()->string('status')->toString()))
             ->orderByDesc('submitted_at'),
+    ],
+    // Export penerimaan barang dan draft kas
+    'cash_transactions' => [
+        'ability' => 'cash.viewAny',
+        'columns' => [
+            'Tanggal' => fn (CashTransaction $t) => $t->date?->format('Y-m-d') ?? '-',
+            'Tipe' => fn (CashTransaction $t) => $t->type->label(),
+            'Akun' => fn (CashTransaction $t) => $t->account?->name ?? '-',
+            'Kategori' => fn (CashTransaction $t) => $t->expenseCategory?->name ?? '-',
+            'Status' => fn (CashTransaction $t) => $t->status->label(),
+            'Jumlah' => fn (CashTransaction $t) => (float) $t->amount,
+            'Sumber' => fn (CashTransaction $t) => $t->source_type ? class_basename($t->source_type).'#'.$t->source_id : '-',
+            'Catatan' => fn (CashTransaction $t) => $t->note ?? '-',
+        ],
+        'query' => fn () => CashTransaction::query()
+            ->with(['account', 'expenseCategory'])
+            ->when(request()->filled('status'), fn ($q) => $q->where('status', request()->string('status')->toString()))
+            ->orderByDesc('date')
+            ->orderByDesc('id'),
     ],
 ];

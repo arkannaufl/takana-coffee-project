@@ -23,6 +23,7 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\PurchaseDecisionController;
+use App\Http\Controllers\Staff\PurchaseReceiptController;
 use App\Http\Controllers\Staff\PurchaseRequestController;
 use App\Http\Controllers\Staff\ShiftSwapController;
 use App\Http\Controllers\Stock\StockController;
@@ -162,6 +163,11 @@ Route::middleware('auth')->group(function (): void {
         Route::get('purchases', [PurchaseRequestController::class, 'index'])->name('purchases.index');
         Route::get('purchases/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('purchases.show');
         Route::post('purchases/{purchaseRequest}/decide', [PurchaseDecisionController::class, 'store'])->name('purchases.decide');
+    });
+
+    Route::middleware(['role:manager'])->group(function (): void {
+        Route::get('purchases/{purchaseRequest}/receive', [PurchaseReceiptController::class, 'create'])->name('purchases.receive.create');
+        Route::post('purchases/{purchaseRequest}/receive', [PurchaseReceiptController::class, 'store'])->name('purchases.receive');
     });
 
     Route::get('/profile', ProfileController::class)->name('profile');
