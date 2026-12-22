@@ -35,6 +35,7 @@ return [
             ['label' => 'Akun Kas', 'route' => 'cash.accounts.index', 'icon' => 'wallet', 'roles' => ['admin', 'manager'], 'divisions' => ['keuangan']],
             ['label' => 'Kategori Pengeluaran', 'route' => 'cash.categories.index', 'icon' => 'list', 'roles' => ['admin', 'manager'], 'divisions' => ['keuangan']],
             ['label' => 'Laba Rugi', 'route' => 'cash.profit-loss', 'icon' => 'chart', 'roles' => ['admin']],
+            ['label' => 'Audit 12 Bulan', 'route' => 'cash.audit', 'icon' => 'chart', 'roles' => ['admin', 'manager'], 'divisions' => ['keuangan']],
             ['label' => 'Stok Cabang', 'route' => 'stock.index', 'icon' => 'box', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
             ['label' => 'Pergerakan Stok', 'route' => 'stock.movements', 'icon' => 'list', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
             ['label' => 'Pengajuan Pembelian', 'route' => 'purchases.index', 'icon' => 'cart', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],

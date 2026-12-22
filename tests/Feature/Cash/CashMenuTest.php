@@ -20,6 +20,11 @@ function menuOperasional(): User
     return User::factory()->create(['role' => 'manager', 'division' => 'operasional', 'is_active' => true]);
 }
 
+function menuPurchasing(): User
+{
+    return User::factory()->create(['role' => 'manager', 'division' => 'purchasing', 'is_active' => true]);
+}
+
 /**
  * Menu milik fase yang belum dibangun (P8/P9 dan seterusnya).
  * Daftar ini harus menyusut, bukan bertambah.
@@ -103,6 +108,40 @@ test('manager operasional tidak melihat menu kas', function () {
         ->assertDontSee('Draft Kas')
         ->assertDontSee('Arus Kas')
         ->assertDontSee('Kategori Pengeluaran');
+});
+
+test('menu audit 12 bulan mengikuti wewenang dan route-nya nyata', function () {
+    expect(Route::has('cash.audit'))->toBeTrue();
+
+    $admin = $this->actingAs(menuAdmin())->get(route('admin.dashboard'));
+
+    $admin->assertOk()
+        ->assertSee('Audit 12 Bulan')
+        ->assertSee(route('cash.audit'), false)
+        ->assertDontSee('Segera hadir');
+
+    $this->actingAs(menuKeuangan())
+        ->get(route('manager.dashboard'))
+        ->assertOk()
+        ->assertSee('Audit 12 Bulan')
+        ->assertSee(route('cash.audit'), false)
+        ->assertDontSee('Segera hadir');
+
+    $this->actingAs(menuOperasional())
+        ->get(route('manager.dashboard'))
+        ->assertOk()
+        ->assertDontSee('Audit 12 Bulan');
+
+    $this->actingAs(menuPurchasing())
+        ->get(route('manager.dashboard'))
+        ->assertOk()
+        ->assertDontSee('Audit 12 Bulan');
+});
+
+test('whitelist route menu yang belum ada tidak bertambah', function () {
+    // Kalau test ini merah, ada menu baru yang menunjuk route belum dibangun.
+    // Bangun route-nya, bukan menambah nama ke whitelist.
+    expect(menuRoutesBelumAda())->toHaveCount(5);
 });
 
 test('dashboard admin menampilkan ringkasan kas hari ini dan tautan arus kas', function () {
