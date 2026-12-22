@@ -470,13 +470,13 @@ docs/superpowers/plans/2026-12-22-p5-stok-pengadaan.md   T9
 
 **Langkah:**
 
-- [ ] 9.1 Tulis `P5AcceptanceTest` (alur penuh + guard flow + render smoke untuk `stock.index`, `stock.movements`, `stock-usages.index`, `purchases.index`, `purchases.show`, `transfers.index`).
-- [ ] 9.2 Jalankan `php artisan test --filter=P5AcceptanceTest`; perbaiki temuan sampai hijau.
-- [ ] 9.3 Tambahkan stok awal demo di `DatabaseSeeder`, jalankan `php artisan migrate:fresh --seed`.
-- [ ] 9.4 Update `README.md` (fitur P5, alur stok & pengadaan, batasan: draft kas belum punya UI konfirmasi sampai P6) dan PRD §8.1/§8.2 (P5 `selesai`, P6 `berikutnya`).
-- [ ] 9.5 Centang Task 1–9 di plan ini dan tambahkan section "## Catatan Implementasi P5 (deviasi dari plan)".
-- [ ] 9.6 Final gate: `php artisan migrate:fresh --seed`, `php artisan test`, `npm run build`, `vendor/laravel/pint/builds/pint --test app database/seeders tests routes config`, `git diff --check`.
-- [ ] 9.7 Commit `docs: tutup fase P5 stok dan pengadaan`.
+- [x] 9.1 Tulis `P5AcceptanceTest` (alur penuh + guard flow + render smoke untuk `stock.index`, `stock.movements`, `stock-usages.index`, `purchases.index`, `purchases.show`, `transfers.index`).
+- [x] 9.2 Jalankan `php artisan test --filter=P5AcceptanceTest`; perbaiki temuan sampai hijau.
+- [x] 9.3 Tambahkan stok awal demo di `DatabaseSeeder`, jalankan `php artisan migrate:fresh --seed`.
+- [x] 9.4 Update `README.md` (fitur P5, alur stok & pengadaan, batasan: draft kas belum punya UI konfirmasi sampai P6) dan PRD §8.1/§8.2 (P5 `selesai`, P6 `berikutnya`).
+- [x] 9.5 Centang Task 1–9 di plan ini dan tambahkan section "## Catatan Implementasi P5 (deviasi dari plan)".
+- [x] 9.6 Final gate: `php artisan migrate:fresh --seed`, `php artisan test`, `npm run build`, `vendor/laravel/pint/builds/pint --test app database/seeders tests routes config`, `git diff --check`.
+- [x] 9.7 Commit `docs: tutup fase P5 stok dan pengadaan`.
 - [ ] 9.8 Push `feature/p5-stok-pengadaan` dan buka PR ke `dev`. Jangan menyatakan merged sebelum GitHub melaporkan `mergedAt`.
 
 **Acceptance:** alur stok → pengajuan → keputusan → penerimaan → draft kas → transfer terbukti lewat test; dokumentasi menyebut P5 selesai; branch ter-push dan PR menargetkan `dev`.

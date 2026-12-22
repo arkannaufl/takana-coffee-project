@@ -4,7 +4,7 @@
 
 ---
 
-## Fitur yang sudah jalan (P0–P4)
+## Fitur yang sudah jalan (P0–P5)
 
 - **Fondasi** – auth 4 role (admin, manager, staf, admin compro), middleware `role` multi-nilai, helper `setting()`, tema gelap/terang, notifikasi in-app, activity log ber-diff, `ExcelExport` + route export generik, sidebar dari `config/menu.php`.
 - **Master cabang** – CRUD cabang (nama, alamat, koordinat, radius geofence, aktif). Cabang yang masih punya karyawan aktif tidak bisa dihapus.
@@ -19,6 +19,15 @@
   - Approval hanya manager operasional atau admin; penolakan wajib catatan, keputusan kedua ditolak, dan tanggal yang sudah punya presensi manual tidak bisa di-approve.
   - Cuti/izin dan alpha memotong saldo 1 hari per tanggal lewat penanda `attendances.balance_days` (idempotent); sakit bersurat tidak memotong; persetujuan di luar kuota tetap tercatat dengan `is_beyond_balance`.
   - Rekap gabungan presensi + cuti/izin/sakit dengan filter tanggal, cabang, status, pengguna, plus export XLSX dan tautan lampiran.
+- **Stok & pengadaan (P5)**:
+  - Stok tiap cabang dihitung dari `SUM(stock_movements.qty)` — tidak ada kolom qty cache, jadi angka stok tidak bisa bertentangan dengan riwayat.
+  - Pemakaian stok oleh staf langsung memotong stok, menolak qty melebihi sisa dengan menyebut jumlah tersedia, dan tidak butuh approval.
+  - Penyesuaian stok hanya manager purchasing: wajib alasan minimal 10 karakter, tercatat di activity log.
+  - Dashboard stok menipis memakai `branch_item_stocks.min_stock` sebagai override `items.min_stock` per cabang.
+  - Pengajuan pembelian berkode `PR-YYYYMM-NNN` dengan snapshot harga satuan; keputusan berjenjang mengikuti `total_requested` terhadap `approval_threshold` (≥ threshold hanya admin), keputusan disimpan immutable dan yang kedua ditolak.
+  - Penerimaan barang wajib minimal satu bukti (foto barang atau nota) di disk privat; stok masuk sebesar `qty_received × unit_price`, selisih dicatat di activity log, dan satu draft kas kategori `1.2 Beli Barang` dibuat dengan status `draft`.
+  - Transfer antar cabang: approve tidak memindahkan stok, penerimaan menulis dua movement (keluar asal, masuk tujuan), stok asal tidak boleh minus, dan tidak membuat baris kas.
+  - Semua tabel stok/pengadaan dan kas punya export XLSX dengan filter yang sama seperti UI; output tidak pernah memuat path penyimpanan privat.
 - **Jejak audit** – setiap create/update/delete master data tercatat di `activity_logs` beserta nilai lama dan baru; seeder tidak membanjiri log.
 
 ---
@@ -154,8 +163,12 @@ Semua test harus hijau dan scheduler harus mengeksekusi job sesuai jadwal.
 
 ## Scope & Limitations
 
-- Proyek menyelesaikan **P4 (cuti & izin)** setelah P3; modul berikutnya mencakup stok, kas, audit, penilaian, SOP, log, dan compro.
-- Porting UI **partial**: halaman master data, presensi, dan cuti (pengajuan, detail/approval, saldo, rekap) sudah jalan; halaman purchase, laporan, dsb. belum dipindahkan.
+- Proyek menyelesaikan **P5 (stok & pengadaan)** setelah P4; modul berikutnya mencakup kas, audit, penilaian, SOP, log, dan compro.
+- Porting UI **partial**: halaman master data, presensi, cuti, stok, pengajuan pembelian, penerimaan, dan transfer sudah jalan; halaman laporan/kas (P6) belum dipindahkan.
+- **Draft kas belum punya UI konfirmasi.** Penerimaan barang membuat `cash_transactions` berstatus `draft` kategori `1.2 Beli Barang`, tetapi konfirmasi, saldo berjalan, laba rugi, dan grafik tetap milik P6 — sampai itu ada, draft hanya bisa dilihat lewat export `cash_transactions`.
+- Stok awal demo dibuat seeder lewat movement `penyesuaian` bercatatan `"Stok awal demo"`; tidak ada tipe `saldo_awal`.
+- Transfer stok memakai manager purchasing sebagai penerima; role staf/leader belum terikat cabang untuk menerima transfer.
+- Status pengajuan `dibatalkan` tersedia di enum tetapi belum punya route di P5.
 - Sistem belum diuji secara ekstensif di lingkungan produksi (HTTPS wajib untuk kamera & geolokasi).
 - Tidak ada integrasi third‑party payment atau POS; semua transaksi kas manual.
 - Dokumentasi ini tidak mencakup metrik kinerja atau SLA.
