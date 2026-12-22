@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Cash\CashAccountController;
 use App\Http\Controllers\Cash\CashDraftController;
+use App\Http\Controllers\Cash\CashFlowController;
 use App\Http\Controllers\Cash\CashTransactionController;
 use App\Http\Controllers\Cash\ExpenseCategoryController;
 use App\Http\Controllers\Compro\DashboardController as ComproDashboardController;
@@ -156,6 +157,8 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('cash/categories/{expenseCategory}', [ExpenseCategoryController::class, 'destroy'])->name('cash.categories.destroy');
 
         // Rute statis kas harus di atas wildcard {cashTransaction}
+        Route::get('cash/flow', [CashFlowController::class, 'index'])->name('cash.flow');
+
         Route::get('cash/drafts', [CashDraftController::class, 'index'])->name('cash.drafts.index');
         Route::post('cash/drafts/{cashTransaction}/confirm', [CashDraftController::class, 'confirm'])->name('cash.drafts.confirm');
         Route::delete('cash/drafts/{cashTransaction}', [CashDraftController::class, 'destroy'])->name('cash.drafts.destroy');

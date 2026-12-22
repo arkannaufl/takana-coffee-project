@@ -18,7 +18,14 @@ class ExportController extends Controller
         Gate::authorize($entry['ability']);
 
         $columns = $entry['columns'];
-        $items = ($entry['query'])()->cursor();
+
+        // Subject yang menyajikan baris agregat menyediakan closure `rows`;
+        // subject berbasis model tetap memakai `query` + cursor.
+        if (isset($entry['rows'])) {
+            $items = ($entry['rows'])();
+        } else {
+            $items = ($entry['query'])()->cursor();
+        }
 
         $rows = (function () use ($columns, $items) {
             foreach ($items as $item) {

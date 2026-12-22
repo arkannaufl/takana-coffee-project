@@ -15,6 +15,7 @@ use App\Models\StockTransfer;
 use App\Models\StockUsageItem;
 use App\Models\User;
 use App\Support\AttendanceReportQuery;
+use App\Support\CashFlowQuery;
 use App\Support\LeaveReportQuery;
 
 return [
@@ -248,6 +249,19 @@ return [
             'Aktif' => fn (ExpenseCategory $c) => $c->is_active ? 'Ya' : 'Tidak',
         ],
         'query' => fn () => ExpenseCategory::query()->orderBy('code'),
+    ],
+
+    // Export arus kas harian (baris agregat, bukan model)
+    'cash_flow' => [
+        'ability' => 'cash.report',
+        'columns' => [
+            'Tanggal' => fn (array $row) => $row['date'],
+            'Akun' => fn (array $row) => $row['account']->name,
+            'Kas Masuk' => fn (array $row) => (float) $row['masuk'],
+            'Kas Keluar' => fn (array $row) => (float) $row['keluar'],
+            'Saldo' => fn (array $row) => (float) $row['saldo'],
+        ],
+        'rows' => fn () => CashFlowQuery::build(request()),
     ],
 
     // Export penerimaan barang dan draft kas
