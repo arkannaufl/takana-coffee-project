@@ -27,8 +27,14 @@
     "file": "assets/instrument-sans-600-normal-B9e8oLYv.woff",
     "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
   },
+  "node_modules/apexcharts/dist/apexcharts.esm.js": {
+    "file": "assets/apexcharts.esm-BvcsroHT.js",
+    "name": "apexcharts.esm",
+    "src": "node_modules/apexcharts/dist/apexcharts.esm.js",
+    "isDynamicEntry": true
+  },
   "resources/css/app.css": {
-    "file": "assets/app-BjPRGqGv.css",
+    "file": "assets/app-B2LIGuMp.css",
     "name": "app",
     "names": [
       "app.css"
@@ -37,9 +43,24 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-D5-7l7ux.js",
+    "file": "assets/app-PdLDBLu0.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/charts.js"
+    ]
+  },
+  "resources/js/charts.js": {
+    "file": "assets/charts-JHgi3O3o.js",
+    "name": "charts",
+    "src": "resources/js/charts.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ],
+    "dynamicImports": [
+      "node_modules/apexcharts/dist/apexcharts.esm.js"
+    ]
   }
 }

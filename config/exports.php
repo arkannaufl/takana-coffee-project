@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Support\AttendanceReportQuery;
 use App\Support\CashFlowQuery;
 use App\Support\LeaveReportQuery;
+use App\Support\ProfitLossQuery;
 
 return [
     'attendances' => [
@@ -249,6 +250,18 @@ return [
             'Aktif' => fn (ExpenseCategory $c) => $c->is_active ? 'Ya' : 'Tidak',
         ],
         'query' => fn () => ExpenseCategory::query()->orderBy('code'),
+    ],
+
+    // Export laba rugi per periode (baris agregat)
+    'profit_loss' => [
+        'ability' => 'cash.profitLoss',
+        'columns' => [
+            'Periode' => fn (array $row) => $row['label'],
+            'Kas Masuk' => fn (array $row) => (float) $row['masuk'],
+            'Kas Keluar' => fn (array $row) => (float) $row['keluar'],
+            'Laba Bersih' => fn (array $row) => (float) $row['net'],
+        ],
+        'rows' => fn () => ProfitLossQuery::build(request())['rows'],
     ],
 
     // Export arus kas harian (baris agregat, bukan model)

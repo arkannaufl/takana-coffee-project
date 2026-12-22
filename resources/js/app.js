@@ -300,3 +300,8 @@ window.TakanaToast = {
         initializeToast(toast);
     },
 };
+
+// ApexCharts hanya diunduh di halaman yang punya wadah grafik kas.
+if (document.querySelector('[data-cash-chart]')) {
+    import('./charts').then(({ initCashCharts }) => initCashCharts());
+}
