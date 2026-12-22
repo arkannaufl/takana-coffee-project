@@ -81,6 +81,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('cash.confirm', [CashTransactionPolicy::class, 'confirm']);
         Gate::define('cash.report', [CashTransactionPolicy::class, 'report']);
         Gate::define('cash.profitLoss', [CashTransactionPolicy::class, 'profitLoss']);
+        Gate::define('cash.audit', [CashTransactionPolicy::class, 'audit']);
+        Gate::define('cash.auditExport', [CashTransactionPolicy::class, 'auditExport']);
 
         // Master kas
         Gate::define('cashAccount.viewAny', [CashAccountPolicy::class, 'viewAny']);

@@ -46,6 +46,22 @@ class CashTransactionPolicy
         return $user->role === 'admin';
     }
 
+    /**
+     * Audit 12 bulan: admin penuh, manager keuangan view only (PRD §2.3).
+     */
+    public function audit(User $user): bool
+    {
+        return $this->sees($user);
+    }
+
+    /**
+     * Export audit hanya admin (PRD FR-11.7 "admin penuh ... export xlsx").
+     */
+    public function auditExport(User $user): bool
+    {
+        return $user->role === 'admin';
+    }
+
     private function sees(User $user): bool
     {
         return $user->role === 'admin'
