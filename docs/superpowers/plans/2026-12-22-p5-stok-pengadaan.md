@@ -284,12 +284,12 @@ docs/superpowers/plans/2026-12-22-p5-stok-pengadaan.md   T9
 
 **Langkah:**
 
-- [ ] 3.1 Tulis `StockDashboardTest`: halaman stok admin 200 dan memuat qty benar hasil `SUM`; filter `low=1` hanya menampilkan barang di bawah min_stock (termasuk override `branch_item_stocks.min_stock`); manager purchasing 200; manager keuangan 403; staf 403; penyesuaian `kurang` melebihi stok 422; penyesuaian dengan catatan < 10 karakter 422; penyesuaian tersimpan tercatat di `activity_logs` dengan `subject_type` `App\Models\StockMovement`; export `stocks` mengembalikan header sesuai.
-- [ ] 3.2 Jalankan `php artisan test --filter=StockDashboardTest`; expected RED (404 route/controller/view).
-- [ ] 3.3 Implementasikan controller, request, dua view (tabel + filter GET, tombol Export XLSX, form penyesuaian dengan `@can('stock.adjust')`), route, dan entri menu.
-- [ ] 3.4 Tambahkan subject export `stocks` dan `stock_movements` di `config/exports.php`; `stocks` memakai agregasi `StockMovement::query()->selectRaw('branch_id, item_id, SUM(qty) as qty')->groupBy(...)`.
-- [ ] 3.5 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
-- [ ] 3.6 Commit `feat: tambah halaman stok dan penyesuaian`.
+- [x] 3.1 Tulis `StockDashboardTest`: halaman stok admin 200 dan memuat qty benar hasil `SUM`; filter `low=1` hanya menampilkan barang di bawah min_stock (termasuk override `branch_item_stocks.min_stock`); manager purchasing 200; manager keuangan 403; staf 403; penyesuaian `kurang` melebihi stok 422; penyesuaian dengan catatan < 10 karakter 422; penyesuaian tersimpan tercatat di `activity_logs` dengan `subject_type` `App\Models\StockMovement`; export `stocks` mengembalikan header sesuai.
+- [x] 3.2 Jalankan `php artisan test --filter=StockDashboardTest`; expected RED (404 route/controller/view).
+- [x] 3.3 Implementasikan controller, request, dua view (tabel + filter GET, tombol Export XLSX, form penyesuaian dengan `@can('stock.adjust')`), route, dan entri menu.
+- [x] 3.4 Tambahkan subject export `stocks` dan `stock_movements` di `config/exports.php`; `stocks` memakai agregasi `StockMovement::query()->selectRaw('branch_id, item_id, SUM(qty) as qty')->groupBy(...)`.
+- [x] 3.5 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
+- [x] 3.6 Commit `feat: tambah halaman stok dan penyesuaian`.
 
 **Acceptance:** stok per cabang dan daftar menipis dapat dilihat admin/purchasing; penyesuaian hanya purchasing dan wajib alasan; ledger bisa difilter dan diexport.
 
