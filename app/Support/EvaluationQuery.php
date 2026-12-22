@@ -2,7 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\EmployeeEvaluation;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -80,5 +83,18 @@ class EvaluationQuery
                 ->where('period', $period)])
             ->orderBy('name')
             ->get();
+    }
+
+    /**
+     * Daftar penilaian yang ditulis seorang leader.
+     */
+    public static function forLeader(User $leader, Request $request): Builder
+    {
+        return EmployeeEvaluation::query()
+            ->where('evaluator_id', $leader->id)
+            ->when($request->filled('period'), fn ($query) => $query->where('period', EvaluationQuery::period($request->input('period'))))
+            ->when($request->filled('subject_id'), fn ($query) => $query->where('subject_id', $request->integer('subject_id')))
+            ->orderByDesc('period')
+            ->orderBy('id');
     }
 }

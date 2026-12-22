@@ -29,6 +29,7 @@ use App\Http\Controllers\Manager\ShiftSwapDecisionController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
+use App\Http\Controllers\Staff\EvaluationController;
 use App\Http\Controllers\Staff\PurchaseDecisionController;
 use App\Http\Controllers\Staff\PurchaseReceiptController;
 use App\Http\Controllers\Staff\PurchaseRequestController;
@@ -89,6 +90,21 @@ Route::middleware('auth')->group(function (): void {
         Route::get('staff/shift-swaps/create', [ShiftSwapController::class, 'create'])->name('shift-swaps.create');
         Route::post('staff/shift-swaps', [ShiftSwapController::class, 'store'])->name('shift-swaps.store');
         Route::delete('staff/shift-swaps/{shiftSwap}', [ShiftSwapController::class, 'destroy'])->name('shift-swaps.destroy');
+    });
+
+    // Penilaian karyawan — leader mengisi, admin & manager operasional hanya melihat detail.
+    // Rute statis `create` wajib di atas wildcard `{evaluation}`.
+    Route::middleware(['role:staf', 'staff-menu:penilaian_karyawan'])->group(function (): void {
+        Route::get('staff/evaluations', [EvaluationController::class, 'index'])->name('staff.evaluations.index');
+        Route::get('staff/evaluations/create', [EvaluationController::class, 'create'])->name('staff.evaluations.create');
+        Route::post('staff/evaluations', [EvaluationController::class, 'store'])->name('staff.evaluations.store');
+        Route::get('staff/evaluations/{evaluation}/edit', [EvaluationController::class, 'edit'])->name('staff.evaluations.edit');
+        Route::put('staff/evaluations/{evaluation}', [EvaluationController::class, 'update'])->name('staff.evaluations.update');
+    });
+
+    // Detail penilaian dibuka juga untuk admin & manager operasional; wewenang ditegakkan policy.
+    Route::middleware('role:admin,manager,staf')->group(function (): void {
+        Route::get('staff/evaluations/{evaluation}', [EvaluationController::class, 'show'])->name('staff.evaluations.show');
     });
     Route::middleware(['role:admin,manager'])->group(function (): void {
         Route::get('manager/schedules', [ScheduleController::class, 'index'])->name('schedules.index');

@@ -182,11 +182,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 3.1 Tulis `EvaluationFormTest`: leader+menu → `GET staff.evaluations.index` 200 memuat nama staf cabangnya; `create` 200 memuat 5 kriteria dari setting dan **tidak** memuat nama leader sendiri/manager/staf cabang lain; `POST` sah → baris dibuat, `total_score` = rata-rata (mis. `4.33`), redirect `show`, `activity_logs` bertambah; `POST` kedua untuk subjek+periode sama → tetap **satu** baris dan nilainya diperbarui (bukan 422/duplikat); `PUT` oleh penilai → skor berubah, `subject_id`/`period` tidak berubah walau dikirim di payload; staf leader **tanpa** menu → 403 semua rute; staf non-leader+menu → 403; manager keuangan/purchasing → 403; admin → 403 untuk `create`/`store` (Ruling 1) tetapi **200** untuk `show` penilaian siapa pun; yang dinilai membuka `show` penilaian dirinya → 403.
-- [ ] 3.2 Jalankan `--filter='EvaluationFormTest'`; expected **RED**.
-- [ ] 3.3 Buat controller + 3 view + route; `php artisan route:list --name=evaluations` untuk memastikan urutan `create` di atas `{evaluation}`.
-- [ ] 3.4 Jalankan ulang; expected **PASS**. Full suite + Pint + `npm run build` (Blade berubah).
-- [ ] 3.5 Commit `feat: tambah halaman penilaian untuk leader cabang`.
+- [x] 3.1 Tulis `EvaluationFormTest`: leader+menu → `GET staff.evaluations.index` 200 memuat nama staf cabangnya; `create` 200 memuat 5 kriteria dari setting dan **tidak** memuat nama leader sendiri/manager/staf cabang lain; `POST` sah → baris dibuat, `total_score` = rata-rata (mis. `4.33`), redirect `show`, `activity_logs` bertambah; `POST` kedua untuk subjek+periode sama → tetap **satu** baris dan nilainya diperbarui (bukan 422/duplikat); `PUT` oleh penilai → skor berubah, `subject_id`/`period` tidak berubah walau dikirim di payload; staf leader **tanpa** menu → 403 semua rute; staf non-leader+menu → 403; manager keuangan/purchasing → 403; admin → 403 untuk `create`/`store` (Ruling 1) tetapi **200** untuk `show` penilaian siapa pun; yang dinilai membuka `show` penilaian dirinya → 403.
+- [x] 3.2 Jalankan `--filter='EvaluationFormTest'`; expected **RED**.
+- [x] 3.3 Buat controller + 3 view + route; `php artisan route:list --name=evaluations` untuk memastikan urutan `create` di atas `{evaluation}`.
+- [x] 3.4 Jalankan ulang; expected **PASS**. Full suite + Pint + `npm run build` (Blade berubah).
+- [x] 3.5 Commit `feat: tambah halaman penilaian untuk leader cabang`.
 
 **Acceptance:** leader bisa mengisi, melihat, dan memperbaiki penilaian; satu kombinasi subjek+periode hanya punya satu baris; role lain ditolak sesuai matriks, dan penolakan terjadi di server (403), bukan hanya menu tersembunyi.
 
@@ -313,7 +313,9 @@ Gap yang wajib dibereskan:
 
 ## Catatan Implementasi P8 (deviasi dari plan)
 
-*(Diisi saat eksekusi. Setiap deviasi wajib menyebut apa yang berbeda, kenapa, dan test mana yang mengunci keputusan itu.)*
+1. **Rute `show` dipisah dari grup `role:staf`.** Plan menempatkan keenam rute di grup `['role:staf','staff-menu:penilaian_karyawan']`, padahal admin & manager operasional harus bisa membuka detail. `EnsureRole` menolak di level grup, sehingga `show` diletakkan di grup `role:admin,manager,staf` tanpa `staff-menu`, dan wewenang ditegakkan `Gate::authorize('view', $evaluation)`. Dikunci `EvaluationFormTest` ("role di luar staf ditolak … admin dan manager ops boleh melihat detail") + `EvaluationPolicyTest`.
+2. **`scores` divalidasi terhadap kriteria aktif.** `EvaluationRequest::rules()` menambah `scores.<kriteria>` untuk setiap kriteria dari `EvaluationQuery::criteria()`, sehingga skor kurang lengkap menghasilkan pesan per kriteria ("Skor <kriteria> wajib diisi."), bukan satu pesan generik.
+3. **Uji daftar subjek memakai `viewData('subjects')`, bukan `assertDontSee`.** Nama leader sendiri muncul di header/sidebar layout sehingga assertion teks tidak bisa membedakan; yang diuji adalah isi daftar subjek yang dikirim controller.
 
 ---
 
