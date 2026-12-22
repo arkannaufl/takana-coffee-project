@@ -7,6 +7,7 @@ use App\Policies\BranchPolicy;
 use App\Policies\ItemPolicy;
 use App\Policies\LeaveBalancePolicy;
 use App\Policies\LeaveRequestPolicy;
+use App\Policies\PurchaseRequestPolicy;
 use App\Policies\SchedulePolicy;
 use App\Policies\ShiftPolicy;
 use App\Policies\ShiftSwapPolicy;
@@ -59,5 +60,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('stock.viewAny', [StockPolicy::class, 'viewAny']);
         Gate::define('stock.adjust', [StockPolicy::class, 'adjust']);
         Gate::define('stock.report', [StockPolicy::class, 'report']);
+
+        // Pengajuan pembelian
+        Gate::define('purchase.viewAny', [PurchaseRequestPolicy::class, 'viewAny']);
+        Gate::define('purchase.view', [PurchaseRequestPolicy::class, 'view']);
+        Gate::define('purchase.create', [PurchaseRequestPolicy::class, 'create']);
+        Gate::define('purchase.report', [PurchaseRequestPolicy::class, 'report']);
     }
 }

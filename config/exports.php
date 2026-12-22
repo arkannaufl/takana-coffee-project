@@ -4,6 +4,7 @@ use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\BranchItemStock;
 use App\Models\Item;
+use App\Models\PurchaseRequest;
 use App\Models\Shift;
 use App\Models\ShiftSchedule;
 use App\Models\StockMovement;
@@ -198,5 +199,26 @@ return [
             ->when(request()->filled('from'), fn ($q) => $q->whereDate('created_at', '>=', request()->string('from')->toString()))
             ->when(request()->filled('to'), fn ($q) => $q->whereDate('created_at', '<=', request()->string('to')->toString()))
             ->orderByDesc('created_at'),
+    ],
+
+    // Export pengajuan pembelian
+    'purchase_requests' => [
+        'ability' => 'purchase.report',
+        'columns' => [
+            'Kode' => fn (PurchaseRequest $p) => $p->code,
+            'Diajukan' => fn (PurchaseRequest $p) => $p->submitted_at?->format('Y-m-d') ?? '-',
+            'Cabang' => fn (PurchaseRequest $p) => $p->branch?->name ?? '-',
+            'Pemohon' => fn (PurchaseRequest $p) => $p->requester?->name ?? '-',
+            'Status' => fn (PurchaseRequest $p) => $p->status->label(),
+            'Dibutuhkan' => fn (PurchaseRequest $p) => $p->needed_at?->format('Y-m-d') ?? '-',
+            'Jumlah Barang' => fn (PurchaseRequest $p) => $p->items()->count(),
+            'Total Diajukan' => fn (PurchaseRequest $p) => (float) $p->total_requested,
+            'Total Disetujui' => fn (PurchaseRequest $p) => (float) $p->total_approved,
+        ],
+        'query' => fn () => PurchaseRequest::query()
+            ->with(['branch', 'requester'])
+            ->when(request()->filled('branch_id'), fn ($q) => $q->where('branch_id', request()->integer('branch_id')))
+            ->when(request()->filled('status'), fn ($q) => $q->where('status', request()->string('status')->toString()))
+            ->orderByDesc('submitted_at'),
     ],
 ];

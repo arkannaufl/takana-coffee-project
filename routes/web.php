@@ -22,6 +22,7 @@ use App\Http\Controllers\Manager\ShiftSwapDecisionController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
+use App\Http\Controllers\Staff\PurchaseRequestController;
 use App\Http\Controllers\Staff\ShiftSwapController;
 use App\Http\Controllers\Stock\StockController;
 use App\Http\Controllers\Stock\StockUsageController;
@@ -147,6 +148,18 @@ Route::middleware('auth')->group(function (): void {
         Route::get('staff/stock-usages/create', [StockUsageController::class, 'create'])->name('staff.stock-usage.create');
         Route::post('staff/stock-usages', [StockUsageController::class, 'store'])->name('staff.stock-usage.store');
         Route::get('staff/stock-usages/{stockUsage}', [StockUsageController::class, 'show'])->name('staff.stock-usage.show');
+    });
+
+    Route::middleware(['role:staf,manager', 'staff-menu:pengajuan_pembelian'])->group(function (): void {
+        Route::get('staff/purchase-requests', [PurchaseRequestController::class, 'index'])->name('staff.purchase-requests.index');
+        Route::get('staff/purchase-requests/create', [PurchaseRequestController::class, 'create'])->name('staff.purchase-requests.create');
+        Route::post('staff/purchase-requests', [PurchaseRequestController::class, 'store'])->name('staff.purchase-requests.store');
+        Route::get('staff/purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('staff.purchase-requests.show');
+    });
+
+    Route::middleware(['role:admin,manager'])->group(function (): void {
+        Route::get('purchases', [PurchaseRequestController::class, 'index'])->name('purchases.index');
+        Route::get('purchases/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('purchases.show');
     });
 
     Route::get('/profile', ProfileController::class)->name('profile');
