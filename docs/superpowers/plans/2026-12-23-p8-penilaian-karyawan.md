@@ -134,13 +134,13 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 2.1 Tulis `EvaluationPolicyTest`: matriks lengkap `viewAny`/`report` (admin `true`, manager operasional `true`, manager keuangan & purchasing `false`, staf leader+menu `true`, staf non-leader `false`, staf leader tanpa menu `false`, admin_compro `false`); `create` (leader→staf cabangnya `true`; leader→diri sendiri `false`; leader→staf cabang lain `false`; leader→manager `false`; leader→staf nonaktif `false`; non-leader→staf `false`); `view` (penilai `true`, admin `true`, manager ops `true`, **yang dinilai `false`**, manager keuangan `false`); `update` (hanya penilai).
-- [ ] 2.2 Tulis `EvaluationRequest` test di file yang sama: skor kurang dari 5 kriteria → error per kriteria; skor `0`/`6`/`"4"` string → ditolak; kunci liar `scores[Keramahan]` → ditolak; `period` `2027-01` → ditolak; catatan >1000 karakter → ditolak; payload sah → lolos.
-- [ ] 2.3 Tambah test di `UserCrudTest`: staf dengan `staff_menus: ['penilaian_karyawan']` tanpa `is_leader` → `assertSessionHasErrors('staff_menus')` dan user tidak dibuat; dengan `is_leader: true` → lolos.
-- [ ] 2.4 Jalankan `php artisan test --filter='EvaluationPolicyTest|UserCrudTest'`; expected **RED** (gate belum ada = error, bukan lulus).
-- [ ] 2.5 Buat policy + gate + `EvaluationRequest` + aturan `UserRequest`.
-- [ ] 2.6 Jalankan ulang; expected **PASS**. Full suite + Pint.
-- [ ] 2.7 Commit `feat: tambah wewenang dan validasi penilaian karyawan`.
+- [x] 2.1 Tulis `EvaluationPolicyTest`: matriks lengkap `viewAny`/`report` (admin `true`, manager operasional `true`, manager keuangan & purchasing `false`, staf leader+menu `true`, staf non-leader `false`, staf leader tanpa menu `false`, admin_compro `false`); `create` (leader→staf cabangnya `true`; leader→diri sendiri `false`; leader→staf cabang lain `false`; leader→manager `false`; leader→staf nonaktif `false`; non-leader→staf `false`); `view` (penilai `true`, admin `true`, manager ops `true`, **yang dinilai `false`**, manager keuangan `false`); `update` (hanya penilai).
+- [x] 2.2 Tulis `EvaluationRequest` test di file yang sama: skor kurang dari 5 kriteria → error per kriteria; skor `0`/`6`/`"4"` string → ditolak; kunci liar `scores[Keramahan]` → ditolak; `period` `2027-01` → ditolak; catatan >1000 karakter → ditolak; payload sah → lolos.
+- [x] 2.3 Tambah test di `UserCrudTest`: staf dengan `staff_menus: ['penilaian_karyawan']` tanpa `is_leader` → `assertSessionHasErrors('staff_menus')` dan user tidak dibuat; dengan `is_leader: true` → lolos.
+- [x] 2.4 Jalankan `php artisan test --filter='EvaluationPolicyTest|UserCrudTest'`; expected **RED** (gate belum ada = error, bukan lulus).
+- [x] 2.5 Buat policy + gate + `EvaluationRequest` + aturan `UserRequest`.
+- [x] 2.6 Jalankan ulang; expected **PASS**. Full suite + Pint.
+- [x] 2.7 Commit `feat: tambah wewenang dan validasi penilaian karyawan`.
 
 **Acceptance:** wewenang diuji per role, bukan hanya disembunyikan; "yang dinilai tidak bisa melihat" terbukti di level policy; menu penilaian hanya sah untuk leader.
 

@@ -6,6 +6,7 @@ use App\Policies\AttendancePolicy;
 use App\Policies\BranchPolicy;
 use App\Policies\CashAccountPolicy;
 use App\Policies\CashTransactionPolicy;
+use App\Policies\EmployeeEvaluationPolicy;
 use App\Policies\ExpenseCategoryPolicy;
 use App\Policies\ItemPolicy;
 use App\Policies\LeaveBalancePolicy;
@@ -89,6 +90,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('cashAccount.manage', [CashAccountPolicy::class, 'create']);
         Gate::define('expenseCategory.viewAny', [ExpenseCategoryPolicy::class, 'viewAny']);
         Gate::define('expenseCategory.manage', [ExpenseCategoryPolicy::class, 'create']);
+
+        // Penilaian karyawan
+        Gate::define('evaluation.viewAny', [EmployeeEvaluationPolicy::class, 'viewAny']);
+        Gate::define('evaluation.create', [EmployeeEvaluationPolicy::class, 'create']);
+        Gate::define('evaluation.view', [EmployeeEvaluationPolicy::class, 'view']);
+        Gate::define('evaluation.update', [EmployeeEvaluationPolicy::class, 'update']);
+        Gate::define('evaluation.report', [EmployeeEvaluationPolicy::class, 'report']);
 
         // Transfer stok
         Gate::define('transfers.viewAny', [StockTransferPolicy::class, 'viewAny']);

@@ -72,6 +72,41 @@ test('menu staf dengan nilai tak dikenal ditolak', function () {
     expect(User::where('email', 'y@takana.test')->exists())->toBeFalse();
 });
 
+test('staf dengan menu penilaian wajib ditandai leader', function () {
+    $ops = User::factory()->create(['role' => 'manager', 'division' => 'operasional']);
+    $branch = Branch::factory()->create();
+
+    $this->actingAs($ops)->post('/admin/users', [
+        'name' => 'Staf Bukan Leader',
+        'email' => 'bukan.leader@takana.test',
+        'phone' => '081200000097',
+        'password' => 'password123',
+        'role' => 'staf',
+        'branch_id' => $branch->id,
+        'staff_menus' => ['penilaian_karyawan'],
+    ])->assertSessionHasErrors('staff_menus');
+
+    expect(User::where('email', 'bukan.leader@takana.test')->exists())->toBeFalse();
+});
+
+test('staf leader boleh memakai menu penilaian', function () {
+    $ops = User::factory()->create(['role' => 'manager', 'division' => 'operasional']);
+    $branch = Branch::factory()->create();
+
+    $this->actingAs($ops)->post('/admin/users', [
+        'name' => 'Staf Leader',
+        'email' => 'leader.menu@takana.test',
+        'phone' => '081200000096',
+        'password' => 'password123',
+        'role' => 'staf',
+        'branch_id' => $branch->id,
+        'is_leader' => '1',
+        'staff_menus' => ['penilaian_karyawan'],
+    ])->assertRedirect('/admin/users');
+
+    expect(User::where('email', 'leader.menu@takana.test')->sole()->is_leader)->toBeTrue();
+});
+
 test('mengedit pengguna tanpa mengubah email tidak ditolak unique', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $manager = User::factory()->create(['role' => 'manager', 'division' => 'keuangan']);

@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UserRequest extends FormRequest
 {
@@ -79,5 +80,24 @@ class UserRequest extends FormRequest
             'division.required_if' => 'Divisi wajib dipilih untuk manager.',
             'branch_id.required_if' => 'Cabang wajib dipilih untuk staf.',
         ];
+    }
+
+    /**
+     * Menu penilaian hanya sah untuk staf yang ditandai leader cabang.
+     */
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($this->input('role') !== 'staf') {
+                return;
+            }
+
+            $menus = $this->input('staff_menus', []);
+            $menus = is_array($menus) ? $menus : [];
+
+            if (in_array(StaffMenu::PenilaianKaryawan->value, $menus, true) && ! $this->boolean('is_leader')) {
+                $validator->errors()->add('staff_menus', 'Menu Penilaian Karyawan hanya untuk staf yang ditandai leader cabang.');
+            }
+        });
     }
 }
