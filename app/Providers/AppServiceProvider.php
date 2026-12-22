@@ -4,12 +4,17 @@ namespace App\Providers;
 
 use App\Policies\AttendancePolicy;
 use App\Policies\BranchPolicy;
+use App\Policies\CashTransactionPolicy;
 use App\Policies\ItemPolicy;
 use App\Policies\LeaveBalancePolicy;
 use App\Policies\LeaveRequestPolicy;
+use App\Policies\PurchaseDecisionPolicy;
+use App\Policies\PurchaseRequestPolicy;
 use App\Policies\SchedulePolicy;
 use App\Policies\ShiftPolicy;
 use App\Policies\ShiftSwapPolicy;
+use App\Policies\StockPolicy;
+use App\Policies\StockTransferPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -53,5 +58,31 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('leave.cancel', [LeaveRequestPolicy::class, 'cancel']);
         Gate::define('leave.balance.view', [LeaveBalancePolicy::class, 'view']);
         Gate::define('leave.balance.update', [LeaveBalancePolicy::class, 'update']);
+
+        // Stok abilities
+        Gate::define('stock.viewAny', [StockPolicy::class, 'viewAny']);
+        Gate::define('stock.adjust', [StockPolicy::class, 'adjust']);
+        Gate::define('stock.report', [StockPolicy::class, 'report']);
+
+        // Pengajuan pembelian
+        Gate::define('purchase.viewAny', [PurchaseRequestPolicy::class, 'viewAny']);
+        Gate::define('purchase.view', [PurchaseRequestPolicy::class, 'view']);
+        Gate::define('purchase.create', [PurchaseRequestPolicy::class, 'create']);
+        Gate::define('purchase.decide', [PurchaseDecisionPolicy::class, 'decide']);
+        Gate::define('purchase.receive', [PurchaseRequestPolicy::class, 'receive']);
+        Gate::define('purchase.report', [PurchaseRequestPolicy::class, 'report']);
+        Gate::define('cash.viewAny', [CashTransactionPolicy::class, 'viewAny']);
+
+        // Transfer stok
+        Gate::define('transfers.viewAny', [StockTransferPolicy::class, 'viewAny']);
+        Gate::define('transfers.view', [StockTransferPolicy::class, 'view']);
+        Gate::define('transfers.create', [StockTransferPolicy::class, 'create']);
+        Gate::define('transfers.decide', [StockTransferPolicy::class, 'decide']);
+        Gate::define('transfers.receive', [StockTransferPolicy::class, 'receive']);
+        Gate::define('transfers.report', [StockTransferPolicy::class, 'report']);
+
+        // Alias nama gate sesuai plan P5 (subject export memakai `transfer.report`).
+        Gate::define('transfer.viewAny', [StockTransferPolicy::class, 'viewAny']);
+        Gate::define('transfer.report', [StockTransferPolicy::class, 'report']);
     }
 }

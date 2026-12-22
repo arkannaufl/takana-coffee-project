@@ -2,9 +2,15 @@
 
 use App\Models\Attendance;
 use App\Models\Branch;
+use App\Models\BranchItemStock;
+use App\Models\CashTransaction;
 use App\Models\Item;
+use App\Models\PurchaseRequest;
 use App\Models\Shift;
 use App\Models\ShiftSchedule;
+use App\Models\StockMovement;
+use App\Models\StockTransfer;
+use App\Models\StockUsageItem;
 use App\Models\User;
 use App\Support\AttendanceReportQuery;
 use App\Support\LeaveReportQuery;
@@ -106,5 +112,157 @@ return [
             'Aktif' => fn (Item $i) => $i->is_active ? 'Ya' : 'Tidak',
         ],
         'query' => fn () => Item::query(),
+    ],
+
+    // Export pemakaian stok harian
+    'stock_usages' => [
+        'ability' => 'stock.report',
+        'columns' => [
+            'Kode' => fn (StockUsageItem $row) => $row->stockUsage->code,
+            'Tanggal' => fn (StockUsageItem $row) => $row->stockUsage->usage_date->format('Y-m-d'),
+            'Cabang' => fn (StockUsageItem $row) => $row->stockUsage->branch->name,
+            'Barang' => fn (StockUsageItem $row) => $row->item->name,
+            'Qty' => fn (StockUsageItem $row) => $row->qty,
+            'Harga Satuan' => fn (StockUsageItem $row) => $row->unit_cost,
+            'Subtotal' => fn (StockUsageItem $row) => $row->subtotal,
+            'Dicatat oleh' => fn (StockUsageItem $row) => $row->stockUsage->submitter->name,
+            'Catatan' => fn (StockUsageItem $row) => $row->stockUsage->note ?? '-',
+        ],
+        'query' => fn () => StockUsageItem::query()
+            ->with(['stockUsage.branch', 'stockUsage.submitter', 'item'])
+            ->when(request()->filled('branch_id'), fn ($query) => $query->whereHas('stockUsage', fn ($q) => $q->where('branch_id', request()->integer('branch_id'))))
+            ->when(request()->filled('from'), fn ($query) => $query->whereHas('stockUsage', fn ($q) => $q->whereDate('usage_date', '>=', request()->string('from')->toString())))
+            ->when(request()->filled('to'), fn ($query) => $query->whereHas('stockUsage', fn ($q) => $q->whereDate('usage_date', '<=', request()->string('to')->toString())))
+            ->orderBy('stock_usage_id'),
+    ],
+
+    // Export stok per cabang (agregasi ledger)
+    'stocks' => [
+        'ability' => 'stock.report',
+        'columns' => [
+            'Cabang' => fn ($row) => $row->branch_name,
+            'Barang' => fn ($row) => $row->item_name,
+            'Qty' => fn ($row) => (float) $row->qty,
+            'Satuan' => fn ($row) => $row->item_unit,
+            'Stok Minimal' => fn ($row) => (float) $row->effective_min_stock,
+            'Status' => fn ($row) => (float) $row->qty < (float) $row->effective_min_stock ? 'Menipis' : 'Aman',
+        ],
+        'query' => fn () => Branch::query()
+            ->joinSub(
+                StockMovement::query()
+                    ->selectRaw('branch_id, item_id, SUM(qty) as qty')
+                    ->when(request()->filled('branch_id'), fn ($q) => $q->where('branch_id', request()->integer('branch_id')))
+                    ->groupBy('branch_id', 'item_id'),
+                'totals',
+                fn ($join) => $join->on('totals.branch_id', '=', 'branches.id'),
+            )
+            ->join('items', 'items.id', '=', 'totals.item_id')
+            ->leftJoinSub(
+                BranchItemStock::query()->selectRaw('branch_id, item_id, min_stock'),
+                'overrides',
+                function ($join): void {
+                    $join->on('overrides.branch_id', '=', 'totals.branch_id')
+                        ->on('overrides.item_id', '=', 'totals.item_id');
+                },
+            )
+            ->select([
+                'branches.id as branch_id',
+                'branches.name as branch_name',
+                'items.id as item_id',
+                'items.name as item_name',
+                'items.unit as item_unit',
+                'totals.qty as qty',
+            ])
+            ->selectRaw('COALESCE(overrides.min_stock, items.min_stock) as effective_min_stock')
+            ->when(request()->filled('q'), fn ($q) => $q->where('items.name', 'like', '%'.request()->string('q')->toString().'%'))
+            ->when(request()->boolean('low'), fn ($q) => $q->whereRaw('totals.qty < COALESCE(overrides.min_stock, items.min_stock)'))
+            ->orderBy('branches.name')
+            ->orderBy('items.name'),
+    ],
+
+    // Export pergerakan stok
+    'stock_movements' => [
+        'ability' => 'stock.report',
+        'columns' => [
+            'Waktu' => fn (StockMovement $m) => $m->created_at->format('Y-m-d H:i'),
+            'Tipe' => fn (StockMovement $m) => $m->type->value,
+            'Cabang' => fn (StockMovement $m) => $m->branch?->name ?? '-',
+            'Barang' => fn (StockMovement $m) => $m->item?->name ?? '-',
+            'Qty' => fn (StockMovement $m) => (float) $m->qty,
+            'Harga Satuan' => fn (StockMovement $m) => $m->unit_cost,
+            'Oleh' => fn (StockMovement $m) => $m->user?->name ?? '-',
+            'Catatan' => fn (StockMovement $m) => $m->note ?? '-',
+        ],
+        'query' => fn () => StockMovement::query()
+            ->with(['branch', 'item', 'user'])
+            ->when(request()->filled('branch_id'), fn ($q) => $q->where('branch_id', request()->integer('branch_id')))
+            ->when(request()->filled('item_id'), fn ($q) => $q->where('item_id', request()->integer('item_id')))
+            ->when(request()->filled('type'), fn ($q) => $q->where('type', request()->string('type')->toString()))
+            ->when(request()->filled('from'), fn ($q) => $q->whereDate('created_at', '>=', request()->string('from')->toString()))
+            ->when(request()->filled('to'), fn ($q) => $q->whereDate('created_at', '<=', request()->string('to')->toString()))
+            ->orderByDesc('created_at'),
+    ],
+
+    // Export pengajuan pembelian
+    'purchase_requests' => [
+        'ability' => 'purchase.report',
+        'columns' => [
+            'Kode' => fn (PurchaseRequest $p) => $p->code,
+            'Diajukan' => fn (PurchaseRequest $p) => $p->submitted_at?->format('Y-m-d') ?? '-',
+            'Cabang' => fn (PurchaseRequest $p) => $p->branch?->name ?? '-',
+            'Pemohon' => fn (PurchaseRequest $p) => $p->requester?->name ?? '-',
+            'Status' => fn (PurchaseRequest $p) => $p->status->label(),
+            'Dibutuhkan' => fn (PurchaseRequest $p) => $p->needed_at?->format('Y-m-d') ?? '-',
+            'Jumlah Barang' => fn (PurchaseRequest $p) => $p->items()->count(),
+            'Total Diajukan' => fn (PurchaseRequest $p) => (float) $p->total_requested,
+            'Total Disetujui' => fn (PurchaseRequest $p) => (float) $p->total_approved,
+        ],
+        'query' => fn () => PurchaseRequest::query()
+            ->with(['branch', 'requester'])
+            ->when(request()->filled('branch_id'), fn ($q) => $q->where('branch_id', request()->integer('branch_id')))
+            ->when(request()->filled('status'), fn ($q) => $q->where('status', request()->string('status')->toString()))
+            ->orderByDesc('submitted_at'),
+    ],
+    // Export penerimaan barang dan draft kas
+    'cash_transactions' => [
+        'ability' => 'cash.viewAny',
+        'columns' => [
+            'Tanggal' => fn (CashTransaction $t) => $t->date?->format('Y-m-d') ?? '-',
+            'Tipe' => fn (CashTransaction $t) => $t->type->label(),
+            'Akun' => fn (CashTransaction $t) => $t->account?->name ?? '-',
+            'Kategori' => fn (CashTransaction $t) => $t->expenseCategory?->name ?? '-',
+            'Status' => fn (CashTransaction $t) => $t->status->label(),
+            'Jumlah' => fn (CashTransaction $t) => (float) $t->amount,
+            'Sumber' => fn (CashTransaction $t) => $t->source_type ? class_basename($t->source_type).'#'.$t->source_id : '-',
+            'Catatan' => fn (CashTransaction $t) => $t->note ?? '-',
+        ],
+        'query' => fn () => CashTransaction::query()
+            ->with(['account', 'expenseCategory'])
+            ->when(request()->filled('status'), fn ($q) => $q->where('status', request()->string('status')->toString()))
+            ->orderByDesc('date')
+            ->orderByDesc('id'),
+    ],
+    // Export transfer stok antar cabang
+    'stock_transfers' => [
+        'ability' => 'transfer.report',
+        'columns' => [
+            'Kode' => fn (StockTransfer $t) => $t->code,
+            'Dari' => fn (StockTransfer $t) => $t->fromBranch?->name ?? '-',
+            'Ke' => fn (StockTransfer $t) => $t->toBranch?->name ?? '-',
+            'Status' => fn (StockTransfer $t) => $t->status->label(),
+            'Jumlah Barang' => fn (StockTransfer $t) => $t->items()->count(),
+            'Total Nilai' => fn (StockTransfer $t) => (float) $t->total_value,
+            'Diajukan' => fn (StockTransfer $t) => $t->requester?->name ?? '-',
+            'Diputuskan' => fn (StockTransfer $t) => $t->decider?->name ?? '-',
+            'Diterima' => fn (StockTransfer $t) => $t->received_at?->format('Y-m-d H:i') ?? '-',
+        ],
+        'query' => fn () => StockTransfer::query()
+            ->with(['fromBranch', 'toBranch', 'requester', 'decider'])
+            ->when(request()->filled('status'), fn ($q) => $q->where('status', request()->string('status')->toString()))
+            ->when(request()->filled('branch_id'), fn ($q) => $q->where(function ($sub): void {
+                $sub->where('from_branch_id', request()->integer('branch_id'))
+                    ->orWhere('to_branch_id', request()->integer('branch_id'));
+            }))
+            ->orderByDesc('id'),
     ],
 ];

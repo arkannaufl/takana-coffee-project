@@ -6,6 +6,7 @@ use App\Enums\ItemUnit;
 use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Item extends Model
 {
@@ -38,5 +39,15 @@ class Item extends Model
         } else {
             $this->unit_price = 0;
         }
+    }
+
+    public function stocks(): HasMany
+    {
+        return $this->hasMany(BranchItemStock::class);
+    }
+
+    public function movements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
     }
 }

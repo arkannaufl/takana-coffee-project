@@ -22,7 +22,13 @@ use App\Http\Controllers\Manager\ShiftSwapDecisionController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
+use App\Http\Controllers\Staff\PurchaseDecisionController;
+use App\Http\Controllers\Staff\PurchaseReceiptController;
+use App\Http\Controllers\Staff\PurchaseRequestController;
 use App\Http\Controllers\Staff\ShiftSwapController;
+use App\Http\Controllers\Stock\StockController;
+use App\Http\Controllers\Stock\StockTransferController;
+use App\Http\Controllers\Stock\StockUsageController;
 use App\Models\LoginNotification;
 use Illuminate\Support\Facades\Route;
 
@@ -132,6 +138,46 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware('role:admin_compro')->group(function (): void {
         Route::get('/compro/dashboard', ComproDashboardController::class)->name('compro.dashboard');
+    });
+
+    Route::middleware(['role:admin,manager'])->group(function (): void {
+        Route::get('stock', [StockController::class, 'index'])->name('stock.index');
+        Route::get('stock/movements', [StockController::class, 'movements'])->name('stock.movements');
+        Route::post('stock/adjustments', [StockController::class, 'adjust'])->name('stock.adjustments.store');
+    });
+
+    Route::middleware(['role:staf,manager', 'staff-menu:pemakaian_stok'])->group(function (): void {
+        Route::get('staff/stock-usages', [StockUsageController::class, 'index'])->name('staff.stock-usage.index');
+        Route::get('staff/stock-usages/create', [StockUsageController::class, 'create'])->name('staff.stock-usage.create');
+        Route::post('staff/stock-usages', [StockUsageController::class, 'store'])->name('staff.stock-usage.store');
+        Route::get('staff/stock-usages/{stockUsage}', [StockUsageController::class, 'show'])->name('staff.stock-usage.show');
+    });
+
+    Route::middleware(['role:staf,manager', 'staff-menu:pengajuan_pembelian'])->group(function (): void {
+        Route::get('staff/purchase-requests', [PurchaseRequestController::class, 'index'])->name('staff.purchase-requests.index');
+        Route::get('staff/purchase-requests/create', [PurchaseRequestController::class, 'create'])->name('staff.purchase-requests.create');
+        Route::post('staff/purchase-requests', [PurchaseRequestController::class, 'store'])->name('staff.purchase-requests.store');
+        Route::get('staff/purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('staff.purchase-requests.show');
+    });
+
+    Route::middleware(['role:admin,manager'])->group(function (): void {
+        Route::get('purchases', [PurchaseRequestController::class, 'index'])->name('purchases.index');
+        Route::get('purchases/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('purchases.show');
+        Route::post('purchases/{purchaseRequest}/decide', [PurchaseDecisionController::class, 'store'])->name('purchases.decide');
+    });
+
+    Route::middleware(['role:manager'])->group(function (): void {
+        Route::get('purchases/{purchaseRequest}/receive', [PurchaseReceiptController::class, 'create'])->name('purchases.receive.create');
+        Route::post('purchases/{purchaseRequest}/receive', [PurchaseReceiptController::class, 'store'])->name('purchases.receive');
+    });
+
+    Route::middleware(['role:admin,manager'])->group(function (): void {
+        Route::get('transfers', [StockTransferController::class, 'index'])->name('transfers.index');
+        Route::get('transfers/create', [StockTransferController::class, 'create'])->name('transfers.create');
+        Route::post('transfers', [StockTransferController::class, 'store'])->name('transfers.store');
+        Route::get('transfers/{stockTransfer}', [StockTransferController::class, 'show'])->name('transfers.show');
+        Route::post('transfers/{stockTransfer}/decide', [StockTransferController::class, 'decide'])->name('transfers.decide');
+        Route::post('transfers/{stockTransfer}/receive', [StockTransferController::class, 'receive'])->name('transfers.receive');
     });
 
     Route::get('/profile', ProfileController::class)->name('profile');

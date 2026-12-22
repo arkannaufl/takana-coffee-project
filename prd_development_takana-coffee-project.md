@@ -313,7 +313,8 @@ Aturannya: **fondasi sekali, lalu modul satu per satu secara end-to-end** (migra
 | **P2 — Shift & jadwal** | **selesai** — CRUD shift, jadwal staf, assign manager, tukar shift + approval, notifikasi in-app, export XLSX |
 | **P3 — Presensi** | **selesai** — check-in/out selfie + geofence, toleransi waktu, auto-checkout, alpha, koreksi, rekap & export XLSX |
 | **P4 — Cuti & izin** | **selesai** — pengajuan cuti/izin/sakit + surat dokter privat, saldo tahunan dengan kuota dari settings, approval manager ops/admin + `is_beyond_balance`, alpha & koreksi menyinkronkan saldo sekali, rekap gabungan presensi+cuti & export XLSX |
-| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang), presensi, dan cuti (pengajuan/detail/saldo/rekap) serta sidebar ber‑route sudah jalan; halaman purchase, laporan, dsb. belum ada |
+| **P5 — Stok & pengadaan** | **selesai** — ledger stok dari `SUM(stock_movements.qty)`, pemakaian staf tanpa approval, penyesuaian wajib alasan, pengajuan `PR-YYYYMM-NNN` + keputusan berjenjang immutable, penerimaan berbukti + draft kas `1.2`, transfer antar cabang (movement saat diterima), rekap & export XLSX |
+| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang), presensi, cuti (pengajuan/detail/saldo/rekap), stok (dashboard/movements), pengajuan pembelian, penerimaan, dan transfer sudah jalan; halaman kas & laporan P6 belum ada |
 
 ### 8.2 Fase
 
@@ -336,10 +337,11 @@ Halaman absen HP (kamera `capture` + geolokasi) → check-in/out radius + selfie
 Pengajuan (cuti/izin/sakit + surat dokter) → saldo tahunan (kuota diatur admin) → approve manager ops atau admin → alpha & cuti memotong saldo, sakit bersurat tidak → `is_beyond_balance` → rekap gabungan presensi+cuti.
 Aturan tetap: surat dokter hanya sah untuk sakit, disimpan privat, dan dibaca lewat signed URL; pemotongan saldo 1 hari per tanggal ditandai di `attendances.balance_days` sehingga job alpha dan koreksi presensi idempotent; keputusan kedua ditolak; tanggal yang sudah berisi presensi manual tidak dapat disetujui; pengajuan di luar kuota tetap disetujui dengan tanda over balance.
 
-**P5 — Stok & pengadaan** *(berikutnya)*
+**P5 — Stok & pengadaan** *(selesai)*
 Ledger stok per cabang → pemakaian harian staf (tolak qty > stok) → pengajuan beli + approval sebagian + alasan wajib + bukti → penerimaan dengan qty aktual + foto + draft kas → transfer antar cabang (movements saat diterima, tidak menyentuh kas) → dashboard stok menipis.
+Aturan tetap: stok hanya dihitung dari `SUM(stock_movements.qty)` (tanpa kolom cache); approve transfer tidak memindahkan stok; keputusan pembelian immutable dan yang kedua ditolak; wewenang keputusan mengikuti `total_requested` terhadap `approval_threshold` (≥ threshold hanya admin, di bawahnya manager purchasing); bukti wajib saat penerimaan menurut PRD §6.9, bukan saat approval; satu draft kas `1.2 Beli Barang` per penerimaan dan belum ada UI konfirmasi sampai P6.
 
-**P6 — Kas**
+**P6 — Kas** *(berikutnya)*
 Akun kas + saldo awal → kategori pengeluaran berkode → transaksi masuk/keluar → konfirmasi draft dari penerimaan → arus kas harian + saldo berjalan → laba rugi harian/bulanan + grafik ApexCharts.
 
 **P7 — Audit**

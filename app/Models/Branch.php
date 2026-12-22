@@ -37,6 +37,16 @@ class Branch extends Model
         return $this->hasMany(User::class);
     }
 
+    public function itemStocks(): HasMany
+    {
+        return $this->hasMany(BranchItemStock::class);
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
     public function distanceTo(float $lat, float $lng): float
     {
         $earthRadius = 6371000;

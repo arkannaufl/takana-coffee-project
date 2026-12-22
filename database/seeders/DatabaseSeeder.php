@@ -5,8 +5,11 @@ namespace Database\Seeders;
 use App\Models\Branch;
 use App\Models\Item;
 use App\Models\Shift;
+use App\Models\StockMovement;
 use App\Models\User;
+use App\Services\StockService;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -56,6 +59,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(SettingsSeeder::class);
+        $this->call(CashSeeder::class);
 
         foreach ([
             ['name' => 'Pagi', 'start_time' => '07:00', 'end_time' => '16:00', 'crosses_midnight' => false],
@@ -184,6 +188,42 @@ class DatabaseSeeder extends Seeder
                 ['name' => $item['name']],
                 $item + ['is_active' => true],
             );
+        }
+
+        $this->seedDemoStock($branchModels);
+    }
+
+    /**
+     * Stok awal demo lewat penyesuaian (tidak ada tipe saldo_awal).
+     * Idempoten: hanya menulis bila belum ada movement catatan "Stok awal demo".
+     */
+    private function seedDemoStock(Collection $branches): void
+    {
+        $admin = User::query()->where('email', 'admin@takana.test')->first();
+
+        if ($admin === null) {
+            return;
+        }
+
+        $stock = app(StockService::class);
+
+        foreach ($branches as $branch) {
+            foreach (Item::query()->where('is_active', true)->orderBy('id')->get() as $item) {
+                $exists = StockMovement::query()
+                    ->where('branch_id', $branch->id)
+                    ->where('item_id', $item->id)
+                    ->where('note', 'Stok awal demo')
+                    ->exists();
+
+                if ($exists) {
+                    continue;
+                }
+
+                // Setengah dari min_stock + sedikit di atasnya supaya dashboard menipis punya contoh.
+                $qty = max(1.0, round((float) $item->min_stock * 1.5, 3));
+
+                $stock->adjust($branch->id, $item->id, $qty, 'tambah', 'Stok awal demo', $admin);
+            }
         }
     }
 }
