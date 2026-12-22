@@ -242,3 +242,31 @@ test('halaman form dan detail pemakaian dapat dirender', function () {
 
     $this->actingAs($staff)->get(route('staff.stock-usage.show', $usage))->assertOk();
 });
+
+test('halaman pemakaian menampilkan filter cabang bagi purchasing', function () {
+    $branch = usageBranch();
+    $otherBranch = usageBranch();
+    $item = usageItem();
+    $staff = usageStaff($branch);
+    seedStock($branch, $item, 10);
+    seedStock($otherBranch, $item, 10);
+
+    $this->actingAs($staff)->post(route('staff.stock-usage.store'), [
+        'usage_date' => now()->toDateString(),
+        'items' => [['item_id' => $item->id, 'qty' => 1]],
+    ])->assertRedirect();
+
+    $purchasing = User::factory()->create(['role' => 'manager', 'division' => 'purchasing', 'is_active' => true]);
+
+    $response = $this->actingAs($purchasing)->get(route('staff.stock-usage.index'));
+
+    $response->assertOk();
+    $response->assertSee('name="branch_id"', false);
+    $response->assertSee($otherBranch->name);
+
+    // Cabang tujuan filter belum punya pemakaian, jadi tabel kosong walau nama cabang tetap muncul di dropdown.
+    $filtered = $this->actingAs($purchasing)->get(route('staff.stock-usage.index', ['branch_id' => $otherBranch->id]));
+    $filtered->assertOk();
+    $filtered->assertSee('Belum ada pemakaian stok.')
+        ->assertDontSee('SU-');
+});

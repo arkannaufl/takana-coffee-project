@@ -226,3 +226,49 @@ test('form penerimaan menampilkan ringkasan total diterima', function () {
     $response->assertOk();
     $response->assertSee('Terima Barang');
 });
+
+test('halaman penerimaan menampilkan daftar draft kas terkait', function () {
+    $branch = prRecBranch();
+    $item = prRecItem(100000);
+    $purchase = prRecApproved($branch, $item, 2);
+    $account = CashAccount::query()->firstOrFail();
+
+    $this->actingAs(prRecPurchasing())->post(route('purchases.receive', $purchase), [
+        'received_at' => now()->toDateString(),
+        'cash_account_id' => $account->id,
+        'items' => [['id' => prApprovedId($purchase), 'qty_received' => 2]],
+        'foto_barang' => [UploadedFile::fake()->image('barang.jpg')],
+    ])->assertRedirect();
+
+    $draft = CashTransaction::query()->sole();
+
+    $response = $this->actingAs(prRecPurchasing())->get(route('purchases.receive.create', $purchase));
+
+    $response->assertOk();
+    // Draft hanya bisa diexport oleh admin / manager keuangan, jadi penerima tidak melihat tombolnya.
+    $response->assertSee('Draft Kas Terkait');
+    $response->assertSee($draft->account->name);
+    $response->assertDontSee('Export XLSX');
+});
+
+test('admin melihat ringkasan draft kas dan tombol export pada detail pengajuan', function () {
+    $branch = prRecBranch();
+    $item = prRecItem(100000);
+    $purchase = prRecApproved($branch, $item, 2);
+    $account = CashAccount::query()->firstOrFail();
+
+    $this->actingAs(prRecPurchasing())->post(route('purchases.receive', $purchase), [
+        'received_at' => now()->toDateString(),
+        'cash_account_id' => $account->id,
+        'items' => [['id' => prApprovedId($purchase), 'qty_received' => 2]],
+        'foto_barang' => [UploadedFile::fake()->image('barang.jpg')],
+    ])->assertRedirect();
+
+    $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+    $response = $this->actingAs($admin)->get(route('purchases.show', $purchase));
+
+    $response->assertOk();
+    $response->assertSee('Draft Kas');
+    $response->assertSee('Export XLSX');
+});

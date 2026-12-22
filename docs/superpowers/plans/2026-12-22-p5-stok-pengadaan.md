@@ -256,7 +256,7 @@ docs/superpowers/plans/2026-12-22-p5-stok-pengadaan.md   T9
 
 - [x] 2.1 Tulis `StockUsageTest`: staf dengan menu mencatat dua item → dua `stock_movements` negatif dan `qtyFor()` turun tepat; qty lebih besar dari stok → 422 dengan pesan sisa dan **tidak ada** header/`stock_movements` yang tersimpan; staf tanpa menu `pemakaian_stok` → 403; staf cabang lain → 403; `usage_date` di masa depan → 422; dua pemakaian berurutan dengan total melebihi stok → yang kedua ditolak (bukti Review Focus 1–2).
 - [x] 2.2 Jalankan `php artisan test --filter=StockUsageTest`; expected RED karena tabel/route/controller belum ada.
-- [x] 2.3 Buat migration, dua model, policy, FormRequest, controller (transaksi + `lockForUpdate()` pada baris `stock_movements` cabang+item yang terlibat), gate, route, dan tiga view mobile-first (form satu kolom: tanggal, catatan, baris item dinamis Alpine minimal tanpa `localStorage`).
+- [x] 2.3 Buat migration, dua model, policy, FormRequest, controller (transaksi + `lockForUpdate()` pada baris `branch_item_stocks` cabang+item sebagai mutex — lihat Risiko & Catatan "Race pada stok"), gate, route, dan tiga view mobile-first (form satu kolom: tanggal, catatan, baris item dinamis Alpine minimal tanpa `localStorage`).
 - [x] 2.4 Tambahkan subject export `stock_usages` di `config/exports.php` (ability `stock.report`, kolom Kode, Tanggal, Cabang, Item, Qty, Harga Satuan, Subtotal, Dicatat oleh) dan tombol Export XLSX di `stock-usages/index`.
 - [x] 2.5 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
 - [x] 2.6 Commit `feat: tambah pemakaian stok harian`.
@@ -477,7 +477,7 @@ docs/superpowers/plans/2026-12-22-p5-stok-pengadaan.md   T9
 - [x] 9.5 Centang Task 1–9 di plan ini dan tambahkan section "## Catatan Implementasi P5 (deviasi dari plan)".
 - [x] 9.6 Final gate: `php artisan migrate:fresh --seed`, `php artisan test`, `npm run build`, `vendor/laravel/pint/builds/pint --test app database/seeders tests routes config`, `git diff --check`.
 - [x] 9.7 Commit `docs: tutup fase P5 stok dan pengadaan`.
-- [ ] 9.8 Push `feature/p5-stok-pengadaan` dan buka PR ke `dev`. Jangan menyatakan merged sebelum GitHub melaporkan `mergedAt`.
+- [x] 9.8 Push `feature/p5-stok-pengadaan` dan buka PR ke `dev`. Jangan menyatakan merged sebelum GitHub melaporkan `mergedAt`.
 
 **Acceptance:** alur stok → pengajuan → keputusan → penerimaan → draft kas → transfer terbukti lewat test; dokumentasi menyebut P5 selesai; branch ter-push dan PR menargetkan `dev`.
 
@@ -522,3 +522,15 @@ T9 acceptance setelah T1–T8 hijau
 ```
 
 T2 dan T4 bisa dikerjakan paralel setelah T1 karena tidak berbagi file. T5 butuh T4; T6 butuh T5 dan skema kasnya sendiri; T7 butuh T1 (dan `CashTransaction` hanya untuk memastikan tidak ada baris kas yang dibuat).
+
+## Perbaikan Pasca-Audit P5
+
+Audit kesesuaian plan vs kode menemukan tiga ketidaksesuaian; semuanya sudah diperbaiki.
+
+1. **Langkah 6.4 — daftar draft kas di halaman penerimaan.** `PurchaseReceiptController::create()` kini memuat `drafts` (query morph ke `purchases`), dan `purchases/receive.blade.php` menampilkan tabel "Draft Kas Terkait" berisi tanggal, akun, kategori, status, jumlah. Tombol Export XLSX dipasang di blok itu dengan `@can('cash.viewAny')`, sehingga praktis tidak tampil untuk penerima karena ability itu hanya dimiliki admin dan manager keuangan. Akses export untuk role berwenang dipindah ke `purchases/show.blade.php` (blok "Draft Kas") yang memang bisa dibuka admin.
+2. **Langkah 2.3 — objek yang dikunci.** Teks langkah dikoreksi: mutex-nya `branch_item_stocks` (`lockBranchItem()` → `firstOrCreate` + `lockForUpdate`), bukan `stock_movements`. Alasannya sudah tertulis di Risiko & Catatan: `SELECT ... FOR UPDATE` tanpa baris tidak mengunci apa pun, jadi baris unik per cabang+item dipakai sebagai mutex.
+3. **Langkah 8.3 — filter yang sama seperti UI.** `stock-usages/index.blade.php` kini punya dropdown `branch_id` (hanya dirender untuk non-staf, karena staf terkunci cabangnya) sehingga filter export `stock_usages` punya padanan di layar. `StockUsageController::index()` mengirim `$branches` (kosong untuk staf) dan tetap menyaring `branch_id` di query.
+
+Test penjaga: `PurchaseReceiptTest` ("halaman penerimaan menampilkan daftar draft kas terkait", "admin melihat ringkasan draft kas dan tombol export pada detail pengajuan") dan `StockUsageTest` ("halaman pemakaian menampilkan filter cabang bagi purchasing").
+
+Catatan yang tidak diubah karena bukan cacat: menu **Kas Kecil** di `config/menu.php` belum punya route, tetapi `partials/sidebar.blade.php` merendernya sebagai `<span aria-disabled title="Segera hadir">` — bukan tautan mati. Slot itu memang disiapkan untuk P6.

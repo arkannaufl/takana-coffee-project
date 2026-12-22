@@ -28,6 +28,14 @@
         @endif
 
         <form method="GET" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-4">
+            @if (auth()->user()->role !== 'staf')
+                <select name="branch_id" class="rounded-lg border px-3 py-2">
+                    <option value="">Semua cabang</option>
+                    @foreach ($branches as $branchOption)
+                        <option value="{{ $branchOption->id }}" @selected(request('branch_id') == $branchOption->id)>{{ $branchOption->name }}</option>
+                    @endforeach
+                </select>
+            @endif
             <input name="from" type="date" value="{{ request('from') }}" class="rounded-lg border px-3 py-2">
             <input name="to" type="date" value="{{ request('to') }}" class="rounded-lg border px-3 py-2">
             <button class="rounded-lg bg-brand-300 px-3 py-2 text-sm text-white">Filter</button>

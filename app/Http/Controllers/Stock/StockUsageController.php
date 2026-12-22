@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Stock;
 use App\Enums\StockMovementType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StockUsageRequest;
+use App\Models\Branch;
 use App\Models\Item;
 use App\Models\StockUsage;
 use App\Services\StockService;
@@ -34,7 +35,12 @@ class StockUsageController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('stock-usages.index', compact('usages'));
+        return view('stock-usages.index', [
+            'usages' => $usages,
+            'branches' => $user->role === 'staf'
+                ? collect()
+                : Branch::query()->orderBy('name')->get(),
+        ]);
     }
 
     public function create(): View

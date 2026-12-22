@@ -33,6 +33,12 @@ class PurchaseReceiptController extends Controller
         return view('purchases.receive', [
             'purchase' => $purchaseRequest,
             'accounts' => CashAccount::query()->where('is_active', true)->orderBy('name')->get(),
+            'drafts' => CashTransaction::query()
+                ->with(['account', 'expenseCategory'])
+                ->where('source_type', $purchaseRequest->getMorphClass())
+                ->where('source_id', $purchaseRequest->getKey())
+                ->orderByDesc('id')
+                ->get(),
         ]);
     }
 

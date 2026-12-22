@@ -99,7 +99,14 @@ class PurchaseRequestController extends Controller
     {
         Gate::authorize('purchase.view', $purchaseRequest);
 
-        $purchaseRequest->load(['branch', 'requester', 'items.item', 'decisions.actor']);
+        $purchaseRequest->load([
+            'branch',
+            'requester',
+            'items.item',
+            'decisions.actor',
+            'cashTransaction.account',
+            'cashTransaction.expenseCategory',
+        ]);
 
         return view('purchases.show', ['purchase' => $purchaseRequest]);
     }

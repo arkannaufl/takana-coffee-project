@@ -101,5 +101,43 @@
                 <a href="{{ route('purchases.show', $purchase) }}" class="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 dark:bg-gray-700 dark:text-white/80">Batal</a>
             </div>
         </form>
+
+        @if ($drafts->isNotEmpty())
+            <div class="mt-6 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-sm font-semibold text-gray-800 dark:text-white/90">Draft Kas Terkait</h4>
+                    @can('cash.viewAny')
+                        <a href="{{ route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft']) }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">Export XLSX</a>
+                    @endcan
+                </div>
+
+                <div class="mt-3 overflow-x-auto">
+                    <table class="w-full table-auto border-collapse">
+                        <thead class="bg-gray-50 dark:bg-gray-800">
+                            <tr>
+                                <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Tanggal</th>
+                                <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Akun</th>
+                                <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Kategori</th>
+                                <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Status</th>
+                                <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Jumlah</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($drafts as $draft)
+                                <tr class="border-b border-gray-100 dark:border-gray-800">
+                                    <td class="px-4 py-2 text-sm">{{ $draft->date?->format('Y-m-d') ?? '-' }}</td>
+                                    <td class="px-4 py-2 text-sm">{{ $draft->account?->name ?? '-' }}</td>
+                                    <td class="px-4 py-2 text-sm">{{ $draft->expenseCategory?->name ?? '-' }}</td>
+                                    <td class="px-4 py-2 text-sm">{{ $draft->status->label() }}</td>
+                                    <td class="px-4 py-2 text-sm">Rp {{ number_format((float) $draft->amount, 0, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="mt-2 text-xs text-gray-500">Draft belum dihitung sebagai kas final; konfirmasi tersedia di P6.</p>
+            </div>
+        @endif
     </div>
 @endsection
