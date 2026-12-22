@@ -414,12 +414,12 @@ docs/superpowers/plans/2026-12-22-p5-stok-pengadaan.md   T9
 
 **Langkah:**
 
-- [ ] 7.1 Tulis `StockTransferTest`: pengajuan transfer menyimpan `total_value` benar dan tidak mengubah stok; approve tidak mengubah stok; receive membuat dua movement dan stok asal turun serta tujuan naik; tidak ada `cash_transactions` baru; transfer < threshold oleh manager purchasing berhasil, ≥ threshold oleh manager purchasing 403, ≥ threshold oleh admin berhasil; transfer dengan cabang asal = tujuan 422; stok asal terpakai habis setelah approve lalu receive → 422 dan stok tidak minus (Review Focus 7).
-- [ ] 7.2 Jalankan `php artisan test --filter=StockTransferTest`; expected RED.
-- [ ] 7.3 Implementasikan migration, enum, dua model, policy, dua FormRequest, controller, gate, route, dan tiga view.
-- [ ] 7.4 Tambahkan subject export `stock_transfers`.
-- [ ] 7.5 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
-- [ ] 7.6 Commit `feat: tambah transfer stok antar cabang`.
+- [x] 7.1 Tulis `StockTransferTest`: pengajuan transfer menyimpan `total_value` benar dan tidak mengubah stok; approve tidak mengubah stok; receive membuat dua movement dan stok asal turun serta tujuan naik; tidak ada `cash_transactions` baru; transfer < threshold oleh manager purchasing berhasil, ≥ threshold oleh manager purchasing 403, ≥ threshold oleh admin berhasil; transfer dengan cabang asal = tujuan 422; stok asal terpakai habis setelah approve lalu receive → 422 dan stok tidak minus (Review Focus 7).
+- [x] 7.2 Jalankan `php artisan test --filter=StockTransferTest`; expected RED.
+- [x] 7.3 Implementasikan migration, enum, dua model, policy, dua FormRequest, controller, gate, route, dan tiga view.
+- [x] 7.4 Tambahkan subject export `stock_transfers`.
+- [x] 7.5 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
+- [x] 7.6 Commit `feat: tambah transfer stok antar cabang`.
 
 **Acceptance:** stok berpindah hanya saat diterima; transfer tidak pernah membuat baris kas; nilai threshold menentukan approver; stok asal tidak bisa minus.
 
