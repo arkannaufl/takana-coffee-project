@@ -381,12 +381,12 @@ docs/superpowers/plans/2026-12-22-p5-stok-pengadaan.md   T9
 
 **Langkah:**
 
-- [ ] 6.1 Tulis `PurchaseReceiptTest`: penerimaan tanpa bukti 422 dan tidak ada movement/draft; bukti bukan gambar 422; penerimaan penuh → `qtyFor()` naik tepat, status `diterima`, satu draft `cash_transactions` amount = total diterima, kategori `1.2`, status `draft`; penerimaan sebagian (`qty_received < qty_approved`) → stok naik sebesar diterima dan satu baris `activity_logs` menyebut selisih; penerimaan saat status masih `menunggu` 422; role selain purchasing 403 (Review Focus 5–6).
-- [ ] 6.2 Jalankan `php artisan test --filter=PurchaseReceiptTest`; expected RED.
-- [ ] 6.3 Implementasikan tiga migration kas, tiga model, `CashSeeder` + panggil dari `DatabaseSeeder`, policy, request, controller, route, dan view penerimaan (per item qty diterima, dua input file `multiple`, ringkasan total).
-- [ ] 6.4 Tambahkan subject export `cash_transactions` (ability `cash.viewAny`) dan tombol Export XLSX di halaman penerimaan bila daftar draft ditampilkan.
-- [ ] 6.5 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
-- [ ] 6.6 Commit `feat: tambah penerimaan barang dan draft kas`.
+- [x] 6.1 Tulis `PurchaseReceiptTest`: penerimaan tanpa bukti 422 dan tidak ada movement/draft; bukti bukan gambar 422; penerimaan penuh → `qtyFor()` naik tepat, status `diterima`, satu draft `cash_transactions` amount = total diterima, kategori `1.2`, status `draft`; penerimaan sebagian (`qty_received < qty_approved`) → stok naik sebesar diterima dan satu baris `activity_logs` menyebut selisih; penerimaan saat status masih `menunggu` 422; role selain purchasing 403 (Review Focus 5–6).
+- [x] 6.2 Jalankan `php artisan test --filter=PurchaseReceiptTest`; expected RED.
+- [x] 6.3 Implementasikan tiga migration kas, tiga model, `CashSeeder` + panggil dari `DatabaseSeeder`, policy, request, controller, route, dan view penerimaan (per item qty diterima, dua input file `multiple`, ringkasan total).
+- [x] 6.4 Tambahkan subject export `cash_transactions` (ability `cash.viewAny`) dan tombol Export XLSX di halaman penerimaan bila daftar draft ditampilkan.
+- [x] 6.5 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
+- [x] 6.6 Commit `feat: tambah penerimaan barang dan draft kas`.
 
 **Acceptance:** stok hanya bertambah di penerimaan; setiap penerimaan punya minimal satu bukti privat; draft kas terbentuk tepat satu per penerimaan dan belum dihitung sebagai kas final; selisih qty tercatat.
 
