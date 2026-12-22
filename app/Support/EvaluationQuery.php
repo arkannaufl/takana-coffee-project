@@ -97,4 +97,42 @@ class EvaluationQuery
             ->orderByDesc('period')
             ->orderBy('id');
     }
+
+    /**
+     * Rekap semua penilaian untuk admin & manager operasional.
+     */
+    public static function recap(Request $request): Builder
+    {
+        return EmployeeEvaluation::query()
+            ->with(['evaluator', 'subject.branch'])
+            ->when($request->filled('period'), fn ($query) => $query->where('period', EvaluationQuery::period($request->input('period'))))
+            ->when($request->filled('branch_id'), fn ($query) => $query->whereHas('subject', fn ($subject) => $subject->where('branch_id', $request->integer('branch_id'))))
+            ->when($request->filled('user_id'), fn ($query) => $query->where('subject_id', $request->integer('user_id')))
+            ->orderByDesc('period')
+            ->orderBy('id');
+    }
+
+    /**
+     * Kolom tabel rekap sekaligus kolom export: header => closure baris.
+     *
+     * @return array<string, callable(EmployeeEvaluation): (string|int|float)>
+     */
+    public static function columns(): array
+    {
+        $columns = [
+            'Periode' => fn (EmployeeEvaluation $evaluation) => $evaluation->period,
+            'Cabang' => fn (EmployeeEvaluation $evaluation) => $evaluation->subject?->branch?->name ?? '-',
+            'Karyawan' => fn (EmployeeEvaluation $evaluation) => $evaluation->subject?->name ?? '-',
+            'Penilai' => fn (EmployeeEvaluation $evaluation) => $evaluation->evaluator?->name ?? '-',
+        ];
+
+        foreach (self::criteria() as $criterion) {
+            $columns[$criterion] = fn (EmployeeEvaluation $evaluation) => $evaluation->scores[$criterion] ?? '-';
+        }
+
+        $columns['Rata-rata'] = fn (EmployeeEvaluation $evaluation) => $evaluation->total_score;
+        $columns['Catatan'] = fn (EmployeeEvaluation $evaluation) => $evaluation->note ?? '-';
+
+        return $columns;
+    }
 }

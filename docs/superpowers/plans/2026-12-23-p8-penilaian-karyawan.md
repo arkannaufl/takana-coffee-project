@@ -209,11 +209,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 4.1 Tulis `EvaluationRecapTest`: admin 200 melihat baris dari beberapa cabang & periode; manager operasional 200; manager keuangan & purchasing 403; staf leader 403; admin_compro 403; filter `period` mempersempit, filter `branch_id` hanya memuat subjek cabang itu, filter `user_id` hanya baris subjek itu; kolom kriteria dirender sesuai setting aktif; halaman **tidak** memuat tombol/link "Isi Penilaian"; rata-rata di kartu = rata-rata baris di halaman.
-- [ ] 4.2 Jalankan `--filter='EvaluationRecapTest'`; expected **RED**.
-- [ ] 4.3 Buat controller + view + route.
-- [ ] 4.4 Jalankan ulang; expected **PASS**. Full suite + Pint + `npm run build`.
-- [ ] 4.5 Commit `feat: tambah rekap penilaian untuk admin dan manager operasional`.
+- [x] 4.1 Tulis `EvaluationRecapTest`: admin 200 melihat baris dari beberapa cabang & periode; manager operasional 200; manager keuangan & purchasing 403; staf leader 403; admin_compro 403; filter `period` mempersempit, filter `branch_id` hanya memuat subjek cabang itu, filter `user_id` hanya baris subjek itu; kolom kriteria dirender sesuai setting aktif; halaman **tidak** memuat tombol/link "Isi Penilaian"; rata-rata di kartu = rata-rata baris di halaman.
+- [x] 4.2 Jalankan `--filter='EvaluationRecapTest'`; expected **RED**.
+- [x] 4.3 Buat controller + view + route.
+- [x] 4.4 Jalankan ulang; expected **PASS**. Full suite + Pint + `npm run build`.
+- [x] 4.5 Commit `feat: tambah rekap penilaian untuk admin dan manager operasional`.
 
 **Acceptance:** rekap hanya terbuka untuk admin & manager operasional; filter bekerja di server; angkanya berasal dari `EvaluationQuery::recap()` (tidak ada query rekap kedua di Blade).
 
@@ -316,6 +316,7 @@ Gap yang wajib dibereskan:
 1. **Rute `show` dipisah dari grup `role:staf`.** Plan menempatkan keenam rute di grup `['role:staf','staff-menu:penilaian_karyawan']`, padahal admin & manager operasional harus bisa membuka detail. `EnsureRole` menolak di level grup, sehingga `show` diletakkan di grup `role:admin,manager,staf` tanpa `staff-menu`, dan wewenang ditegakkan `Gate::authorize('view', $evaluation)`. Dikunci `EvaluationFormTest` ("role di luar staf ditolak … admin dan manager ops boleh melihat detail") + `EvaluationPolicyTest`.
 2. **`scores` divalidasi terhadap kriteria aktif.** `EvaluationRequest::rules()` menambah `scores.<kriteria>` untuk setiap kriteria dari `EvaluationQuery::criteria()`, sehingga skor kurang lengkap menghasilkan pesan per kriteria ("Skor <kriteria> wajib diisi."), bukan satu pesan generik.
 3. **Uji daftar subjek memakai `viewData('subjects')`, bukan `assertDontSee`.** Nama leader sendiri muncul di header/sidebar layout sehingga assertion teks tidak bisa membedakan; yang diuji adalah isi daftar subjek yang dikirim controller.
+4. **Uji isi tabel rekap memakai `viewData('rows')`, bukan `assertDontSee`.** Dropdown filter sengaja memuat semua staf, sehingga `assertDontSee` selalu gagal. Urutan hasil juga dipaku: `period` desc lalu `id` asc (tanpa `orderBy(subject.name)` karena `with()` tidak menghasilkan join).
 
 ---
 

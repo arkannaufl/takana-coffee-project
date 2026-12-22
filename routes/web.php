@@ -23,6 +23,7 @@ use App\Http\Controllers\Leave\LeaveBalanceController;
 use App\Http\Controllers\Leave\LeaveReportController;
 use App\Http\Controllers\Leave\LeaveRequestController;
 use App\Http\Controllers\Manager\DashboardController as ManagerDashboardController;
+use App\Http\Controllers\Manager\EvaluationRecapController;
 use App\Http\Controllers\Manager\ScheduleController;
 use App\Http\Controllers\Manager\ShiftController;
 use App\Http\Controllers\Manager\ShiftSwapDecisionController;
@@ -105,6 +106,11 @@ Route::middleware('auth')->group(function (): void {
     // Detail penilaian dibuka juga untuk admin & manager operasional; wewenang ditegakkan policy.
     Route::middleware('role:admin,manager,staf')->group(function (): void {
         Route::get('staff/evaluations/{evaluation}', [EvaluationController::class, 'show'])->name('staff.evaluations.show');
+    });
+
+    // Rekap penilaian — divisi operasional ditegakkan Gate 'evaluation.report'.
+    Route::middleware('role:admin,manager')->group(function (): void {
+        Route::get('evaluations', [EvaluationRecapController::class, 'index'])->name('evaluations.index');
     });
     Route::middleware(['role:admin,manager'])->group(function (): void {
         Route::get('manager/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
