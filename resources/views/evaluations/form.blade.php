@@ -22,6 +22,21 @@
             </div>
         @endif
 
+        @unless ($evaluation)
+            {{-- Periode menentukan daftar staf, jadi dipilih lewat GET sebelum mengisi. --}}
+            <form method="GET" action="{{ route('staff.evaluations.create') }}" class="mt-4 flex flex-wrap items-end gap-3">
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200" for="period-pilih">Periode</label>
+                    <select id="period-pilih" name="period" class="rounded-lg border px-3 py-2">
+                        @foreach ($periods as $periodOption)
+                            <option value="{{ $periodOption }}" @selected($period === $periodOption)>{{ $periodOption }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <button class="rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 dark:bg-gray-700 dark:text-white/80">Tampilkan</button>
+            </form>
+        @endunless
+
         <form method="POST"
               action="{{ $evaluation ? route('staff.evaluations.update', $evaluation) : route('staff.evaluations.store') }}"
               class="mt-4 space-y-4">
@@ -60,11 +75,8 @@
                         <input type="hidden" name="period" value="{{ $evaluation->period }}">
                         <input id="period" type="text" value="{{ $evaluation->periodLabel() }}" class="w-full rounded-lg border bg-gray-100 px-3 py-2 dark:bg-gray-800" readonly>
                     @else
-                        <select id="period" name="period" class="w-full rounded-lg border px-3 py-2" required>
-                            @foreach ($periods as $periodOption)
-                                <option value="{{ $periodOption }}" @selected(old('period', $period) === $periodOption)>{{ $periodOption }}</option>
-                            @endforeach
-                        </select>
+                        <input type="hidden" name="period" value="{{ $period }}">
+                        <input id="period" type="text" value="{{ $period }}" class="w-full rounded-lg border bg-gray-100 px-3 py-2 dark:bg-gray-800" readonly>
                     @endif
                     @error('period')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>

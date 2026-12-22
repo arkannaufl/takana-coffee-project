@@ -208,3 +208,21 @@ test('request menerima payload sah termasuk skor berbentuk teks dari form', func
 
     expect($valid->fails())->toBeFalse();
 });
+
+test('gate view menolak penilai yang menunya dicabut atau bukan leader', function () {
+    $branch = evalPolicyBranch('Cabang A');
+    $leader = evalPolicyLeader($branch);
+    $subject = User::factory()->create(['role' => 'staf', 'branch_id' => $branch->id, 'is_active' => true]);
+
+    $evaluation = evalPolicyRow($leader, $subject);
+
+    // §3: menu tidak dicentang = ditolak middleware, bukan disembunyikan saja.
+    $leader->forceFill(['staff_menus' => []])->save();
+    expect(Gate::forUser($leader->fresh())->allows('view', $evaluation))->toBeFalse();
+
+    $leader->forceFill(['staff_menus' => ['penilaian_karyawan'], 'is_leader' => false])->save();
+    expect(Gate::forUser($leader->fresh())->allows('view', $evaluation))->toBeFalse();
+
+    $leader->forceFill(['is_leader' => true])->save();
+    expect(Gate::forUser($leader->fresh())->allows('view', $evaluation))->toBeTrue();
+});

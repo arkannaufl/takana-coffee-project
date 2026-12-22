@@ -248,3 +248,95 @@ test('penilaian periode masa depan ditolak dari form', function () {
 
     expect(EmployeeEvaluation::count())->toBe(0);
 });
+
+test('daftar penilaian default ke bulan berjalan dan urut periode lalu nama', function () {
+    $branch = formBranch('Cabang A');
+    $leader = formLeader($branch);
+    $budi = User::factory()->create(['role' => 'staf', 'branch_id' => $branch->id, 'name' => 'Budi', 'is_active' => true]);
+    $andi = User::factory()->create(['role' => 'staf', 'branch_id' => $branch->id, 'name' => 'Andi', 'is_active' => true]);
+
+    foreach ([[$andi, '2026-12'], [$budi, '2026-12'], [$budi, '2026-08']] as [$subject, $period]) {
+        EmployeeEvaluation::create([
+            'evaluator_id' => $leader->id,
+            'subject_id' => $subject->id,
+            'period' => $period,
+            'scores' => formScores(),
+            'total_score' => 4.0,
+        ]);
+    }
+
+    // Tanpa filter: hanya bulan berjalan (2026-12), urut nama subjek.
+    $default = $this->actingAs($leader)->get('/staff/evaluations')->assertOk();
+    expect($default->viewData('evaluations')->pluck('subject.name')->all())->toBe(['Andi', 'Budi']);
+
+    // Periode lampau bisa dipilih lewat filter.
+    $lampau = $this->actingAs($leader)->get('/staff/evaluations?period=2026-08')->assertOk();
+    expect($lampau->viewData('evaluations')->pluck('period')->all())->toBe(['2026-08']);
+});
+
+test('form isi memuat ulang daftar staf saat periode diganti', function () {
+    $branch = formBranch('Cabang A');
+    $leader = formLeader($branch);
+    $subject = User::factory()->create(['role' => 'staf', 'branch_id' => $branch->id, 'name' => 'Staf Satu', 'is_active' => true]);
+
+    EmployeeEvaluation::create([
+        'evaluator_id' => $leader->id,
+        'subject_id' => $subject->id,
+        'period' => '2026-11',
+        'scores' => formScores(),
+        'total_score' => 4.0,
+    ]);
+
+    $november = $this->actingAs($leader)->get('/staff/evaluations/create?period=2026-11')->assertOk();
+    expect($november->viewData('period'))->toBe('2026-11')
+        ->and($november->viewData('subjects')->firstWhere('id', $subject->id)->evaluated)->toBeTrue();
+
+    $desember = $this->actingAs($leader)->get('/staff/evaluations/create?period=2026-12')->assertOk();
+    expect($desember->viewData('period'))->toBe('2026-12')
+        ->and($desember->viewData('subjects')->firstWhere('id', $subject->id)->evaluated)->toBeFalse();
+});
+
+test('leader yang menunya dicabut tidak bisa membuka detail penilaiannya', function () {
+    $branch = formBranch('Cabang A');
+    $leader = formLeader($branch);
+    $subject = User::factory()->create(['role' => 'staf', 'branch_id' => $branch->id, 'is_active' => true]);
+
+    $evaluation = EmployeeEvaluation::create([
+        'evaluator_id' => $leader->id,
+        'subject_id' => $subject->id,
+        'period' => '2026-12',
+        'scores' => formScores(),
+        'total_score' => 4.0,
+    ]);
+
+    $this->actingAs($leader)->get(route('staff.evaluations.show', $evaluation))->assertOk();
+
+    $leader->forceFill(['staff_menus' => []])->save();
+
+    $this->actingAs($leader->fresh())->get(route('staff.evaluations.show', $evaluation))->assertForbidden();
+});
+
+test('subjek kosong ditolak validasi 422 bukan 403', function () {
+    $branch = formBranch('Cabang A');
+    $leader = formLeader($branch);
+
+    $this->actingAs($leader)->post('/staff/evaluations', [
+        'period' => '2026-12',
+        'scores' => formScores(),
+    ])->assertSessionHasErrors('subject_id');
+
+    expect(EmployeeEvaluation::count())->toBe(0);
+});
+
+test('subjek tidak dikenal ditolak validasi bukan 403', function () {
+    $branch = formBranch('Cabang A');
+    $leader = formLeader($branch);
+
+    $this->actingAs($leader)->post('/staff/evaluations', [
+        'subject_id' => 999999,
+        'period' => '2026-12',
+        'scores' => formScores(),
+    ])->assertSessionHasErrors('subject_id');
+
+    expect(EmployeeEvaluation::count())->toBe(0);
+});

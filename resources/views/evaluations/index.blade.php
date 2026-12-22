@@ -27,9 +27,8 @@
             <div>
                 <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200" for="period">Periode</label>
                 <select id="period" name="period" class="rounded-lg border px-3 py-2">
-                    <option value="">Semua periode</option>
                     @foreach ($periods as $periodOption)
-                        <option value="{{ $periodOption }}" @selected($filters['period'] === $periodOption)>{{ $periodOption }}</option>
+                        <option value="{{ $periodOption }}" @selected(\App\Support\EvaluationQuery::period($filters['period']) === $periodOption)>{{ $periodOption }}</option>
                     @endforeach
                 </select>
             </div>

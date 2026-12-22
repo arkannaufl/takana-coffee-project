@@ -87,15 +87,17 @@ class EvaluationQuery
 
     /**
      * Daftar penilaian yang ditulis seorang leader.
+     *
+     * Tanpa filter, tampilan dibatasi ke bulan berjalan (plan T1): daftar adalah
+     * pekerjaan periode ini, bukan riwayat seluruh masa. Periode lain lewat filter.
      */
     public static function forLeader(User $leader, Request $request): Builder
     {
-        return EmployeeEvaluation::query()
-            ->where('evaluator_id', $leader->id)
-            ->when($request->filled('period'), fn ($query) => $query->where('period', EvaluationQuery::period($request->input('period'))))
+        return self::withSubjectName(EmployeeEvaluation::query()->where('evaluator_id', $leader->id))
+            ->where('period', EvaluationQuery::period($request->input('period')))
             ->when($request->filled('subject_id'), fn ($query) => $query->where('subject_id', $request->integer('subject_id')))
             ->orderByDesc('period')
-            ->orderBy('id');
+            ->orderBy('subject_name');
     }
 
     /**
@@ -103,13 +105,26 @@ class EvaluationQuery
      */
     public static function recap(Request $request): Builder
     {
-        return EmployeeEvaluation::query()
-            ->with(['evaluator', 'subject.branch'])
+        return self::withSubjectName(EmployeeEvaluation::query()->with(['evaluator', 'subject.branch']))
             ->when($request->filled('period'), fn ($query) => $query->where('period', EvaluationQuery::period($request->input('period'))))
             ->when($request->filled('branch_id'), fn ($query) => $query->whereHas('subject', fn ($subject) => $subject->where('branch_id', $request->integer('branch_id'))))
             ->when($request->filled('user_id'), fn ($query) => $query->where('subject_id', $request->integer('user_id')))
             ->orderByDesc('period')
-            ->orderBy('id');
+            ->orderBy('subject_name');
+    }
+
+    /**
+     * Join nama subjek supaya urutan bisa `subject.name` tanpa memuat semua baris.
+     *
+     * `with()` tidak menghasilkan join, jadi `orderBy('users.name')` akan gagal
+     * pada query yang tidak menyertakan tabel `users`.
+     */
+    private static function withSubjectName(Builder $query): Builder
+    {
+        return $query
+            ->join('users as subjects', 'subjects.id', '=', 'employee_evaluations.subject_id')
+            ->select('employee_evaluations.*')
+            ->addSelect('subjects.name as subject_name');
     }
 
     /**

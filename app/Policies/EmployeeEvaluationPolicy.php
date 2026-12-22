@@ -10,20 +10,12 @@ class EmployeeEvaluationPolicy
 {
     public function viewAny(User $user): bool
     {
-        if ($user->role === 'admin' || $this->isOpsManager($user)) {
-            return true;
-        }
-
-        return $user->role === 'staf'
-            && $user->is_leader
-            && $user->hasStaffMenu(StaffMenu::PenilaianKaryawan);
+        return $user->role === 'admin' || $this->isOpsManager($user) || $this->canEvaluate($user);
     }
 
     public function create(User $user, User $subject): bool
     {
-        return $user->role === 'staf'
-            && $user->is_leader
-            && $user->hasStaffMenu(StaffMenu::PenilaianKaryawan)
+        return $this->canEvaluate($user)
             && $subject->role === 'staf'
             && $subject->is_active
             && $subject->branch_id !== null
@@ -37,18 +29,30 @@ class EmployeeEvaluationPolicy
             return true;
         }
 
+        // Penilai hanya melihat hasilnya selama ia masih berhak mengisi penilaian.
+        // Rute `show` berada di luar grup `staff-menu`, jadi penjagaan menu wajib di sini.
         // Yang dinilai tidak pernah boleh melihat skornya, termasuk bila ia leader.
-        return $evaluation->evaluator_id === $user->id;
+        return $evaluation->evaluator_id === $user->id && $this->canEvaluate($user);
     }
 
     public function update(User $user, EmployeeEvaluation $evaluation): bool
     {
-        return $evaluation->evaluator_id === $user->id;
+        return $evaluation->evaluator_id === $user->id && $this->canEvaluate($user);
     }
 
     public function report(User $user): bool
     {
         return $user->role === 'admin' || $this->isOpsManager($user);
+    }
+
+    /**
+     * Syarat mengisi penilaian: staf yang ditandai leader dan memegang menu.
+     */
+    private function canEvaluate(User $user): bool
+    {
+        return $user->role === 'staf'
+            && $user->is_leader
+            && $user->hasStaffMenu(StaffMenu::PenilaianKaryawan);
     }
 
     private function isOpsManager(User $user): bool

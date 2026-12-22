@@ -28,7 +28,9 @@ class EvaluationRequest extends FormRequest
         $subject = User::query()->find($this->input('subject_id'));
 
         if ($subject === null) {
-            return false;
+            // Subjek kosong/tidak ada: biarkan validasi yang menolak (422 dari rule
+            // `required`/`exists`), bukan 403 yang menyembunyikan kesalahan isian.
+            return Gate::forUser($actor)->allows('viewAny', EmployeeEvaluation::class);
         }
 
         return Gate::forUser($actor)->allows('create', [EmployeeEvaluation::class, $subject]);
