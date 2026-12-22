@@ -18,7 +18,7 @@
                 @can('cash.viewAny')
                     <a href="{{ route('manager.cash.index') }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">Transaksi Kas</a>
                 @endcan
-                @can('cash.confirm')
+                @can('cash.viewAny')
                     <a href="{{ route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft']) }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">Export XLSX</a>
                 @endcan
             </div>
@@ -71,15 +71,20 @@
                                 <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $draft->note ?? '-' }}</td>
                                 <td class="px-4 py-2">
                                     <div class="flex items-center justify-end gap-2">
-                                        <form method="POST" action="{{ route('cash.drafts.confirm', $draft) }}">
-                                            @csrf
-                                            <button type="submit" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-400">Konfirmasi</button>
-                                        </form>
-                                        <form method="POST" action="{{ route('cash.drafts.destroy', $draft) }}" onsubmit="return confirm('Hapus draft ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="inline-flex items-center rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700">Hapus</button>
-                                        </form>
+                                        @cannot('cash.confirm')
+                                            <span class="text-sm text-gray-500">Hanya lihat</span>
+                                        @endcannot
+                                        @can('cash.confirm')
+                                            <form method="POST" action="{{ route('cash.drafts.confirm', $draft) }}">
+                                                @csrf
+                                                <button type="submit" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-400">Konfirmasi</button>
+                                            </form>
+                                            <form method="POST" action="{{ route('cash.drafts.destroy', $draft) }}" onsubmit="return confirm('Hapus draft ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="inline-flex items-center rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700">Hapus</button>
+                                            </form>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

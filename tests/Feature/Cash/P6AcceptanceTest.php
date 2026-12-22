@@ -3,6 +3,7 @@
 use App\Models\Branch;
 use App\Models\CashAccount;
 use App\Models\CashTransaction;
+use App\Models\ExpenseCategory;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\User;
@@ -171,6 +172,73 @@ test('halaman kas hanya terbuka untuk role berhak', function () {
             $this->actingAs($outsider)->get(route($route))->assertForbidden();
         }
     }
+});
+
+test('admin melihat draft kas tanpa tombol konfirmasi atau hapus', function () {
+    $draft = CashTransaction::query()->create([
+        'date' => now()->toDateString(),
+        'type' => 'keluar',
+        'cash_account_id' => CashAccount::query()->where('name', 'BCA')->firstOrFail()->id,
+        'expense_category_id' => ExpenseCategory::query()->where('code', '1.2')->firstOrFail()->id,
+        'amount' => 125000,
+        'status' => 'draft',
+        'created_by' => accPurchasing()->id,
+    ]);
+
+    $response = $this->actingAs(accAdmin())->get(route('cash.drafts.index'));
+
+    $response->assertOk()
+        ->assertSee('Hanya lihat')
+        ->assertDontSee(route('cash.drafts.confirm', $draft), false)
+        ->assertDontSee(route('cash.drafts.destroy', $draft), false);
+});
+
+test('hapus kategori yang ditolak tetap di halaman kategori dengan pesan error', function () {
+    $category = ExpenseCategory::query()->where('code', '1.2')->firstOrFail();
+
+    $this->actingAs(accKeuangan())
+        ->from(route('cash.categories.index'))
+        ->delete(route('cash.categories.destroy', $category))
+        ->assertRedirect(route('cash.categories.index'))
+        ->assertSessionHasErrors('category');
+
+    $this->actingAs(accKeuangan())
+        ->followingRedirects()
+        ->from(route('cash.categories.index'))
+        ->delete(route('cash.categories.destroy', $category))
+        ->assertOk()
+        ->assertSee('Kategori sistem tidak boleh dihapus.');
+});
+
+test('ringkasan dashboard mengabaikan akun kas nonaktif', function () {
+    $active = CashAccount::query()->where('name', 'BCA')->firstOrFail();
+
+    $inactive = CashAccount::query()->create([
+        'name' => 'Akun Lama',
+        'type' => 'cash',
+        'opening_balance' => 0,
+        'opening_date' => now()->subMonth()->toDateString(),
+        'is_active' => false,
+    ]);
+
+    $admin = accAdmin();
+
+    foreach ([[$active->id, 400000], [$inactive->id, 900000]] as [$accountId, $amount]) {
+        CashTransaction::query()->create([
+            'date' => now()->toDateString(),
+            'type' => 'masuk',
+            'cash_account_id' => $accountId,
+            'amount' => $amount,
+            'status' => 'final',
+            'created_by' => $admin->id,
+        ]);
+    }
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('400.000')
+        ->assertDontSee('1.300.000');
 });
 
 test('export kas mengikuti role yang berhak', function () {

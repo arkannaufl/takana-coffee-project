@@ -18,27 +18,20 @@ class DashboardController extends Controller
         $cashToday = null;
 
         if (Gate::allows('cash.report')) {
-            $masuk = 0.0;
-            $keluar = 0.0;
-
-            foreach (CashAccount::query()->orderBy('name')->get() as $account) {
-                $summary = CashTransaction::query()
-                    ->selectRaw('type, SUM(amount) as total')
-                    ->where('cash_account_id', $account->id)
-                    ->where('status', 'final')
-                    ->whereDate('date', now()->toDateString())
-                    ->groupBy('type')
-                    ->pluck('total', 'type');
-
-                $masuk += (float) ($summary['masuk'] ?? 0);
-                $keluar += (float) ($summary['keluar'] ?? 0);
-            }
+            // Mutasi hari ini dihitung dari akun aktif saja, sama seperti CashBalance::summary().
+            $sums = CashTransaction::query()
+                ->selectRaw('type, SUM(amount) as total')
+                ->whereIn('cash_account_id', CashAccount::query()->where('is_active', true)->select('id'))
+                ->where('status', 'final')
+                ->whereDate('date', now()->toDateString())
+                ->groupBy('type')
+                ->pluck('total', 'type');
 
             $balances = CashBalance::summary();
 
             $cashToday = [
-                'masuk' => number_format($masuk, 2, '.', ''),
-                'keluar' => number_format($keluar, 2, '.', ''),
+                'masuk' => number_format((float) ($sums['masuk'] ?? 0), 2, '.', ''),
+                'keluar' => number_format((float) ($sums['keluar'] ?? 0), 2, '.', ''),
                 'saldo' => number_format(array_sum(array_map(fn ($row) => (float) $row['saldo'], $balances)), 2, '.', ''),
             ];
         }

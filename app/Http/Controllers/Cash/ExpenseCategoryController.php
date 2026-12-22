@@ -58,11 +58,11 @@ class ExpenseCategoryController extends Controller
         Gate::authorize('expenseCategory.manage');
 
         if ($expenseCategory->is_system) {
-            return back()->withErrors(['category' => 'Kategori sistem tidak boleh dihapus.']);
+            return redirect()->route('cash.categories.index')->withErrors(['category' => 'Kategori sistem tidak boleh dihapus.']);
         }
 
         if (CashTransaction::query()->where('expense_category_id', $expenseCategory->id)->exists()) {
-            return back()->withErrors(['category' => 'Kategori sudah dipakai transaksi kas; nonaktifkan saja.']);
+            return redirect()->route('cash.categories.index')->withErrors(['category' => 'Kategori sudah dipakai transaksi kas; nonaktifkan saja.']);
         }
 
         $expenseCategory->delete();
