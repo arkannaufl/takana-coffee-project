@@ -7,6 +7,7 @@ use App\Policies\BranchPolicy;
 use App\Policies\ItemPolicy;
 use App\Policies\LeaveBalancePolicy;
 use App\Policies\LeaveRequestPolicy;
+use App\Policies\PurchaseDecisionPolicy;
 use App\Policies\PurchaseRequestPolicy;
 use App\Policies\SchedulePolicy;
 use App\Policies\ShiftPolicy;
@@ -65,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('purchase.viewAny', [PurchaseRequestPolicy::class, 'viewAny']);
         Gate::define('purchase.view', [PurchaseRequestPolicy::class, 'view']);
         Gate::define('purchase.create', [PurchaseRequestPolicy::class, 'create']);
+        Gate::define('purchase.decide', [PurchaseDecisionPolicy::class, 'decide']);
         Gate::define('purchase.report', [PurchaseRequestPolicy::class, 'report']);
     }
 }

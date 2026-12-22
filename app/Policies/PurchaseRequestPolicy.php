@@ -42,4 +42,12 @@ class PurchaseRequestPolicy
         return $user->role === 'admin'
             || ($user->role === 'manager' && $user->division === 'purchasing');
     }
+
+    /**
+     * Delegasi ke PurchaseDecisionPolicy agar `@can('decide', $purchase)` bekerja.
+     */
+    public function decide(User $user, PurchaseRequest $purchaseRequest): bool
+    {
+        return (new PurchaseDecisionPolicy)->decide($user, $purchaseRequest);
+    }
 }

@@ -22,6 +22,7 @@ use App\Http\Controllers\Manager\ShiftSwapDecisionController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
+use App\Http\Controllers\Staff\PurchaseDecisionController;
 use App\Http\Controllers\Staff\PurchaseRequestController;
 use App\Http\Controllers\Staff\ShiftSwapController;
 use App\Http\Controllers\Stock\StockController;
@@ -160,6 +161,7 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware(['role:admin,manager'])->group(function (): void {
         Route::get('purchases', [PurchaseRequestController::class, 'index'])->name('purchases.index');
         Route::get('purchases/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('purchases.show');
+        Route::post('purchases/{purchaseRequest}/decide', [PurchaseDecisionController::class, 'store'])->name('purchases.decide');
     });
 
     Route::get('/profile', ProfileController::class)->name('profile');

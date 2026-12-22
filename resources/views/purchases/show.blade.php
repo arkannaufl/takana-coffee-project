@@ -54,8 +54,85 @@
                         <td colspan="4" class="px-4 py-2 text-right text-sm font-medium text-gray-700 dark:text-gray-200">Total diajukan</td>
                         <td class="px-4 py-2 font-semibold text-gray-800 dark:text-white/90">Rp {{ number_format((float) $purchase->total_requested, 0, ',', '.') }}</td>
                     </tr>
+                    <tr>
+                        <td colspan="4" class="px-4 py-2 text-right text-sm font-medium text-gray-700 dark:text-gray-200">Total disetujui</td>
+                        <td class="px-4 py-2 font-semibold text-gray-800 dark:text-white/90">Rp {{ number_format((float) $purchase->total_approved, 0, ',', '.') }}</td>
+                    </tr>
                 </tfoot>
             </table>
         </div>
+
+        @if ($purchase->decisions->isNotEmpty())
+            <div class="mt-6">
+                <h4 class="text-sm font-semibold text-gray-800 dark:text-white/90">Riwayat Keputusan</h4>
+                <ul class="mt-2 space-y-2">
+                    @foreach ($purchase->decisions as $decision)
+                        <li class="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700 dark:bg-white/5 dark:text-gray-200">
+                            <span class="font-medium">{{ $decision->action->label() }}</span>
+                            · {{ $decision->actor?->name ?? '-' }}
+                            · {{ $decision->created_at?->format('Y-m-d H:i') }}
+                            · Rp {{ number_format((float) $decision->amount_approved, 0, ',', '.') }}
+                            @if ($decision->reason)
+                                <span class="block text-gray-500">{{ $decision->reason }}</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if ($purchase->status === \App\Enums\PurchaseStatus::Menunggu && auth()->user()->can('decide', $purchase))
+            <div class="mt-6 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+                <h4 class="text-sm font-semibold text-gray-800 dark:text-white/90">Putuskan Pengajuan</h4>
+
+                @if ($errors->any())
+                    <div class="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-400">
+                        <ul class="list-disc pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('purchases.decide', $purchase) }}" class="mt-3 space-y-3" x-data="{ action: '{{ old('action', 'setuju') }}' }">
+                    @csrf
+
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200" for="action">Keputusan</label>
+                            <select id="action" name="action" x-model="action" class="w-full rounded-lg border px-3 py-2" required>
+                                @foreach (\App\Enums\PurchaseDecisionAction::cases() as $action)
+                                    <option value="{{ $action->value }}">{{ $action->label() }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200" for="reason">Catatan</label>
+                            <input id="reason" name="reason" type="text" value="{{ old('reason') }}" class="w-full rounded-lg border px-3 py-2" x-bind:required="action !== 'setuju'" placeholder="Wajib bila tidak disetujui penuh">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        @foreach ($purchase->items as $index => $row)
+                            <div class="grid grid-cols-1 items-end gap-2 sm:grid-cols-4">
+                                <p class="text-sm text-gray-700 sm:col-span-3 dark:text-gray-200">
+                                    {{ $row->item?->name ?? '-' }} · diajukan {{ number_format((float) $row->qty_requested, 3, ',', '.') }}
+                                </p>
+                                <div>
+                                    <label class="mb-1 block text-xs text-gray-500" for="qty-{{ $row->id }}">Disetujui</label>
+                                    <input type="hidden" name="items[{{ $index }}][id]" value="{{ $row->id }}">
+                                    <input id="qty-{{ $row->id }}" name="items[{{ $index }}][qty_approved]" type="number" step="0.001" min="0"
+                                        max="{{ (float) $row->qty_requested }}" value="{{ old("items.{$index}.qty_approved", (float) $row->qty_approved) }}"
+                                        class="w-full rounded-lg border px-3 py-2" required>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <button class="rounded-lg bg-brand-300 px-4 py-2 text-sm font-medium text-white hover:bg-brand-400">Simpan Keputusan</button>
+                </form>
+            </div>
+        @endif
     </div>
 @endsection
