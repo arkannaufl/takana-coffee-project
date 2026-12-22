@@ -254,12 +254,12 @@ docs/superpowers/plans/2026-12-22-p5-stok-pengadaan.md   T9
 
 **Langkah:**
 
-- [ ] 2.1 Tulis `StockUsageTest`: staf dengan menu mencatat dua item → dua `stock_movements` negatif dan `qtyFor()` turun tepat; qty lebih besar dari stok → 422 dengan pesan sisa dan **tidak ada** header/`stock_movements` yang tersimpan; staf tanpa menu `pemakaian_stok` → 403; staf cabang lain → 403; `usage_date` di masa depan → 422; dua pemakaian berurutan dengan total melebihi stok → yang kedua ditolak (bukti Review Focus 1–2).
-- [ ] 2.2 Jalankan `php artisan test --filter=StockUsageTest`; expected RED karena tabel/route/controller belum ada.
-- [ ] 2.3 Buat migration, dua model, policy, FormRequest, controller (transaksi + `lockForUpdate()` pada baris `stock_movements` cabang+item yang terlibat), gate, route, dan tiga view mobile-first (form satu kolom: tanggal, catatan, baris item dinamis Alpine minimal tanpa `localStorage`).
-- [ ] 2.4 Tambahkan subject export `stock_usages` di `config/exports.php` (ability `stock.report`, kolom Kode, Tanggal, Cabang, Item, Qty, Harga Satuan, Subtotal, Dicatat oleh) dan tombol Export XLSX di `stock-usages/index`.
-- [ ] 2.5 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
-- [ ] 2.6 Commit `feat: tambah pemakaian stok harian`.
+- [x] 2.1 Tulis `StockUsageTest`: staf dengan menu mencatat dua item → dua `stock_movements` negatif dan `qtyFor()` turun tepat; qty lebih besar dari stok → 422 dengan pesan sisa dan **tidak ada** header/`stock_movements` yang tersimpan; staf tanpa menu `pemakaian_stok` → 403; staf cabang lain → 403; `usage_date` di masa depan → 422; dua pemakaian berurutan dengan total melebihi stok → yang kedua ditolak (bukti Review Focus 1–2).
+- [x] 2.2 Jalankan `php artisan test --filter=StockUsageTest`; expected RED karena tabel/route/controller belum ada.
+- [x] 2.3 Buat migration, dua model, policy, FormRequest, controller (transaksi + `lockForUpdate()` pada baris `stock_movements` cabang+item yang terlibat), gate, route, dan tiga view mobile-first (form satu kolom: tanggal, catatan, baris item dinamis Alpine minimal tanpa `localStorage`).
+- [x] 2.4 Tambahkan subject export `stock_usages` di `config/exports.php` (ability `stock.report`, kolom Kode, Tanggal, Cabang, Item, Qty, Harga Satuan, Subtotal, Dicatat oleh) dan tombol Export XLSX di `stock-usages/index`.
+- [x] 2.5 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
+- [x] 2.6 Commit `feat: tambah pemakaian stok harian`.
 
 **Acceptance:** pemakaian memotong stok tanpa approval; stok tidak pernah minus; qty > stok ditolak dengan pesan nominal sisa; route langsung dari staf tanpa menu 403.
 

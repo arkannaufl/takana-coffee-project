@@ -189,6 +189,11 @@ test('staf hanya melihat pemakaian cabangnya sendiri', function () {
 
     $visible = StockUsage::query()->where('branch_id', $branch->id)->count();
     expect($visible)->toBe(1);
+
+    $ownUsage = StockUsage::query()->where('branch_id', $branch->id)->sole();
+
+    $this->actingAs($staff)->get(route('staff.stock-usage.show', $ownUsage))->assertOk();
+    $this->actingAs($otherStaff)->get(route('staff.stock-usage.show', $ownUsage))->assertForbidden();
 });
 
 test('export pemakaian stok memuat kode dan subtotal', function () {
