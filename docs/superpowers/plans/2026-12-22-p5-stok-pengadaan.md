@@ -222,12 +222,12 @@ docs/superpowers/plans/2026-12-22-p5-stok-pengadaan.md   T9
 
 **Langkah:**
 
-- [ ] 1.1 Tulis `StockLedgerTest`: `qtyFor()` menjumlahkan beberapa movement; `record()` dengan tipe `pemakaian` menyimpan qty negatif dan `penerimaan` positif; `assertAvailable()` menolak qty melebihi sisa dan menerima qty tepat sama dengan sisa; unique `(branch_id, item_id)` menolak duplikat; staf tanpa menu `pemakaian_stok` mendapat 403 pada `stock.viewAny`, manager keuangan juga 403, admin dan purchasing lolos.
-- [ ] 1.2 Jalankan `php artisan test --filter=StockLedgerTest`; expected RED karena tabel, enum, service, dan policy belum ada.
-- [ ] 1.3 Buat dua migration, `StockMovementType`, `BranchItemStock`, `StockMovement` (fillable + `casts()` + `source()` morphTo + `branch()`, `item()`, `user()`), `StockService` dengan empat method di atas, `StockPolicy`, relasi `Branch::itemStocks()`, `Item::stocks()`, `Item::movements()`, dan registrasi Gate.
-- [ ] 1.4 Jalankan `php artisan migrate:fresh --seed` dan `php artisan test --filter=StockLedgerTest`; expected PASS.
-- [ ] 1.5 Jalankan full suite + `vendor/laravel/pint/builds/pint` pada file PHP yang berubah.
-- [ ] 1.6 Commit `feat: tambah ledger stok per cabang`.
+- [x] 1.1 Tulis `StockLedgerTest`: `qtyFor()` menjumlahkan beberapa movement; `record()` dengan tipe `pemakaian` menyimpan qty negatif dan `penerimaan` positif; `assertAvailable()` menolak qty melebihi sisa dan menerima qty tepat sama dengan sisa; unique `(branch_id, item_id)` menolak duplikat; staf tanpa menu `pemakaian_stok` mendapat 403 pada `stock.viewAny`, manager keuangan juga 403, admin dan purchasing lolos.
+- [x] 1.2 Jalankan `php artisan test --filter=StockLedgerTest`; expected RED karena tabel, enum, service, dan policy belum ada.
+- [x] 1.3 Buat dua migration, `StockMovementType`, `BranchItemStock`, `StockMovement` (fillable + `casts()` + `source()` morphTo + `branch()`, `item()`, `user()`), `StockService` dengan empat method di atas, `StockPolicy`, relasi `Branch::itemStocks()`, `Item::stocks()`, `Item::movements()`, dan registrasi Gate.
+- [x] 1.4 Jalankan `php artisan migrate:fresh --seed` dan `php artisan test --filter=StockLedgerTest`; expected PASS.
+- [x] 1.5 Jalankan full suite + `vendor/laravel/pint/builds/pint` pada file PHP yang berubah.
+- [x] 1.6 Commit `feat: tambah ledger stok per cabang`.
 
 **Acceptance:** stok hanya bisa dibaca lewat `StockService::qtyFor()`; semua tipe movement punya tanda benar; role tanpa wewenang 403; unique cabang+barang menjaga `branch_item_stocks` tidak ganda.
 
