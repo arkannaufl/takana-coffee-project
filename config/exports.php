@@ -9,6 +9,7 @@ use App\Models\PurchaseRequest;
 use App\Models\Shift;
 use App\Models\ShiftSchedule;
 use App\Models\StockMovement;
+use App\Models\StockTransfer;
 use App\Models\StockUsageItem;
 use App\Models\User;
 use App\Support\AttendanceReportQuery;
@@ -239,6 +240,29 @@ return [
             ->with(['account', 'expenseCategory'])
             ->when(request()->filled('status'), fn ($q) => $q->where('status', request()->string('status')->toString()))
             ->orderByDesc('date')
+            ->orderByDesc('id'),
+    ],
+    // Export transfer stok antar cabang
+    'stock_transfers' => [
+        'ability' => 'transfers.report',
+        'columns' => [
+            'Kode' => fn (StockTransfer $t) => $t->code,
+            'Dari' => fn (StockTransfer $t) => $t->fromBranch?->name ?? '-',
+            'Ke' => fn (StockTransfer $t) => $t->toBranch?->name ?? '-',
+            'Status' => fn (StockTransfer $t) => $t->status->label(),
+            'Jumlah Barang' => fn (StockTransfer $t) => $t->items()->count(),
+            'Total Nilai' => fn (StockTransfer $t) => (float) $t->total_value,
+            'Diajukan' => fn (StockTransfer $t) => $t->requester?->name ?? '-',
+            'Diputuskan' => fn (StockTransfer $t) => $t->decider?->name ?? '-',
+            'Diterima' => fn (StockTransfer $t) => $t->received_at?->format('Y-m-d H:i') ?? '-',
+        ],
+        'query' => fn () => StockTransfer::query()
+            ->with(['fromBranch', 'toBranch', 'requester', 'decider'])
+            ->when(request()->filled('status'), fn ($q) => $q->where('status', request()->string('status')->toString()))
+            ->when(request()->filled('branch_id'), fn ($q) => $q->where(function ($sub): void {
+                $sub->where('from_branch_id', request()->integer('branch_id'))
+                    ->orWhere('to_branch_id', request()->integer('branch_id'));
+            }))
             ->orderByDesc('id'),
     ],
 ];

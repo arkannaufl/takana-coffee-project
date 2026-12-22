@@ -27,6 +27,7 @@ use App\Http\Controllers\Staff\PurchaseReceiptController;
 use App\Http\Controllers\Staff\PurchaseRequestController;
 use App\Http\Controllers\Staff\ShiftSwapController;
 use App\Http\Controllers\Stock\StockController;
+use App\Http\Controllers\Stock\StockTransferController;
 use App\Http\Controllers\Stock\StockUsageController;
 use App\Models\LoginNotification;
 use Illuminate\Support\Facades\Route;
@@ -168,6 +169,15 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware(['role:manager'])->group(function (): void {
         Route::get('purchases/{purchaseRequest}/receive', [PurchaseReceiptController::class, 'create'])->name('purchases.receive.create');
         Route::post('purchases/{purchaseRequest}/receive', [PurchaseReceiptController::class, 'store'])->name('purchases.receive');
+    });
+
+    Route::middleware(['role:admin,manager'])->group(function (): void {
+        Route::get('transfers', [StockTransferController::class, 'index'])->name('transfers.index');
+        Route::get('transfers/create', [StockTransferController::class, 'create'])->name('transfers.create');
+        Route::post('transfers', [StockTransferController::class, 'store'])->name('transfers.store');
+        Route::get('transfers/{stockTransfer}', [StockTransferController::class, 'show'])->name('transfers.show');
+        Route::post('transfers/{stockTransfer}/decide', [StockTransferController::class, 'decide'])->name('transfers.decide');
+        Route::post('transfers/{stockTransfer}/receive', [StockTransferController::class, 'receive'])->name('transfers.receive');
     });
 
     Route::get('/profile', ProfileController::class)->name('profile');

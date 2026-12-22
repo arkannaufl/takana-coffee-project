@@ -14,6 +14,7 @@ use App\Policies\SchedulePolicy;
 use App\Policies\ShiftPolicy;
 use App\Policies\ShiftSwapPolicy;
 use App\Policies\StockPolicy;
+use App\Policies\StockTransferPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -71,5 +72,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('purchase.receive', [PurchaseRequestPolicy::class, 'receive']);
         Gate::define('purchase.report', [PurchaseRequestPolicy::class, 'report']);
         Gate::define('cash.viewAny', [CashTransactionPolicy::class, 'viewAny']);
+
+        // Transfer stok
+        Gate::define('transfers.viewAny', [StockTransferPolicy::class, 'viewAny']);
+        Gate::define('transfers.view', [StockTransferPolicy::class, 'view']);
+        Gate::define('transfers.create', [StockTransferPolicy::class, 'create']);
+        Gate::define('transfers.decide', [StockTransferPolicy::class, 'decide']);
+        Gate::define('transfers.receive', [StockTransferPolicy::class, 'receive']);
+        Gate::define('transfers.report', [StockTransferPolicy::class, 'report']);
     }
 }
