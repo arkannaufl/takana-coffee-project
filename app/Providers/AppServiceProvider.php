@@ -10,6 +10,7 @@ use App\Policies\LeaveRequestPolicy;
 use App\Policies\SchedulePolicy;
 use App\Policies\ShiftPolicy;
 use App\Policies\ShiftSwapPolicy;
+use App\Policies\StockPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -53,5 +54,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('leave.cancel', [LeaveRequestPolicy::class, 'cancel']);
         Gate::define('leave.balance.view', [LeaveBalancePolicy::class, 'view']);
         Gate::define('leave.balance.update', [LeaveBalancePolicy::class, 'update']);
+
+        // Stok abilities
+        Gate::define('stock.viewAny', [StockPolicy::class, 'viewAny']);
+        Gate::define('stock.adjust', [StockPolicy::class, 'adjust']);
+        Gate::define('stock.report', [StockPolicy::class, 'report']);
     }
 }
