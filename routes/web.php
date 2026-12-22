@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Cash\AuditController;
 use App\Http\Controllers\Cash\CashAccountController;
 use App\Http\Controllers\Cash\CashDraftController;
 use App\Http\Controllers\Cash\CashFlowController;
@@ -160,6 +161,7 @@ Route::middleware('auth')->group(function (): void {
         // Rute statis kas harus di atas wildcard {cashTransaction}
         Route::get('cash/flow', [CashFlowController::class, 'index'])->name('cash.flow');
         Route::get('cash/profit-loss', [ProfitLossController::class, 'index'])->name('cash.profit-loss');
+        Route::get('cash/audit', [AuditController::class, 'index'])->name('cash.audit');
 
         Route::get('cash/drafts', [CashDraftController::class, 'index'])->name('cash.drafts.index');
         Route::post('cash/drafts/{cashTransaction}/confirm', [CashDraftController::class, 'confirm'])->name('cash.drafts.confirm');

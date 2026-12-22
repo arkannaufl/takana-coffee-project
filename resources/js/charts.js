@@ -39,17 +39,31 @@ export async function initCashCharts() {
                   colors: ['#465fff'],
                   xaxis: { categories: series.labels || [] },
               }
-            : {
-                  ...base,
-                  series: [
-                      { name: 'Kas Masuk', data: series.masuk || [] },
-                      { name: 'Kas Keluar', data: series.keluar || [] },
-                  ],
-                  chart: { ...base.chart, type: 'line' },
-                  colors: ['#12b76a', '#f04438'],
-                  stroke: { curve: 'smooth', width: 2 },
-                  xaxis: { categories: series.labels || [] },
-              };
+            : kind === 'audit'
+              ? {
+                    ...base,
+                    series: [
+                        { name: 'Kas Masuk', type: 'column', data: series.masuk || [] },
+                        { name: 'Kas Keluar', type: 'column', data: series.keluar || [] },
+                        { name: 'Laba Bersih', type: 'line', data: series.net || [] },
+                    ],
+                    chart: { ...base.chart, type: 'bar', stacked: false },
+                    colors: ['#12b76a', '#f04438', '#465fff'],
+                    stroke: { width: [0, 0, 3], curve: 'smooth' },
+                    plotOptions: { bar: { columnWidth: '55%', borderRadius: 3 } },
+                    xaxis: { categories: series.labels || [] },
+                }
+              : {
+                    ...base,
+                    series: [
+                        { name: 'Kas Masuk', data: series.masuk || [] },
+                        { name: 'Kas Keluar', data: series.keluar || [] },
+                    ],
+                    chart: { ...base.chart, type: 'line' },
+                    colors: ['#12b76a', '#f04438'],
+                    stroke: { curve: 'smooth', width: 2 },
+                    xaxis: { categories: series.labels || [] },
+                };
 
         new ApexCharts(container, options).render();
     });
