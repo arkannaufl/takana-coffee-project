@@ -349,11 +349,11 @@ docs/superpowers/plans/2026-12-22-p5-stok-pengadaan.md   T9
 
 **Langkah:**
 
-- [ ] 5.1 Tulis `PurchaseDecisionTest`: admin menyetujui penuh pengajuan ≥ 1.000.000 → status `disetujui`, `total_approved` benar; manager purchasing 403 pada nilai ≥ threshold; manager purchasing menyetujui nilai < threshold; admin 403 pada nilai < threshold; keputusan sebagian tanpa `reason` 422; keputusan sebagian dengan `qty_approved` 0 semua → status `ditolak`; `qty_approved` melebihi `qty_requested` 422; keputusan kedua → 422 "sudah diputuskan" dan `purchase_decisions` tetap satu baris (Review Focus 3–4).
-- [ ] 5.2 Jalankan `php artisan test --filter=PurchaseDecisionTest`; expected RED.
-- [ ] 5.3 Implementasikan migration, enum, model immutable, policy, request, controller, route, dan `purchases/show.blade.php` (ringkasan, item, riwayat keputusan, form keputusan `@can('decide', $purchaseRequest)`).
-- [ ] 5.4 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
-- [ ] 5.5 Commit `feat: tambah keputusan pembelian berjenjang`.
+- [x] 5.1 Tulis `PurchaseDecisionTest`: admin menyetujui penuh pengajuan ≥ 1.000.000 → status `disetujui`, `total_approved` benar; manager purchasing 403 pada nilai ≥ threshold; manager purchasing menyetujui nilai < threshold; admin 403 pada nilai < threshold; keputusan sebagian tanpa `reason` 422; keputusan sebagian dengan `qty_approved` 0 semua → status `ditolak`; `qty_approved` melebihi `qty_requested` 422; keputusan kedua → 422 "sudah diputuskan" dan `purchase_decisions` tetap satu baris (Review Focus 3–4).
+- [x] 5.2 Jalankan `php artisan test --filter=PurchaseDecisionTest`; expected RED.
+- [x] 5.3 Implementasikan migration, enum, model immutable, policy, request, controller, route, dan `purchases/show.blade.php` (ringkasan, item, riwayat keputusan, form keputusan `@can('decide', $purchaseRequest)`).
+- [x] 5.4 Jalankan focused test, full suite, Pint, `npm run build`; expected PASS.
+- [x] 5.5 Commit `feat: tambah keputusan pembelian berjenjang`.
 
 **Acceptance:** wewenang mengikuti threshold `total_requested`; keputusan final tidak dapat ditimpa; alasan wajib pada keputusan sebagian/ditolak; tidak ada stok yang bergerak pada tahap ini.
 
