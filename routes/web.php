@@ -23,6 +23,7 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\ShiftSwapController;
+use App\Http\Controllers\Stock\StockController;
 use App\Http\Controllers\Stock\StockUsageController;
 use App\Models\LoginNotification;
 use Illuminate\Support\Facades\Route;
@@ -133,6 +134,12 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware('role:admin_compro')->group(function (): void {
         Route::get('/compro/dashboard', ComproDashboardController::class)->name('compro.dashboard');
+    });
+
+    Route::middleware(['role:admin,manager'])->group(function (): void {
+        Route::get('stock', [StockController::class, 'index'])->name('stock.index');
+        Route::get('stock/movements', [StockController::class, 'movements'])->name('stock.movements');
+        Route::post('stock/adjustments', [StockController::class, 'adjust'])->name('stock.adjustments.store');
     });
 
     Route::middleware(['role:staf,manager', 'staff-menu:pemakaian_stok'])->group(function (): void {

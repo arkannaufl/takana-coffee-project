@@ -30,6 +30,8 @@ return [
             ['label' => 'Cuti & Izin', 'route' => 'leaves.index', 'icon' => 'file', 'roles' => ['manager', 'staf']],
             ['label' => 'Rekap Cuti & Presensi', 'route' => 'leaves.report', 'icon' => 'file', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
             ['label' => 'Kas Kecil', 'route' => 'manager.cash.index', 'icon' => 'wallet', 'roles' => ['manager']],
+            ['label' => 'Stok Cabang', 'route' => 'stock.index', 'icon' => 'box', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
+            ['label' => 'Pergerakan Stok', 'route' => 'stock.movements', 'icon' => 'list', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
         ],
     ],
     [

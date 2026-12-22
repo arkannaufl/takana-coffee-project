@@ -2,9 +2,11 @@
 
 use App\Models\Attendance;
 use App\Models\Branch;
+use App\Models\BranchItemStock;
 use App\Models\Item;
 use App\Models\Shift;
 use App\Models\ShiftSchedule;
+use App\Models\StockMovement;
 use App\Models\StockUsageItem;
 use App\Models\User;
 use App\Support\AttendanceReportQuery;
@@ -129,5 +131,72 @@ return [
             ->when(request()->filled('from'), fn ($query) => $query->whereHas('stockUsage', fn ($q) => $q->whereDate('usage_date', '>=', request()->string('from')->toString())))
             ->when(request()->filled('to'), fn ($query) => $query->whereHas('stockUsage', fn ($q) => $q->whereDate('usage_date', '<=', request()->string('to')->toString())))
             ->orderBy('stock_usage_id'),
+    ],
+
+    // Export stok per cabang (agregasi ledger)
+    'stocks' => [
+        'ability' => 'stock.report',
+        'columns' => [
+            'Cabang' => fn ($row) => $row->branch_name,
+            'Barang' => fn ($row) => $row->item_name,
+            'Qty' => fn ($row) => (float) $row->qty,
+            'Satuan' => fn ($row) => $row->item_unit,
+            'Stok Minimal' => fn ($row) => (float) $row->effective_min_stock,
+            'Status' => fn ($row) => (float) $row->qty < (float) $row->effective_min_stock ? 'Menipis' : 'Aman',
+        ],
+        'query' => fn () => Branch::query()
+            ->joinSub(
+                StockMovement::query()
+                    ->selectRaw('branch_id, item_id, SUM(qty) as qty')
+                    ->when(request()->filled('branch_id'), fn ($q) => $q->where('branch_id', request()->integer('branch_id')))
+                    ->groupBy('branch_id', 'item_id'),
+                'totals',
+                fn ($join) => $join->on('totals.branch_id', '=', 'branches.id'),
+            )
+            ->join('items', 'items.id', '=', 'totals.item_id')
+            ->leftJoinSub(
+                BranchItemStock::query()->selectRaw('branch_id, item_id, min_stock'),
+                'overrides',
+                function ($join): void {
+                    $join->on('overrides.branch_id', '=', 'totals.branch_id')
+                        ->on('overrides.item_id', '=', 'totals.item_id');
+                },
+            )
+            ->select([
+                'branches.id as branch_id',
+                'branches.name as branch_name',
+                'items.id as item_id',
+                'items.name as item_name',
+                'items.unit as item_unit',
+                'totals.qty as qty',
+            ])
+            ->selectRaw('COALESCE(overrides.min_stock, items.min_stock) as effective_min_stock')
+            ->when(request()->filled('q'), fn ($q) => $q->where('items.name', 'like', '%'.request()->string('q')->toString().'%'))
+            ->when(request()->boolean('low'), fn ($q) => $q->whereRaw('totals.qty < COALESCE(overrides.min_stock, items.min_stock)'))
+            ->orderBy('branches.name')
+            ->orderBy('items.name'),
+    ],
+
+    // Export pergerakan stok
+    'stock_movements' => [
+        'ability' => 'stock.report',
+        'columns' => [
+            'Waktu' => fn (StockMovement $m) => $m->created_at->format('Y-m-d H:i'),
+            'Tipe' => fn (StockMovement $m) => $m->type->value,
+            'Cabang' => fn (StockMovement $m) => $m->branch?->name ?? '-',
+            'Barang' => fn (StockMovement $m) => $m->item?->name ?? '-',
+            'Qty' => fn (StockMovement $m) => (float) $m->qty,
+            'Harga Satuan' => fn (StockMovement $m) => $m->unit_cost,
+            'Oleh' => fn (StockMovement $m) => $m->user?->name ?? '-',
+            'Catatan' => fn (StockMovement $m) => $m->note ?? '-',
+        ],
+        'query' => fn () => StockMovement::query()
+            ->with(['branch', 'item', 'user'])
+            ->when(request()->filled('branch_id'), fn ($q) => $q->where('branch_id', request()->integer('branch_id')))
+            ->when(request()->filled('item_id'), fn ($q) => $q->where('item_id', request()->integer('item_id')))
+            ->when(request()->filled('type'), fn ($q) => $q->where('type', request()->string('type')->toString()))
+            ->when(request()->filled('from'), fn ($q) => $q->whereDate('created_at', '>=', request()->string('from')->toString()))
+            ->when(request()->filled('to'), fn ($q) => $q->whereDate('created_at', '<=', request()->string('to')->toString()))
+            ->orderByDesc('created_at'),
     ],
 ];

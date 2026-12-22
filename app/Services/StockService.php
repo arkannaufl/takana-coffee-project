@@ -38,11 +38,27 @@ class StockService
         ?User $by,
         ?string $note = null,
     ): StockMovement {
+        return $this->write($branchId, $itemId, $type, abs($qty) * $type->sign(), $unitCost, $source, $by, $note);
+    }
+
+    /**
+     * Satu-satunya jalur tulis ke stock_movements.
+     */
+    protected function write(
+        int $branchId,
+        int $itemId,
+        StockMovementType $type,
+        float $signedQty,
+        ?float $unitCost,
+        Model $source,
+        ?User $by,
+        ?string $note = null,
+    ): StockMovement {
         return StockMovement::create([
             'branch_id' => $branchId,
             'item_id' => $itemId,
             'type' => $type->value,
-            'qty' => abs($qty) * $type->sign(),
+            'qty' => round($signedQty, 3),
             'unit_cost' => $unitCost,
             'source_type' => $source->getMorphClass(),
             'source_id' => $source->getKey(),
@@ -87,12 +103,13 @@ class StockService
         }
 
         $item = Item::query()->whereKey($itemId)->firstOrFail();
+        $signed = $direction === 'kurang' ? -abs($qty) : abs($qty);
 
-        return $this->record(
+        return $this->write(
             $branchId,
             $itemId,
             StockMovementType::Penyesuaian,
-            $qty,
+            $signed,
             (float) $item->unit_price,
             $item,
             $by,
