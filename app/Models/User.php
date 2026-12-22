@@ -57,6 +57,16 @@ class User extends Authenticatable
         return $this->hasMany(LeaveBalance::class);
     }
 
+    public function evaluationsGiven(): HasMany
+    {
+        return $this->hasMany(EmployeeEvaluation::class, 'evaluator_id');
+    }
+
+    public function evaluationsReceived(): HasMany
+    {
+        return $this->hasMany(EmployeeEvaluation::class, 'subject_id');
+    }
+
     public function hasStaffMenu(StaffMenu $menu): bool
     {
         return in_array($menu->value, $this->staff_menus ?? [], true);

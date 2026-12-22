@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
+class EvaluationQuery
+{
+    /**
+     * Kriteria penilaian aktif. Satu-satunya tempat daftar ini dibaca.
+     *
+     * @return array<int, string>
+     */
+    public static function criteria(): array
+    {
+        $raw = setting('evaluation_criteria', []);
+
+        $criteria = collect(is_array($raw) ? $raw : [])
+            ->map(fn ($criterion) => is_string($criterion) ? trim($criterion) : '')
+            ->filter(fn (string $criterion) => $criterion !== '')
+            ->unique()
+            ->values()
+            ->all();
+
+        return $criteria === [] ? self::defaultCriteria() : $criteria;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function defaultCriteria(): array
+    {
+        return ['Kedisiplinan', 'Kualitas Kerja', 'Kerja Sama', 'Inisiatif', 'Kehadiran'];
+    }
+
+    /**
+     * Validasi periode `Y-m`; nilai tidak sah atau bulan masa depan jatuh ke bulan berjalan.
+     */
+    public static function period(?string $period): string
+    {
+        $current = Carbon::now()->format('Y-m');
+
+        if ($period === null || preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $period) !== 1) {
+            return $current;
+        }
+
+        return $period > $current ? $current : $period;
+    }
+
+    /**
+     * Dua belas bulan terakhir sampai bulan berjalan, urut menurun.
+     *
+     * @return array<int, string>
+     */
+    public static function periods(): array
+    {
+        $start = Carbon::now()->startOfMonth();
+
+        return collect(range(0, 11))
+            ->map(fn (int $back) => $start->copy()->subMonths($back)->format('Y-m'))
+            ->all();
+    }
+
+    /**
+     * Staf aktif di cabang leader, tanpa dirinya dan tanpa manager.
+     *
+     * @return Collection<int, User>
+     */
+    public static function subjectsFor(User $leader, string $period): Collection
+    {
+        return User::query()
+            ->where('role', 'staf')
+            ->where('is_active', true)
+            ->where('branch_id', $leader->branch_id)
+            ->whereKeyNot($leader->id)
+            ->withExists(['evaluationsReceived as evaluated' => fn ($query) => $query
+                ->where('evaluator_id', $leader->id)
+                ->where('period', $period)])
+            ->orderBy('name')
+            ->get();
+    }
+}
