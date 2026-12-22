@@ -300,11 +300,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 8.1 Update PRD §8.1: baris `**P8 — Penilaian karyawan** | **selesai** — …`; perbarui baris "Porting UI" (penilaian ikut jalan, sisa P9–P12).
-- [ ] 8.2 Update PRD §8.2: heading `**P8 — Penilaian karyawan** *(selesai)*` + paragraf "Aturan tetap: kriteria dibaca dari `settings.evaluation_criteria` tanpa disalin ke tabel, satu baris per evaluator+subject+periode, leader hanya menilai staf aktif di cabangnya (bukan dirinya, bukan manager), `total_score` = rata-rata skor, hasil hanya untuk admin & manager operasional, yang dinilai tidak bisa melihat skornya"; lalu ubah `**P9 — SOP & resep** *(berikutnya)*`.
-- [ ] 8.3 Centang 1.1–8.x di plan ini dan tulis section `## Catatan Implementasi P8 (deviasi dari plan)` — kosongkan hanya bila benar-benar tidak ada deviasi.
-- [ ] 8.4 Final gate: `php artisan migrate:fresh --seed`, `php artisan test`, `npm run build`, `vendor/laravel/pint/builds/pint --test app database/seeders tests routes config`, `git diff --check`.
-- [ ] 8.5 Commit `docs: tutup fase P8 penilaian karyawan`.
+- [x] 8.1 Update PRD §8.1: baris `**P8 — Penilaian karyawan** | **selesai** — …`; perbarui baris "Porting UI" (penilaian ikut jalan, sisa P9–P12).
+- [x] 8.2 Update PRD §8.2: heading `**P8 — Penilaian karyawan** *(selesai)*` + paragraf "Aturan tetap: kriteria dibaca dari `settings.evaluation_criteria` tanpa disalin ke tabel, satu baris per evaluator+subject+periode, leader hanya menilai staf aktif di cabangnya (bukan dirinya, bukan manager), `total_score` = rata-rata skor, hasil hanya untuk admin & manager operasional, yang dinilai tidak bisa melihat skornya"; lalu ubah `**P9 — SOP & resep** *(berikutnya)*`.
+- [x] 8.3 Centang 1.1–8.x di plan ini dan tulis section `## Catatan Implementasi P8 (deviasi dari plan)` — kosongkan hanya bila benar-benar tidak ada deviasi.
+- [x] 8.4 Final gate: `php artisan migrate:fresh --seed`, `php artisan test`, `npm run build`, `vendor/laravel/pint/builds/pint --test app database/seeders tests routes config`, `git diff --check`.
+- [x] 8.5 Commit `docs: tutup fase P8 penilaian karyawan`.
 - [ ] 8.6 Push ke `dev` **setelah aba-aba user**, lalu verifikasi `git ls-remote --heads origin dev` == HEAD. Jangan nyatakan merged sebelum GitHub melaporkan commitnya.
 
 **Acceptance:** dokumentasi menyebut P8 selesai dan P9 berikutnya; suite hijau; `origin/dev` memuat commit P8.
