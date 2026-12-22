@@ -305,7 +305,7 @@ Gap yang wajib dibereskan:
 - [x] 8.3 Centang 1.1–8.x di plan ini dan tulis section `## Catatan Implementasi P8 (deviasi dari plan)` — kosongkan hanya bila benar-benar tidak ada deviasi.
 - [x] 8.4 Final gate: `php artisan migrate:fresh --seed`, `php artisan test`, `npm run build`, `vendor/laravel/pint/builds/pint --test app database/seeders tests routes config`, `git diff --check`.
 - [x] 8.5 Commit `docs: tutup fase P8 penilaian karyawan`.
-- [ ] 8.6 Push ke `dev` **setelah aba-aba user**, lalu verifikasi `git ls-remote --heads origin dev` == HEAD. Jangan nyatakan merged sebelum GitHub melaporkan commitnya.
+- [x] 8.6 Push ke `dev` **setelah aba-aba user**, lalu verifikasi `git ls-remote --heads origin dev` == HEAD. Jangan nyatakan merged sebelum GitHub melaporkan commitnya.
 
 **Acceptance:** dokumentasi menyebut P8 selesai dan P9 berikutnya; suite hijau; `origin/dev` memuat commit P8.
 
