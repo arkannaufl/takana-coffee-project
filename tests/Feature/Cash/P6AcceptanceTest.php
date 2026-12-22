@@ -241,6 +241,36 @@ test('ringkasan dashboard mengabaikan akun kas nonaktif', function () {
         ->assertDontSee('1.300.000');
 });
 
+test('transaksi kas non final tidak bisa diubah atau dihapus lewat rute transaksi', function () {
+    $draft = CashTransaction::query()->create([
+        'date' => now()->toDateString(),
+        'type' => 'keluar',
+        'cash_account_id' => CashAccount::query()->where('name', 'BCA')->firstOrFail()->id,
+        'expense_category_id' => ExpenseCategory::query()->where('code', '1.2')->firstOrFail()->id,
+        'amount' => 100000,
+        'status' => 'draft',
+        'created_by' => accKeuangan()->id,
+    ]);
+
+    $keuangan = accKeuangan();
+
+    $this->actingAs($keuangan)
+        ->put(route('cash.transactions.update', $draft), [
+            'date' => now()->toDateString(),
+            'type' => 'keluar',
+            'cash_account_id' => $draft->cash_account_id,
+            'expense_category_id' => $draft->expense_category_id,
+            'amount' => 200000,
+        ])
+        ->assertForbidden();
+
+    $this->actingAs($keuangan)
+        ->delete(route('cash.transactions.destroy', $draft))
+        ->assertForbidden();
+
+    expect((float) $draft->fresh()->amount)->toBe(100000.0);
+});
+
 test('export kas mengikuti role yang berhak', function () {
     $admin = accAdmin();
     $keuangan = accKeuangan();

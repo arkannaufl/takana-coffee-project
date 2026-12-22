@@ -122,7 +122,9 @@ class CashTransactionController extends Controller
     }
 
     /**
-     * Transaksi yang berasal dari penerimaan barang hanya boleh diubah lewat alur konfirmasi draft.
+     * Hanya transaksi manual yang sudah final yang boleh diubah atau dihapus.
+     * Transaksi ber-`source` berasal dari penerimaan barang dan hanya boleh
+     * bergerak lewat alur konfirmasi/hapus draft.
      */
     private function ensureManual(CashTransaction $cashTransaction): void
     {
@@ -130,6 +132,12 @@ class CashTransactionController extends Controller
             $cashTransaction->source_type !== null,
             403,
             'Transaksi dari penerimaan barang tidak bisa diubah; konfirmasi atau hapus draftnya.',
+        );
+
+        abort_if(
+            $cashTransaction->status !== CashTransactionStatus::Final,
+            403,
+            'Hanya transaksi final yang bisa diubah atau dihapus.',
         );
     }
 
