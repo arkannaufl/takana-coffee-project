@@ -19,6 +19,12 @@ class ExportController extends Controller
 
         $columns = $entry['columns'];
 
+        // Kolom boleh berupa closure bila isinya bergantung pada settings
+        // (mis. kriteria penilaian) yang belum tersedia saat config dimuat.
+        if (is_callable($columns)) {
+            $columns = $columns();
+        }
+
         // Subject yang menyajikan baris agregat menyediakan closure `rows`;
         // subject berbasis model tetap memakai `query` + cursor.
         if (isset($entry['rows'])) {

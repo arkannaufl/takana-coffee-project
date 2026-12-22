@@ -262,11 +262,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 6.1 Tulis `EvaluationExportTest`: admin download `evaluations` → header memuat `Periode, Cabang, Karyawan, Penilai, …kriteria…, Rata-rata, Catatan`; jumlah baris = 1 + jumlah data; nilai `Rata-rata` = `total_score` baris; filter `period`/`branch_id` mengubah isi file; manager operasional 200; manager keuangan/purchasing/staf/admin_compro → 403; tombol export **tidak** muncul di halaman rekap untuk role non-admin/manager ops (halaman mereka sudah 403, diuji lewat `@can` di HTML admin vs manager keuangan yang tidak bisa membuka halaman).
-- [ ] 6.2 Jalankan `--filter='EvaluationExportTest'`; expected **RED**.
-- [ ] 6.3 Tambah subject export + tombol.
-- [ ] 6.4 Jalankan ulang; expected **PASS**. Full suite + Pint + `npm run build`.
-- [ ] 6.5 Commit `feat: tambah export rekap penilaian`.
+- [x] 6.1 Tulis `EvaluationExportTest`: admin download `evaluations` → header memuat `Periode, Cabang, Karyawan, Penilai, …kriteria…, Rata-rata, Catatan`; jumlah baris = 1 + jumlah data; nilai `Rata-rata` = `total_score` baris; filter `period`/`branch_id` mengubah isi file; manager operasional 200; manager keuangan/purchasing/staf/admin_compro → 403; tombol export **tidak** muncul di halaman rekap untuk role non-admin/manager ops (halaman mereka sudah 403, diuji lewat `@can` di HTML admin vs manager keuangan yang tidak bisa membuka halaman).
+- [x] 6.2 Jalankan `--filter='EvaluationExportTest'`; expected **RED**.
+- [x] 6.3 Tambah subject export + tombol.
+- [x] 6.4 Jalankan ulang; expected **PASS**. Full suite + Pint + `npm run build`.
+- [x] 6.5 Commit `feat: tambah export rekap penilaian`.
 
 **Acceptance:** XLSX tersedia untuk admin & manager ops; angka file = angka layar; filter sama; role lain 403.
 
@@ -317,6 +317,7 @@ Gap yang wajib dibereskan:
 2. **`scores` divalidasi terhadap kriteria aktif.** `EvaluationRequest::rules()` menambah `scores.<kriteria>` untuk setiap kriteria dari `EvaluationQuery::criteria()`, sehingga skor kurang lengkap menghasilkan pesan per kriteria ("Skor <kriteria> wajib diisi."), bukan satu pesan generik.
 3. **Uji daftar subjek memakai `viewData('subjects')`, bukan `assertDontSee`.** Nama leader sendiri muncul di header/sidebar layout sehingga assertion teks tidak bisa membedakan; yang diuji adalah isi daftar subjek yang dikirim controller.
 4. **Uji isi tabel rekap memakai `viewData('rows')`, bukan `assertDontSee`.** Dropdown filter sengaja memuat semua staf, sehingga `assertDontSee` selalu gagal. Urutan hasil juga dipaku: `period` desc lalu `id` asc (tanpa `orderBy(subject.name)` karena `with()` tidak menghasilkan join).
+5. **`columns` subject `evaluations` berupa closure, bukan array.** `config/exports.php` dimuat sebelum aplikasi boot, sementara `EvaluationQuery::columns()` membaca `settings.evaluation_criteria` lewat facade `Cache` → `A facade root has not been set`. `ExportController` sekarang menerima `columns` array **atau** closure (`is_callable`), pola yang sama dengan `rows`.
 
 ---
 

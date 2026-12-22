@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Support\AttendanceReportQuery;
 use App\Support\AuditQuery;
 use App\Support\CashFlowQuery;
+use App\Support\EvaluationQuery;
 use App\Support\LeaveReportQuery;
 use App\Support\ProfitLossQuery;
 
@@ -328,6 +329,15 @@ return [
             ->orderByDesc('date')
             ->orderByDesc('id'),
     ],
+    // Export rekap penilaian karyawan (kolom mengikuti kriteria aktif).
+    // `columns` sengaja closure: kriteria dibaca dari settings lewat facade,
+    // sedangkan file config dimuat sebelum aplikasi boot.
+    'evaluations' => [
+        'ability' => 'evaluation.report',
+        'columns' => fn () => EvaluationQuery::columns(),
+        'query' => fn () => EvaluationQuery::recap(request()),
+    ],
+
     // Export transfer stok antar cabang
     'stock_transfers' => [
         'ability' => 'transfer.report',

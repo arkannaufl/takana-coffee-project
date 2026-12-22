@@ -15,7 +15,7 @@
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Hanya admin dan manager operasional. Karyawan yang dinilai tidak dapat melihat skornya.</p>
             </div>
             @can('evaluation.report')
-                <a href="{{ route('exports.download', ['subject' => 'evaluations']) }}?{{ http_build_query(request()->query()) }}"
+                <a href="{{ route('exports.download', ['subject' => 'evaluations']) }}{{ request()->getQueryString() ? '?'.request()->getQueryString() : '' }}"
                    class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">
                     Export XLSX
                 </a>
