@@ -9,6 +9,7 @@ use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Cash\CashAccountController;
+use App\Http\Controllers\Cash\CashTransactionController;
 use App\Http\Controllers\Cash\ExpenseCategoryController;
 use App\Http\Controllers\Compro\DashboardController as ComproDashboardController;
 use App\Http\Controllers\Exports\ExportController;
@@ -138,7 +139,7 @@ Route::middleware('auth')->group(function (): void {
         Route::put('attendance/{attendance}/correct', [AttendanceController::class, 'correct'])->name('attendance.correct');
     });
 
-    // Kas: master akun kas + kategori pengeluaran (P6 Task 1)
+    // Kas: master akun kas + kategori pengeluaran + transaksi (P6 Task 1-2)
     Route::middleware('role:admin,manager')->group(function (): void {
         Route::get('cash/accounts', [CashAccountController::class, 'index'])->name('cash.accounts.index');
         Route::get('cash/accounts/create', [CashAccountController::class, 'create'])->name('cash.accounts.create');
@@ -152,6 +153,15 @@ Route::middleware('auth')->group(function (): void {
         Route::get('cash/categories/{expenseCategory}/edit', [ExpenseCategoryController::class, 'edit'])->name('cash.categories.edit');
         Route::put('cash/categories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])->name('cash.categories.update');
         Route::delete('cash/categories/{expenseCategory}', [ExpenseCategoryController::class, 'destroy'])->name('cash.categories.destroy');
+
+        // Rute statis kas harus di atas wildcard {cashTransaction}
+        Route::get('cash', [CashTransactionController::class, 'index'])->name('manager.cash.index');
+        Route::get('cash/create', [CashTransactionController::class, 'create'])->name('cash.transactions.create');
+        Route::post('cash', [CashTransactionController::class, 'store'])->name('cash.transactions.store');
+        Route::get('cash/{cashTransaction}', [CashTransactionController::class, 'show'])->name('cash.transactions.show');
+        Route::get('cash/{cashTransaction}/edit', [CashTransactionController::class, 'edit'])->name('cash.transactions.edit');
+        Route::put('cash/{cashTransaction}', [CashTransactionController::class, 'update'])->name('cash.transactions.update');
+        Route::delete('cash/{cashTransaction}', [CashTransactionController::class, 'destroy'])->name('cash.transactions.destroy');
     });
 
     Route::middleware('role:admin_compro')->group(function (): void {

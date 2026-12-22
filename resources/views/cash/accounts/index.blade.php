@@ -57,6 +57,9 @@
                             <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Nama</th>
                             <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Jenis</th>
                             <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Saldo Awal</th>
+                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Masuk</th>
+                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Keluar</th>
+                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Saldo Berjalan</th>
                             <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Tanggal Saldo Awal</th>
                             <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Aktif</th>
                             <th class="px-4 py-2 text-right text-sm font-medium text-gray-700 dark:text-gray-200">Aksi</th>
@@ -68,6 +71,15 @@
                                 <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $account->name }}</td>
                                 <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $account->type === 'bank' ? 'Bank' : 'Tunai' }}</td>
                                 <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">Rp {{ number_format((float) $account->opening_balance, 0, ',', '.') }}</td>
+                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">Rp {{ number_format((float) ($balances[$account->id]['masuk'] ?? 0), 0, ',', '.') }}</td>
+                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">Rp {{ number_format((float) ($balances[$account->id]['keluar'] ?? 0), 0, ',', '.') }}</td>
+                                <td class="px-4 py-2 text-sm font-medium text-gray-800 dark:text-gray-200">
+                                    @if (isset($balances[$account->id]))
+                                        Rp {{ number_format((float) $balances[$account->id]['saldo'], 0, ',', '.') }}
+                                    @else
+                                        <span class="text-gray-500">Nonaktif</span>
+                                    @endif
+                                </td>
                                 <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $account->opening_date?->format('Y-m-d') ?? '-' }}</td>
                                 <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $account->is_active ? 'Ya' : 'Tidak' }}</td>
                                 <td class="px-4 py-2 text-right">

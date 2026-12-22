@@ -266,6 +266,11 @@ return [
         'query' => fn () => CashTransaction::query()
             ->with(['account', 'expenseCategory'])
             ->when(request()->filled('status'), fn ($q) => $q->where('status', request()->string('status')->toString()))
+            ->when(request()->filled('type'), fn ($q) => $q->where('type', request()->string('type')->toString()))
+            ->when(request()->filled('cash_account_id'), fn ($q) => $q->where('cash_account_id', request()->integer('cash_account_id')))
+            ->when(request()->filled('from'), fn ($q) => $q->whereDate('date', '>=', request()->string('from')->toString()))
+            ->when(request()->filled('to'), fn ($q) => $q->whereDate('date', '<=', request()->string('to')->toString()))
+            ->when(request()->filled('q'), fn ($q) => $q->where('note', 'like', '%'.request()->string('q')->toString().'%'))
             ->orderByDesc('date')
             ->orderByDesc('id'),
     ],
