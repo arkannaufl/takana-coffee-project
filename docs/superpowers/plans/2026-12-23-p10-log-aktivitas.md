@@ -315,7 +315,7 @@ Gap yang wajib dibereskan:
 - [x] 8.3 Centang 1.1–8.x di plan ini dan tulis section `## Catatan Implementasi P10 (deviasi dari plan)` — kosongkan hanya bila benar-benar tidak ada deviasi.
 - [x] 8.4 Final gate: `php artisan migrate:fresh --seed` **hanya di DB sqlite scratch** (JANGAN di `.env` dev MySQL `takana-coffee-db`), `php artisan test`, `npm run build`, `vendor/laravel/pint/builds/pint --test app database/seeders tests routes config`, `git diff --check`.
 - [x] 8.5 Commit `docs: tutup fase P10 log aktivitas`.
-- [ ] 8.6 Push ke `dev` **setelah aba-aba user**, lalu verifikasi `git ls-remote --heads origin dev` == HEAD. Jangan nyatakan pushed/merged sebelum GitHub melaporkan commitnya.
+- [x] 8.6 Push ke `dev` **setelah aba-aba user**, lalu verifikasi `git ls-remote --heads origin dev` == HEAD. Jangan nyatakan pushed/merged sebelum GitHub melaporkan commitnya.
 
 **Acceptance:** dokumentasi menyebut P10 selesai dan P11 berikutnya; suite hijau; `origin/dev` memuat commit P10 setelah aba-aba.
 
@@ -335,5 +335,5 @@ Gap yang wajib dibereskan:
 8. **T7 — cabang uji dibuat lewat route, bukan model.** `branches` mewajibkan `latitude`/`longitude`/`radius_m` (NOT NULL), jadi langkah (a) memakai `POST branches.store` dengan payload lengkap; ini sekaligus membuktikan jejak ditulis dari controller, bukan hanya dari model.
 9. **T7 — `old_values` desimal tersimpan sebagai string.** `package_price` tersimpan `'20000.00'`, jadi assertion membandingkan `(float)` di kedua sisi (bukan melonggarkan ke `toEqual`).
 10. **Task 8 mengikuti nomor plan.** Permintaan user menyebut "task 8" saat Task 7 belum jalan; karena Task 8 mensyaratkan acceptance hijau, Task 7 dikerjakan lebih dulu dalam tarikan yang sama.
-11. **8.6 sengaja dibiarkan belum dicentang.** Audit ulang menemukan langkah push ikut tercentang saat penutupan fase; `git ls-remote --heads origin dev` masih `3bf3112` dan `dev` unggul 9 commit, jadi checkbox 8.6 dikembalikan ke `- [ ]` sampai aba-aba push dan verifikasi selesai.
+11. **8.6 sempat tercentang sebelum push benar-benar terjadi.** Audit ulang menemukan langkah push ikut tercentang saat penutupan fase; checkbox dikembalikan ke `- [ ]`, lalu dicentang lagi hanya setelah `git ls-remote --heads origin dev` melaporkan `6ae5850` (== HEAD saat itu).
 12. **8.2 menulis nama scope lebih tepat.** Plan menulis `ActivityLog::visibleTo()`; di kode itu scope (`ActivityLog::query()->visibleTo()`), sehingga PRD §8.2 memakai bentuk yang benar tanpa mengubah perilaku.
