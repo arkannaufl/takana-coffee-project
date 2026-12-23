@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use App\Enums\PurchaseDecisionAction;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use RuntimeException;
 
 class PurchaseDecision extends Model
 {
+    use LogsActivity;
+
     protected $fillable = [
         'purchase_request_id',
         'actor_id',
