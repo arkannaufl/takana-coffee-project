@@ -38,7 +38,7 @@
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ __('ui.staffDashboard.attendance.selfie') }}</p>
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('ui.staffDashboard.attendance.selfieHint') }}</p>
+                        <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">{{ __('ui.staffDashboard.attendance.selfieHint') }}</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" data-attendance-start
@@ -72,7 +72,7 @@
                     </label>
                     <input id="selfie" name="selfie" type="file" accept="image/*" capture="user" required
                            class="block w-full cursor-pointer rounded-lg border border-coffee-200 bg-white px-3 py-2.5 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-brand-500 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-                    <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                    <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400">
                         Foto dari kamera akan dilampirkan otomatis sebagai selfie.
                     </p>
                 </div>

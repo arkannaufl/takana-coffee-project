@@ -10,7 +10,7 @@
                 <x-ui.badge tone="brand">{{ $document->category->label() }}</x-ui.badge>
                 <x-ui.badge :tone="$document->is_active ? 'green' : 'gray'">{{ $document->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge>
             </div>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                 Diunggah oleh {{ $document->uploadedBy?->name ?? '-' }} · {{ $document->created_at?->format('d/m/Y H:i') ?? '-' }}
             </p>
         </div>

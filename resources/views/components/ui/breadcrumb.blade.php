@@ -15,7 +15,7 @@
                 @endif
                 <li>
                     @if (! empty($item['url']))
-                        <a href="{{ $item['url'] }}" class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400">
+                        <a href="{{ $item['url'] }}" class="inline-flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400">
                             {{ $item['label'] }}
                         </a>
                     @else

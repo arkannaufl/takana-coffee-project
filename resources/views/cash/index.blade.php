@@ -11,7 +11,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Transaksi Kas</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Transaksi manual langsung final. Draft dari penerimaan barang dikonfirmasi di halaman pengajuan.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Transaksi manual langsung final. Draft dari penerimaan barang dikonfirmasi di halaman pengajuan.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 @can('cashAccount.viewAny')
@@ -38,11 +38,11 @@
 
         <div data-card="cash-totals" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Total masuk</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Total masuk</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-green-800 dark:text-green-300">Rp {{ number_format($totals['masuk'], 0, ',', '.') }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Total keluar</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Total keluar</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-red-800 dark:text-red-300">Rp {{ number_format($totals['keluar'], 0, ',', '.') }}</p>
             </x-ui.card>
         </div>

@@ -17,7 +17,7 @@
         <div class="relative z-10 w-full max-w-md rounded-2xl border border-gray-200/80 bg-white/90 p-7 shadow-xl backdrop-blur-md sm:p-9 dark:border-gray-800 dark:bg-gray-900/92">
             <div class="mb-5 sm:mb-8">
                 <h1 class="mb-2 text-3xl font-semibold text-gray-800 dark:text-white/90">Login</h1>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Masukkan email dan kata sandi Anda untuk masuk.</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Masukkan email dan kata sandi Anda untuk masuk.</p>
             </div>
 
             <form method="POST" action="{{ route('login') }}" novalidate class="space-y-5">

@@ -7,7 +7,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Stok Cabang</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Saldo stok per cabang dari seluruh pergerakan yang tercatat.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Saldo stok per cabang dari seluruh pergerakan yang tercatat.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 @can('stock.report')
@@ -37,20 +37,20 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <x-ui.card>
                 <div data-card="stock-summary">
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Baris stok</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Baris stok</p>
                     <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90" data-summary="total">{{ $summary['total'] }}</p>
-                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Kombinasi cabang–barang</p>
+                    <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Kombinasi cabang–barang</p>
                 </div>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Stok aman</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Stok aman</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-green-700 dark:text-green-300" data-summary="aman">{{ $summary['aman'] }}</p>
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Qty di atas batas minimal</p>
+                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Qty di atas batas minimal</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Stok menipis</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Stok menipis</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-red-700 dark:text-red-300" data-summary="menipis">{{ $summary['menipis'] }}</p>
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Perlu pengadaan atau transfer</p>
+                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Perlu pengadaan atau transfer</p>
             </x-ui.card>
         </div>
 
@@ -72,7 +72,7 @@
                         <input type="hidden" name="low" value="1">
                     @endif
                     <label class="flex flex-col gap-1.5">
-                        <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Cabang</span>
+                        <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
                         <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                             <option value="">Semua cabang</option>
                             @foreach ($branches as $branch)
@@ -81,7 +81,7 @@
                         </select>
                     </label>
                     <label class="flex flex-col gap-1.5 sm:col-span-2">
-                        <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Cari barang</span>
+                        <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cari barang</span>
                         <input name="q" type="text" value="{{ request('q') }}" placeholder="Nama barang"
                                class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                     </label>
@@ -107,7 +107,7 @@
                             <td class="table-td">{{ $row->branch_name }}</td>
                             <td class="table-td">
                                 <p class="font-medium text-gray-800 dark:text-white/90">{{ $row->item_name }}</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">{{ $row->item_unit }}</p>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">{{ $row->item_unit }}</p>
                             </td>
                             <td class="table-td table-num tabular-nums">{{ number_format($qty, 3, ',', '.') }}</td>
                             <td class="table-td table-num tabular-nums">{{ number_format($min, 3, ',', '.') }}</td>
@@ -136,7 +136,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90">Penyesuaian stok</h2>
-                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Alasan wajib diisi minimal 10 karakter.</p>
+                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Alasan wajib diisi minimal 10 karakter.</p>
                         </div>
                         <button type="button" x-on:click="open = false" class="text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400">Tutup</button>
                     </div>

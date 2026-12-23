@@ -14,7 +14,7 @@
             <div>
                 <p class="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-brand-300">{{ $typeLabel[$leaveRequest->type->value] ?? ucfirst($leaveRequest->type->value) }}</p>
                 <h1 class="mt-1 text-lg font-semibold text-gray-800 dark:text-white/90">{{ $leaveRequest->user->name }}</h1>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                     Diajukan {{ $leaveRequest->created_at?->format('d/m/Y H:i') ?? '—' }}
                     @if ($leaveRequest->decider)
                         · diputuskan {{ $leaveRequest->decided_at?->format('d/m/Y H:i') }} oleh {{ $leaveRequest->decider->name }}
@@ -32,7 +32,7 @@
                     <p class="text-lg font-semibold text-gray-800 dark:text-white/90">
                         {{ $leaveRequest->start_date->format('d/m/Y') }} – {{ $leaveRequest->end_date->format('d/m/Y') }}
                     </p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ $leaveRequest->days_count }} hari</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ $leaveRequest->days_count }} hari</p>
                     @if ($leaveRequest->is_beyond_balance)
                         <p class="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
                             Melebihi saldo cuti
@@ -44,11 +44,11 @@
             <x-ui.card title="Dampak saldo cuti">
                 <div data-card="leave-balance-delta" class="space-y-2">
                     <div class="flex items-baseline justify-between gap-3">
-                        <span class="text-sm text-gray-500 dark:text-gray-400">Saldo sebelum</span>
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Saldo sebelum</span>
                         <span class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ $balanceBefore }} hari terpakai</span>
                     </div>
                     <div class="flex items-baseline justify-between gap-3">
-                        <span class="text-sm text-gray-500 dark:text-gray-400">Saldo sesudah</span>
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Saldo sesudah</span>
                         <span class="text-sm font-semibold text-brand-700 dark:text-brand-300">{{ $balanceAfter }} hari terpakai</span>
                     </div>
                 </div>
@@ -68,7 +68,7 @@
 
             @if ($leaveRequest->decision_note)
                 <div class="mt-4 rounded-xl border border-coffee-200 bg-coffee-50 p-4 dark:border-gray-700 dark:bg-gray-900">
-                    <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Catatan keputusan</p>
+                    <p class="text-xs font-medium text-gray-600 dark:text-gray-400">Catatan keputusan</p>
                     <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ $leaveRequest->decision_note }}</p>
                 </div>
             @endif

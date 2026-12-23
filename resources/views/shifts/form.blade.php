@@ -6,7 +6,7 @@
     <section class="max-w-3xl space-y-6">
         <div class="rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:p-6">
             <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ $shift->exists ? 'Ubah' : 'Tambah' }} Shift</h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Tandai lewat tengah malam bila jam selesai lebih kecil dari jam mulai.</p>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Tandai lewat tengah malam bila jam selesai lebih kecil dari jam mulai.</p>
         </div>
 
         @if ($errors->any())

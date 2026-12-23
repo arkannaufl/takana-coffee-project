@@ -12,7 +12,7 @@
             <div>
                 <p class="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-brand-300">Transaksi kas</p>
                 <h1 class="mt-1 text-lg font-semibold text-gray-800 dark:text-white/90">Detail Transaksi Kas</h1>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                     {{ $transaction->date?->format('Y-m-d') }} · {{ $transaction->account?->name ?? '—' }}
                 </p>
             </div>
@@ -40,49 +40,49 @@
         <x-ui.card>
             <dl data-card="cash-detail" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Tanggal</dt>
+                    <dt class="text-xs font-medium text-gray-600 dark:text-gray-400">Tanggal</dt>
                     <dd class="mt-1 text-sm text-gray-800 dark:text-gray-200">{{ $transaction->date?->format('Y-m-d') }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Jenis</dt>
+                    <dt class="text-xs font-medium text-gray-600 dark:text-gray-400">Jenis</dt>
                     <dd class="mt-1 text-sm text-gray-800 dark:text-gray-200">{{ $transaction->type->label() }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Akun</dt>
+                    <dt class="text-xs font-medium text-gray-600 dark:text-gray-400">Akun</dt>
                     <dd class="mt-1 text-sm text-gray-800 dark:text-gray-200">{{ $transaction->account?->name ?? '-' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Kategori</dt>
+                    <dt class="text-xs font-medium text-gray-600 dark:text-gray-400">Kategori</dt>
                     <dd class="mt-1 text-sm text-gray-800 dark:text-gray-200">{{ $transaction->expenseCategory?->name ?? '-' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Nominal</dt>
+                    <dt class="text-xs font-medium text-gray-600 dark:text-gray-400">Nominal</dt>
                     <dd class="mt-1 text-base font-semibold tabular-nums text-gray-800 dark:text-white/90">Rp {{ number_format((float) $transaction->amount, 0, ',', '.') }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Status</dt>
+                    <dt class="text-xs font-medium text-gray-600 dark:text-gray-400">Status</dt>
                     <dd class="mt-1 text-sm text-gray-800 dark:text-gray-200">{{ $transaction->status->label() }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Dicatat oleh</dt>
+                    <dt class="text-xs font-medium text-gray-600 dark:text-gray-400">Dicatat oleh</dt>
                     <dd class="mt-1 text-sm text-gray-800 dark:text-gray-200">{{ $transaction->creator?->name ?? '-' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Dikonfirmasi oleh</dt>
+                    <dt class="text-xs font-medium text-gray-600 dark:text-gray-400">Dikonfirmasi oleh</dt>
                     <dd class="mt-1 text-sm text-gray-800 dark:text-gray-200">
                         {{ $transaction->confirmer?->name ?? '-' }}
                         @if ($transaction->confirmed_at)
-                            <span class="text-gray-500 dark:text-gray-400">({{ $transaction->confirmed_at->format('Y-m-d H:i') }})</span>
+                            <span class="text-gray-600 dark:text-gray-400">({{ $transaction->confirmed_at->format('Y-m-d H:i') }})</span>
                         @endif
                     </dd>
                 </div>
                 <div class="sm:col-span-2">
-                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Catatan</dt>
+                    <dt class="text-xs font-medium text-gray-600 dark:text-gray-400">Catatan</dt>
                     <dd class="mt-1 text-sm text-gray-800 dark:text-gray-200">{{ $transaction->note ?? '-' }}</dd>
                 </div>
                 @if ($transaction->source_type)
                     <div class="sm:col-span-2">
-                        <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Sumber</dt>
+                        <dt class="text-xs font-medium text-gray-600 dark:text-gray-400">Sumber</dt>
                         <dd class="mt-1 text-sm text-gray-800 dark:text-gray-200">{{ class_basename($transaction->source_type) }} #{{ $transaction->source_id }}</dd>
                     </div>
                 @endif

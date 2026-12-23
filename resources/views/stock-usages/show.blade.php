@@ -8,7 +8,7 @@
             <div>
                 <p class="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-brand-300">Pemakaian stok</p>
                 <h1 class="mt-1 text-lg font-semibold text-gray-800 dark:text-white/90">{{ $usage->code }}</h1>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                     {{ $usage->usage_date->format('d/m/Y') }} · {{ $usage->branch?->name ?? 'Tanpa cabang' }} · dicatat oleh {{ $usage->submitter?->name ?? '—' }}
                 </p>
             </div>
@@ -17,15 +17,15 @@
 
         <div data-card="usage-summary" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Baris barang</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Baris barang</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">{{ $usage->items->count() }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Total nilai</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Total nilai</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">Rp {{ number_format($usage->totalValue(), 0, ',', '.') }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Cabang</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Cabang</p>
                 <p class="mt-3 text-sm font-semibold text-gray-800 dark:text-white/90">{{ $usage->branch?->name ?? '—' }}</p>
             </x-ui.card>
         </div>
@@ -42,7 +42,7 @@
                     <tr>
                         <td class="table-td">
                             <p class="font-medium text-gray-800 dark:text-white/90">{{ $row->item?->name ?? '—' }}</p>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ $row->item?->unit->label() }}</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400">{{ $row->item?->unit->label() }}</p>
                         </td>
                         <td class="table-td table-num tabular-nums">{{ rtrim(rtrim(number_format((float) $row->qty, 3, ',', '.'), '0'), ',') }}</td>
                         <td class="table-td table-num tabular-nums">Rp {{ number_format((float) $row->unit_cost, 0, ',', '.') }}</td>
@@ -52,7 +52,7 @@
             </x-ui.table>
 
             <div class="flex items-center justify-between border-t border-coffee-200 p-5 dark:border-gray-800">
-                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total</p>
+                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total</p>
                 <p class="text-lg font-semibold tabular-nums text-gray-800 dark:text-white/90">Rp {{ number_format($usage->totalValue(), 0, ',', '.') }}</p>
             </div>
         </x-ui.card>

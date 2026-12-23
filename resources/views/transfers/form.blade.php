@@ -6,7 +6,7 @@
     <section class="max-w-3xl space-y-6">
         <div class="rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:p-6">
             <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Buat Transfer Stok</h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Stok berpindah setelah transfer disetujui dan diterima cabang tujuan.</p>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Stok berpindah setelah transfer disetujui dan diterima cabang tujuan.</p>
         </div>
 
         @if ($errors->any())
@@ -33,7 +33,7 @@
                 </div>
 
                 <div class="space-y-3">
-                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Baris barang</p>
+                    <p class="text-xs font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">Baris barang</p>
 
                     <template x-for="(row, index) in rows" :key="index">
                         <div class="grid grid-cols-1 gap-3 rounded-xl border border-coffee-200 p-3 dark:border-gray-700 sm:grid-cols-12 sm:items-end">

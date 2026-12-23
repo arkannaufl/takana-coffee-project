@@ -21,7 +21,7 @@
             <div>
                 <p class="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-brand-300">{{ today()->translatedFormat('l, d F Y') }}</p>
                 <h1 class="mt-1 text-2xl font-semibold tracking-tight text-gray-800 dark:text-white/90">Dashboard Staf</h1>
-                <p class="mt-2 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-2 max-w-2xl text-sm text-gray-600 dark:text-gray-400">
                     {{ $greeting }}, {{ str(auth()->user()->name)->before(' ') }}.
                     @if ($schedule?->shift)
                         Shift {{ $schedule->shift->name }} {{ substr($schedule->shift->start_time, 0, 5) }}–{{ substr($schedule->shift->end_time, 0, 5) }} di {{ $schedule->branch?->name }}.
@@ -38,14 +38,14 @@
                 <div data-card="today-shift">
                     @if ($schedule?->shift)
                         <p class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ $schedule->shift->name }}</p>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                             {{ substr($schedule->shift->start_time, 0, 5) }}–{{ substr($schedule->shift->end_time, 0, 5) }}
                         </p>
                         <p class="mt-3 inline-flex items-center gap-2 rounded-full bg-coffee-200 px-3 py-1 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                             {{ $schedule->branch?->name }}
                         </p>
                     @else
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada jadwal shift untuk hari ini.</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Belum ada jadwal shift untuk hari ini.</p>
                     @endif
                 </div>
             </x-ui.card>
@@ -55,11 +55,11 @@
                     <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium {{ $badgeClass }}">{{ $badgeLabel }}</span>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Masuk</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400">Masuk</p>
                             <p class="mt-1 text-sm font-semibold text-gray-800 dark:text-white/90">{{ $attendance?->check_in_at?->format('H:i') ?? '—' }}</p>
                         </div>
                         <div>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Keluar</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400">Keluar</p>
                             <p class="mt-1 text-sm font-semibold text-gray-800 dark:text-white/90">{{ $attendance?->check_out_at?->format('H:i') ?? '—' }}</p>
                         </div>
                     </div>
@@ -70,9 +70,9 @@
                 <div data-card="leave-balance">
                     @if ($remainingDays !== null)
                         <p class="text-title-sm font-semibold text-brand-700 dark:text-brand-300">{{ $remainingDays }} hari</p>
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">dari kuota {{ $quotaDays }} hari</p>
+                        <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">dari kuota {{ $quotaDays }} hari</p>
                     @else
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Saldo cuti belum ditetapkan.</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Saldo cuti belum ditetapkan.</p>
                     @endif
 
                     @if ($pendingLeave)

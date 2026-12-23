@@ -25,19 +25,19 @@
                     <x-ui.avatar :name="auth()->user()->name" :path="auth()->user()->avatar_path" size="size-20 sm:size-24" />
                     <div class="grid flex-1 grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                         <div>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">Nama</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Nama</p>
                             <p class="mt-2 text-sm font-medium text-gray-800 dark:text-white/90">{{ auth()->user()->name ?: 'Tidak tersedia' }}</p>
                         </div>
                         <div>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">Alamat Email</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Alamat Email</p>
                             <p class="mt-2 text-sm font-medium text-gray-800 dark:text-white/90">{{ auth()->user()->email }}</p>
                         </div>
                         <div>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">Nomor Telepon</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Nomor Telepon</p>
                             <p class="mt-2 text-sm font-medium text-gray-800 dark:text-white/90">{{ auth()->user()->phone }}</p>
                         </div>
                         <div>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">ID Pegawai</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">ID Pegawai</p>
                             <p class="mt-2 text-sm font-medium text-gray-800 dark:text-white/90">{{ auth()->user()->employee_id ?: 'Tidak tersedia' }}</p>
                         </div>
                     </div>
@@ -49,7 +49,7 @@
                 <div class="mt-1 flex flex-col justify-between gap-4 py-4 first:pt-0 sm:flex-row sm:items-center">
                     <div>
                         <h4 class="mb-1 text-base font-medium text-gray-800 dark:text-white/90">Ubah Kata Sandi</h4>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Perbarui kata sandi untuk menjaga keamanan akun Anda.</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Perbarui kata sandi untuk menjaga keamanan akun Anda.</p>
                     </div>
                     <button type="button" data-password-modal-open class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50">
                         <svg class="size-5" viewBox="0 0 21 21" fill="none" aria-hidden="true">
@@ -65,7 +65,7 @@
                 <div class="mt-1 flex flex-col justify-between gap-4 py-4 first:pt-0 sm:flex-row sm:items-center">
                     <div>
                         <h4 class="mb-1 text-base font-medium text-gray-800 dark:text-white/90">Keluar dari Semua Perangkat</h4>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Keluar dari semua sesi aktif pada akun ini.</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Keluar dari semua sesi aktif pada akun ini.</p>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -94,7 +94,7 @@
                             </label>
                             <input id="profile-avatar-file-input" name="avatar" type="file" accept="image/png,image/jpeg,image/webp" class="hidden">
                         </div>
-                        <div class="flex flex-col gap-1 text-sm text-gray-500 dark:text-gray-400">
+                        <div class="flex flex-col gap-1 text-sm text-gray-600 dark:text-gray-400">
                             <p>Unggah gambar berbentuk persegi (200×200 piksel).</p>
                             <p>Format yang didukung: JPEG atau PNG.</p>
                         </div>

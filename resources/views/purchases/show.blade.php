@@ -20,7 +20,7 @@
             <div>
                 <p class="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-brand-300">Pengajuan pembelian</p>
                 <h1 class="mt-1 text-lg font-semibold text-gray-800 dark:text-white/90">{{ $purchase->code }}</h1>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                     {{ $purchase->branch?->name ?? 'Tanpa cabang' }} · diajukan {{ $purchase->requester?->name ?? '—' }}
                     @if ($purchase->submitted_at)
                         pada {{ $purchase->submitted_at->format('d/m/Y H:i') }}
@@ -41,15 +41,15 @@
 
         <div data-card="purchase-summary" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Total diajukan</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Total diajukan</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">Rp {{ number_format((float) $purchase->total_requested, 0, ',', '.') }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Total disetujui</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Total disetujui</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-green-700 dark:text-green-300">Rp {{ number_format((float) $purchase->total_approved, 0, ',', '.') }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Baris barang</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Baris barang</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">{{ $purchase->items->count() }}</p>
             </x-ui.card>
         </div>
@@ -67,7 +67,7 @@
                         <tr>
                             <td class="table-td">
                                 <p class="font-medium text-gray-800 dark:text-white/90">{{ $row->item?->name ?? '—' }}</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">{{ $row->item?->unit->label() }}</p>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">{{ $row->item?->unit->label() }}</p>
                             </td>
                             <td class="table-td table-num tabular-nums">{{ number_format((float) $row->qty_requested, 3, ',', '.') }}</td>
                             <td class="table-td table-num tabular-nums">{{ number_format((float) $row->qty_approved, 3, ',', '.') }}</td>
@@ -80,11 +80,11 @@
 
             <div class="divide-y divide-coffee-200 border-t border-coffee-200 dark:divide-gray-800 dark:border-gray-800">
                 <div class="flex items-center justify-between px-5 py-3 sm:px-6">
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total diajukan</p>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total diajukan</p>
                     <p class="text-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">Rp {{ number_format((float) $purchase->total_requested, 0, ',', '.') }}</p>
                 </div>
                 <div class="flex items-center justify-between px-5 py-3 sm:px-6">
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total disetujui</p>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total disetujui</p>
                     <p class="text-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">Rp {{ number_format((float) $purchase->total_approved, 0, ',', '.') }}</p>
                 </div>
             </div>
@@ -102,7 +102,7 @@
             @if ($purchase->cashTransaction)
                 <x-ui.card title="Draft kas">
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Draft belum dihitung sebagai kas final; konfirmasi dilakukan manager keuangan.</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Draft belum dihitung sebagai kas final; konfirmasi dilakukan manager keuangan.</p>
                         <div class="flex flex-wrap items-center gap-2">
                             @can('cash.confirm')
                                 <x-ui.btn :href="route('cash.drafts.index')" variant="secondary">Konfirmasi draft</x-ui.btn>
@@ -113,19 +113,19 @@
 
                     <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         <div>
-                            <dt class="text-xs text-gray-500 dark:text-gray-400">Akun</dt>
+                            <dt class="text-xs text-gray-600 dark:text-gray-400">Akun</dt>
                             <dd class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90">{{ $purchase->cashTransaction->account?->name ?? '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs text-gray-500 dark:text-gray-400">Kategori</dt>
+                            <dt class="text-xs text-gray-600 dark:text-gray-400">Kategori</dt>
                             <dd class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90">{{ $purchase->cashTransaction->expenseCategory?->name ?? '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs text-gray-500 dark:text-gray-400">Status</dt>
+                            <dt class="text-xs text-gray-600 dark:text-gray-400">Status</dt>
                             <dd class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90">{{ $purchase->cashTransaction->status->label() }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs text-gray-500 dark:text-gray-400">Jumlah</dt>
+                            <dt class="text-xs text-gray-600 dark:text-gray-400">Jumlah</dt>
                             <dd class="mt-1 text-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">Rp {{ number_format((float) $purchase->cashTransaction->amount, 0, ',', '.') }}</dd>
                         </div>
                     </dl>
@@ -140,7 +140,7 @@
                         <li class="px-5 py-4 sm:px-6">
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <p class="text-sm font-medium text-gray-800 dark:text-white/90">{{ $decision->action->label() }}</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">
+                                <p class="text-xs text-gray-600 dark:text-gray-400">
                                     {{ $decision->actor?->name ?? '—' }} · {{ $decision->created_at?->format('d/m/Y H:i') }}
                                 </p>
                                 <p class="ms-auto text-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">Rp {{ number_format((float) $decision->amount_approved, 0, ',', '.') }}</p>
@@ -157,7 +157,7 @@
         @if ($purchase->status === \App\Enums\PurchaseStatus::Menunggu && auth()->user()->can('decide', $purchase))
             <div data-decision-panel class="rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:p-6">
                 <h2 class="text-base font-semibold text-gray-800 dark:text-white/90">Putuskan Pengajuan</h2>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Catatan wajib bila tidak disetujui penuh.</p>
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Catatan wajib bila tidak disetujui penuh.</p>
 
                 @if ($errors->any())
                     <div class="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
@@ -198,7 +198,7 @@
                                     {{ $row->item?->name ?? '—' }} · diajukan {{ number_format((float) $row->qty_requested, 3, ',', '.') }}
                                 </p>
                                 <div>
-                                    <label class="mb-1.5 block text-xs text-gray-500 dark:text-gray-400" for="qty-{{ $row->id }}">Disetujui</label>
+                                    <label class="mb-1.5 block text-xs text-gray-600 dark:text-gray-400" for="qty-{{ $row->id }}">Disetujui</label>
                                     <input type="hidden" name="items[{{ $index }}][id]" value="{{ $row->id }}">
                                     <input id="qty-{{ $row->id }}" name="items[{{ $index }}][qty_approved]" type="number" step="0.001" min="0"
                                            max="{{ (float) $row->qty_requested }}" value="{{ old("items.{$index}.qty_approved", (float) $row->qty_approved) }}"

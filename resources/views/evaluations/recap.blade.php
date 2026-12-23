@@ -7,7 +7,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-start sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Rekap Penilaian Karyawan</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Hanya admin dan manager operasional. Karyawan yang dinilai tidak dapat melihat skornya.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Hanya admin dan manager operasional. Karyawan yang dinilai tidak dapat melihat skornya.</p>
             </div>
             @can('evaluation.report')
                 <x-ui.btn :href="route('exports.download', ['subject' => 'evaluations']).(request()->getQueryString() ? '?'.request()->getQueryString() : '')" variant="secondary">
@@ -18,15 +18,15 @@
 
         <div data-card="evaluation-summary" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Penilaian di halaman ini</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Penilaian di halaman ini</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">{{ $summary['count'] }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Rata-rata halaman ini</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Rata-rata halaman ini</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">{{ number_format($summary['average'], 2) }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Total penilaian</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Total penilaian</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">{{ $summary['total'] }}</p>
             </x-ui.card>
         </div>

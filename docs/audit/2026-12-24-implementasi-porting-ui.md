@@ -392,9 +392,19 @@ Definisi selesai: untuk 24 halaman produk, screenshot 1280 & 390 tidak menunjukk
 | 2026-12-24 | U2-3..U2-4 dashboard staf & admin: kartu harian, tren presensi SVG | `81a1b36` | `StaffDashboardUiTest` 3 + `AdminDashboardUiTest` 2; suite penuh 647 (646 pass, 1 skip) |
 | 2026-12-24 | U5-1..U5-6 cuti: daftar, form, detail, antrean, saldo, rekap | `5554e27` | `LeavesUiTest` 7 test; suite cuti 70 / 341 assertion; 390 px tiga halaman |
 | 2026-12-24 | U6-1..U6-5 stok & pemakaian: ringkasan, tab, modal, pergerakan, pemakaian | `cafff13` | `StockUiTest` 4 + `StockUsageUiTest` 3; suite penuh 661 (660 pass, 1 skip) |
+| 2026-12-24 | U7-1..U7-5 pengadaan & transfer: metrik, tab status, detail keputusan, penerimaan, tukar cabang | `4df4048` | `PurchasesUiTest` 5 + `TransfersUiTest` 3; suite Purchase|Transfer 55 / 294 assertion; tabel 862 px = wrapper 862 px |
+| 2026-12-24 | U8-1..U8-6 kas & laporan: transaksi, form/detail, draft, arus kas, laba rugi, audit, akun, kategori | `393b239` | `CashUiTest` 4; suite kas 124 / 716 assertion |
+| 2026-12-24 | U9-1..U9-3 penilaian: form skor 1–5, daftar, rekap kartu, detail | `4a0382b` | `EvaluationUiTest` 3; suite Evaluation|P8 47 / 246 assertion; state terpilih diverifikasi lewat klik radio |
+| 2026-12-24 | U10-1..U10-4 jadwal, shift, tukar shift, uji 390 px | `ca3b72f` | `ScheduleUiTest` 4; suite Schedule|Shift|Attendance 92 / 343 assertion; tabel 390 px 316 = 316 |
+| 2026-12-24 | U11-1..U11-3 SOP, log aktivitas, profil + sapu `bg-brand-300` | `56b042e` | `ActivityUiTest` 3; suite Activity|Profile|Sop 111; suite penuh 683 (682 pass, 1 skip) |
+| 2026-12-24 | U12-1..U12-3 sapu bersih, paritas 24 halaman, PRD §8.1 + panduan halaman baru | (U12) | `docs/audit/parity/` 48 screenshot, `overflow.json` 0 meluber; `grep bg-brand-300` (non-dark) = 0; `grep localStorage` = 0 |
 
 Catatan deviasi:
 - U0-1 dan U0-2 digabung satu commit karena satu berkas (`app.css`); build asset juga ikut satu commit agar manifest konsisten.
 - `@custom-variant dark` memakai `&:is(.dark *)` sesuai demo (bukan `:where`).
 - Breadcrumb dirender layout untuk semua halaman (bukan menyunting 71 view) — label diambil dari `@section('title')` tanpa akhiran " | Takana …".
 - Sidebar memakai elemen `<details>` untuk grup (bukan Alpine `x-show`) supaya tetap jalan tanpa JS; `nav-group` merotasi panah saat terbuka.
+- `x-ui.table` menerima header array dengan `mobile => false` agar kolom bisa disembunyikan konsisten antara `thead` dan `tbody` (dipakai jadwal & log aktivitas).
+- Breadcrumb men-decode judul halaman sekali (`html_entity_decode`) karena `yieldContent` sudah ter-escape; tanpa ini teks `SOP & Resep` tampil `&amp;amp;`.
+- Warna teks sekunder dinaikkan `text-gray-500` → `text-gray-600` di 62 view agar kontras AA di atas latar `coffee-100`.
+- Formula skor penilaian memakai radio 44 px + `has-[:checked]` (bukan Alpine) supaya tetap jalan tanpa JS.

@@ -7,7 +7,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Draft Kas Penerimaan Barang</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Draft belum memengaruhi saldo maupun laporan. Konfirmasi membuatnya final dan permanen.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Draft belum memengaruhi saldo maupun laporan. Konfirmasi membuatnya final dan permanen.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 @can('cash.viewAny')
@@ -53,7 +53,7 @@
                             <td class="table-td whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-2">
                                     @cannot('cash.confirm')
-                                        <span class="text-sm text-gray-500 dark:text-gray-400">Hanya lihat</span>
+                                        <span class="text-sm text-gray-600 dark:text-gray-400">Hanya lihat</span>
                                     @endcannot
                                     @can('cash.confirm')
                                         <form method="POST" action="{{ route('cash.drafts.confirm', $draft) }}">

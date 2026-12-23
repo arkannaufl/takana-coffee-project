@@ -11,7 +11,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Persetujuan Cuti & Izin</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Pengajuan berstatus menunggu. Buka detail untuk menyetujui atau menolak.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Pengajuan berstatus menunggu. Buka detail untuk menyetujui atau menolak.</p>
             </div>
             <div class="inline-flex w-fit items-center gap-2 rounded-full bg-coffee-200 px-3 py-1.5 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                 <span class="size-2 rounded-full bg-amber-500" aria-hidden="true"></span>
@@ -23,7 +23,7 @@
             <form method="GET" action="{{ route('leaves.approvals') }}" data-filter="leave-queue"
                   class="grid grid-cols-1 gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 lg:grid-cols-3 lg:items-end">
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Jenis</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Jenis</span>
                     <select name="type" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <option value="">Semua jenis</option>
                         @foreach ($typeLabel as $value => $label)
@@ -33,7 +33,7 @@
                 </label>
 
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Cabang</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
                     <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <option value="">Semua cabang</option>
                         @foreach ($branches as $branch)
@@ -60,7 +60,7 @@
                         <tr>
                             <td class="table-td">
                                 <p class="font-medium text-gray-800 dark:text-white/90">{{ $leaveRequest->user->name }}</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">{{ $leaveRequest->user->branch?->name ?? 'Tanpa cabang' }}</p>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">{{ $leaveRequest->user->branch?->name ?? 'Tanpa cabang' }}</p>
                             </td>
                             <td class="table-td">{{ $typeLabel[$leaveRequest->type->value] ?? ucfirst($leaveRequest->type->value) }}</td>
                             <td class="table-td whitespace-nowrap">{{ $leaveRequest->start_date->format('d/m/Y') }} – {{ $leaveRequest->end_date->format('d/m/Y') }}</td>

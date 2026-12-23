@@ -7,7 +7,7 @@
         <div class="rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:p-6">
             <p class="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-brand-300">Terima Barang</p>
             <h1 class="mt-1 text-lg font-semibold text-gray-800 dark:text-white/90">{{ $purchase->code }}</h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                 {{ $purchase->branch?->name ?? 'Tanpa cabang' }} · disetujui Rp {{ number_format((float) $purchase->total_approved, 0, ',', '.') }}
             </p>
         </div>
@@ -39,7 +39,7 @@
                             <tr>
                                 <td class="table-td">
                                     <p class="font-medium text-gray-800 dark:text-white/90">{{ $row->item?->name ?? '—' }}</p>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ $row->item?->unit->label() }}</p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400">{{ $row->item?->unit->label() }}</p>
                                 </td>
                                 <td class="table-td table-num tabular-nums">{{ number_format((float) $row->qty_approved, 3, ',', '.') }}</td>
                                 <td class="table-td">
@@ -61,14 +61,14 @@
                         <input id="foto_barang" name="foto_barang[]" type="file" accept="image/*" multiple
                                class="h-11 w-full rounded-lg border border-coffee-200 bg-coffee-50 px-3 py-2 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <p class="mt-1 text-xs font-medium text-gray-700 dark:text-gray-300" data-file-name="foto_barang">Belum ada file dipilih</p>
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Boleh lebih dari satu. JPG/PNG/WEBP, maks 8 MB per file.</p>
+                        <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Boleh lebih dari satu. JPG/PNG/WEBP, maks 8 MB per file.</p>
                     </div>
                     <div>
                         <label for="nota" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Nota</label>
                         <input id="nota" name="nota[]" type="file" accept="image/*" multiple
                                class="h-11 w-full rounded-lg border border-coffee-200 bg-coffee-50 px-3 py-2 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <p class="mt-1 text-xs font-medium text-gray-700 dark:text-gray-300" data-file-name="nota">Belum ada file dipilih</p>
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Minimal salah satu bukti wajib dilampirkan.</p>
+                        <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Minimal salah satu bukti wajib dilampirkan.</p>
                     </div>
                 </div>
 

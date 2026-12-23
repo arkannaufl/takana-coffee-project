@@ -12,33 +12,33 @@
         <div class="rounded-2xl border border-coffee-200 bg-coffee-100 p-6 dark:border-coffee-800 dark:bg-coffee-card sm:p-7">
             <p class="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-brand-300">Administrator</p>
             <h1 class="mt-1 text-2xl font-semibold tracking-tight text-gray-800 dark:text-white/90">Dashboard Admin</h1>
-            <p class="mt-2 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Ringkasan pengguna, cabang, dan kegiatan operasional harian.</p>
+            <p class="mt-2 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Ringkasan pengguna, cabang, dan kegiatan operasional harian.</p>
         </div>
 
         <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan sistem">
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Pengguna</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Pengguna</p>
                 <p class="mt-3 text-title-sm font-semibold text-gray-800 dark:text-white/90" data-metric="users">{{ number_format($userCount, 0, ',', '.') }}</p>
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $adminCount }} admin · {{ $managerCount }} manager · {{ $staffCount }} staf</p>
+                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">{{ $adminCount }} admin · {{ $managerCount }} manager · {{ $staffCount }} staf</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Cabang aktif</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Cabang aktif</p>
                 <p class="mt-3 text-title-sm font-semibold text-brand-700 dark:text-brand-300" data-metric="branches">{{ $branchCount }}</p>
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Cabang yang bisa dipakai operasional</p>
+                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Cabang yang bisa dipakai operasional</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Presensi hari ini</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Presensi hari ini</p>
                 <p class="mt-3 text-title-sm font-semibold text-green-700 dark:text-green-300" data-metric="attendance-today">{{ $attendanceToday }}</p>
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Baris presensi yang tercatat hari ini</p>
+                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Baris presensi yang tercatat hari ini</p>
             </x-ui.card>
             @if ($cashToday !== null)
                 <x-ui.card>
-                    <p class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                    <p class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                         Kas hari ini
                         <span class="rounded-full bg-coffee-200 px-2 py-0.5 text-[10px] font-medium uppercase text-gray-600 dark:bg-gray-800 dark:text-gray-300">read-only</span>
                     </p>
                     <p class="mt-3 text-title-sm font-semibold text-gray-800 dark:text-white/90">Rp {{ number_format((float) $cashToday['saldo'], 0, ',', '.') }}</p>
-                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Saldo seluruh akun aktif · hari ini masuk Rp {{ number_format((float) $cashToday['masuk'], 0, ',', '.') }}, keluar Rp {{ number_format((float) $cashToday['keluar'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Saldo seluruh akun aktif · hari ini masuk Rp {{ number_format((float) $cashToday['masuk'], 0, ',', '.') }}, keluar Rp {{ number_format((float) $cashToday['keluar'], 0, ',', '.') }}</p>
                 </x-ui.card>
             @endif
         </section>
@@ -63,12 +63,12 @@
                                           class="fill-brand-400 dark:fill-brand-300" rx="2" />
                                 </svg>
                             </div>
-                            <span class="text-[11px] text-gray-500 dark:text-gray-400">{{ $point['label'] }}</span>
+                            <span class="text-[11px] text-gray-600 dark:text-gray-400">{{ $point['label'] }}</span>
                         </div>
                     @endforeach
                 </div>
                 @if ($trendTotal === 0)
-                    <p class="mt-4 text-sm text-gray-500 dark:text-gray-400" data-chart-empty="true">Belum ada presensi tercatat dalam tujuh hari terakhir.</p>
+                    <p class="mt-4 text-sm text-gray-600 dark:text-gray-400" data-chart-empty="true">Belum ada presensi tercatat dalam tujuh hari terakhir.</p>
                 @endif
             </x-ui.card>
 

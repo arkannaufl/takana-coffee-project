@@ -24,7 +24,7 @@
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ __('ui.staffDashboard.attendance.selfie') }}</p>
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('ui.staffDashboard.attendance.selfieHint') }}</p>
+                        <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">{{ __('ui.staffDashboard.attendance.selfieHint') }}</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" data-attendance-start

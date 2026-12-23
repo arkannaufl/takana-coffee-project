@@ -16,7 +16,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Arus Kas Harian</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Hanya transaksi final. Draft penerimaan barang belum masuk laporan.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Hanya transaksi final. Draft penerimaan barang belum masuk laporan.</p>
             </div>
             <x-ui.btn :href="route('exports.download', $exportQuery)" variant="secondary">Export XLSX</x-ui.btn>
         </div>

@@ -18,7 +18,7 @@
 @if ($last > 1)
     <nav {{ $attributes->merge(['class' => 'flex flex-wrap items-center justify-between gap-3']) }}
          aria-label="Navigasi halaman">
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-gray-600 dark:text-gray-400">
             Menampilkan {{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} dari {{ $paginator->total() }} data
         </p>
 

@@ -6,7 +6,7 @@
     <section class="max-w-3xl space-y-6">
         <div class="rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:p-6">
             <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ $category->exists ? 'Ubah' : 'Tambah' }} Kategori Pengeluaran</h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Kode kategori dipakai pada rekap laporan, jadi harus unik.</p>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Kode kategori dipakai pada rekap laporan, jadi harus unik.</p>
         </div>
 
         @if ($category->exists && $category->is_system)

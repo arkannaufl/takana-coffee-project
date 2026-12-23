@@ -28,7 +28,7 @@
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ __('ui.staffDashboard.attendance.title') }}</h2>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                 {{ ui_text('staffDashboard.attendance.description', ['branch' => $branch?->name ?? '—']) }}
             </p>
         </div>
@@ -39,15 +39,15 @@
 
     <div class="mt-5 grid gap-3 rounded-xl border border-coffee-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:grid-cols-3">
         <div>
-            <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('ui.staffDashboard.attendance.branch') }}</p>
+            <p class="text-xs text-gray-600 dark:text-gray-400">{{ __('ui.staffDashboard.attendance.branch') }}</p>
             <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90">{{ $branch?->name ?? '—' }}</p>
         </div>
         <div>
-            <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('ui.staffDashboard.attendance.shift') }}</p>
+            <p class="text-xs text-gray-600 dark:text-gray-400">{{ __('ui.staffDashboard.attendance.shift') }}</p>
             <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90">{{ $shiftText }}</p>
         </div>
         <div>
-            <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('ui.staffDashboard.attendance.recordedTime') }}</p>
+            <p class="text-xs text-gray-600 dark:text-gray-400">{{ __('ui.staffDashboard.attendance.recordedTime') }}</p>
             <p class="mt-1 text-sm font-medium tabular-nums text-gray-800 dark:text-white/90">{{ $recorded }}</p>
         </div>
     </div>
@@ -76,7 +76,7 @@
                 <p class="text-sm font-medium text-gray-800 dark:text-white/90">
                     {{ ui_text('staffDashboard.attendance.checkInRecorded', ['time' => $attendance->check_in_at?->format('H:i') ?? '—']) }}
                 </p>
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $attendance->branch?->name }}</p>
+                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">{{ $attendance->branch?->name }}</p>
             </div>
             <x-ui.btn :href="route('attendance.check-out')">{{ __('ui.staffDashboard.attendance.checkOut') }}</x-ui.btn>
         </div>

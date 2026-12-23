@@ -6,7 +6,7 @@
     <section class="max-w-3xl space-y-6">
         <div class="rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:p-6">
             <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ $transaction->exists ? 'Ubah' : 'Catat' }} Transaksi Kas</h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Transaksi manual tersimpan final. Kas keluar wajib punya kategori pengeluaran.</p>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Transaksi manual tersimpan final. Kas keluar wajib punya kategori pengeluaran.</p>
         </div>
 
         @if ($errors->any())
@@ -58,7 +58,7 @@
                             <option value="{{ $category->id }}" @selected((int) old('expense_category_id', $transaction->expense_category_id) === $category->id)>{{ $category->code }} — {{ $category->name }}</option>
                         @endforeach
                     </select>
-                    <span class="text-xs text-gray-500 dark:text-gray-400">Wajib untuk kas keluar, tidak boleh untuk kas masuk.</span>
+                    <span class="text-xs text-gray-600 dark:text-gray-400">Wajib untuk kas keluar, tidak boleh untuk kas masuk.</span>
                 </label>
 
                 <x-ui.form-input id="amount" name="amount" label="Nominal" type="number" step="0.01" :required="true"

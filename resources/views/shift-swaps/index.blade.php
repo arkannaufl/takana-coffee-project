@@ -12,7 +12,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Tukar Shift</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Pengajuan hanya bisa dibatalkan selama masih menunggu keputusan.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Pengajuan hanya bisa dibatalkan selama masih menunggu keputusan.</p>
             </div>
             <x-ui.btn :href="route('shift-swaps.create')">Ajukan Tukar Shift</x-ui.btn>
         </div>
@@ -39,7 +39,7 @@
                                         <button type="submit" class="text-sm font-medium text-red-700 hover:underline dark:text-red-300">Batalkan</button>
                                     </form>
                                 @else
-                                    <span class="text-sm text-gray-500 dark:text-gray-400">—</span>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">—</span>
                                 @endif
                             </td>
                         </tr>

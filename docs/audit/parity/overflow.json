@@ -1,0 +1,290 @@
+[
+  {
+    "name": "dashboard",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "dashboard",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "users",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "users",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "branches",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "branches",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "items",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "items",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "activity",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "activity",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "profile",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "profile",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "cash-index",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "cash-index",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "cash-flow",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "cash-flow",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "cash-profit-loss",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "cash-profit-loss",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "cash-audit",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "cash-audit",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "cash-accounts",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "cash-accounts",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "cash-form",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "cash-form",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "stock",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "stock",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "stock-movements",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "stock-movements",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "purchases",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "purchases",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "transfers",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "transfers",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "schedules",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "schedules",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "shifts",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "shifts",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "evaluations-recap",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "evaluations-recap",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "sop",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "sop",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "leaves-approvals",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "leaves-approvals",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "attendance-report",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "attendance-report",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "leaves-index",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "leaves-index",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  {
+    "name": "stock-usages",
+    "width": 1280,
+    "scrollWidth": 1280,
+    "overflow": false
+  },
+  {
+    "name": "stock-usages",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  }
+]

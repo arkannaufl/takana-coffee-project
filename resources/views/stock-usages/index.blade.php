@@ -7,7 +7,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Pemakaian Stok</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Catatan barang yang dipakai selama operasional cabang.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Catatan barang yang dipakai selama operasional cabang.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.btn :href="route('staff.stock-usage.create')">Catat pemakaian</x-ui.btn>
@@ -22,7 +22,7 @@
                   class="grid grid-cols-1 gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
                 @if (auth()->user()->role !== 'staf')
                     <label class="flex flex-col gap-1.5">
-                        <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Cabang</span>
+                        <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
                         <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                             <option value="">Semua cabang</option>
                             @foreach ($branches as $branchOption)
@@ -32,12 +32,12 @@
                     </label>
                 @endif
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Dari</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Dari</span>
                     <input name="from" type="date" value="{{ request('from') }}"
                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                 </label>
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Sampai</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Sampai</span>
                     <input name="to" type="date" value="{{ request('to') }}"
                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                 </label>
@@ -54,15 +54,15 @@
             @else
                 <div data-card="usage-summary" class="grid grid-cols-1 gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-3">
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Pemakaian tampil</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Pemakaian tampil</p>
                         <p class="mt-2 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">{{ $usages->total() }}</p>
                     </div>
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Barang tercatat</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Barang tercatat</p>
                         <p class="mt-2 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">{{ $usages->getCollection()->sum('items_count') }}</p>
                     </div>
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Halaman</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Halaman</p>
                         <p class="mt-2 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">{{ $usages->currentPage() }} / {{ $usages->lastPage() }}</p>
                     </div>
                 </div>

@@ -100,12 +100,12 @@
                                         @endif
                                     </div>
                                     <span class="block min-w-0 flex-1 text-start">
-                                        <span class="block text-sm leading-5 text-gray-500 dark:text-gray-400">
+                                        <span class="block text-sm leading-5 text-gray-600 dark:text-gray-400">
                                             <span class="font-medium text-gray-800 dark:text-white/90">{{ $notificationUser?->name ?: 'Pengguna' }}</span>
                                             berhasil login sebagai
                                             <span class="font-medium text-gray-800 dark:text-white/90">{{ $notificationUser?->roleLabel() }}</span>
                                         </span>
-                                        <span class="mt-1 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                                        <span class="mt-1 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
                                             <span>Login</span>
                                             <span class="size-1 rounded-full bg-gray-400"></span>
                                             <span>{{ $loginNotification->created_at->diffForHumans() }}</span>
@@ -116,7 +116,7 @@
                                     <div class="my-0.5 h-px bg-gray-100 dark:bg-gray-700"></div>
                                 @endunless
                             @empty
-                                <p class="px-3 py-8 text-center text-sm text-gray-500 dark:text-gray-400">Belum ada notifikasi login.</p>
+                                <p class="px-3 py-8 text-center text-sm text-gray-600 dark:text-gray-400">Belum ada notifikasi login.</p>
                             @endforelse
                         </div>
                         @if ($loginNotifications->isNotEmpty())
@@ -136,20 +136,20 @@
                         </span>
                         <span class="mx-2 hidden min-w-0 text-start sm:block">
                             <span class="block truncate text-sm font-medium">{{ auth()->user()->name }}</span>
-                            <span class="mt-0.5 block truncate text-xs text-gray-500 dark:text-gray-400">{{ auth()->user()->roleLabel() }}</span>
+                            <span class="mt-0.5 block truncate text-xs text-gray-600 dark:text-gray-400">{{ auth()->user()->roleLabel() }}</span>
                         </span>
-                        <svg class="size-5 text-gray-500 dark:text-gray-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <svg class="size-5 text-gray-600 dark:text-gray-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                             <path d="m4.792 7.396 5.208 5.208 5.208-5.208" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </button>
                     <div data-user-menu-content role="menu" class="absolute top-full right-0 mt-2 hidden w-65 origin-top-right flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg outline-none dark:border-gray-800 dark:bg-coffee-card">
                         <div class="px-3 py-2">
                             <span class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ auth()->user()->name }}</span>
-                            <span class="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">{{ auth()->user()->email }}</span>
+                            <span class="mt-0.5 block text-xs text-gray-600 dark:text-gray-400">{{ auth()->user()->email }}</span>
                         </div>
                         <div class="-mx-3 my-1.5 h-px bg-gray-100 dark:bg-gray-700"></div>
                         <a href="{{ route('profile') }}" role="menuitem" class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5">
-                            <svg class="size-6 text-gray-500 dark:text-gray-400" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <svg class="size-6 text-gray-600 dark:text-gray-400" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                 <path d="M17.775 19.107v-.261a4.5 4.5 0 0 0-4.5-4.5h-2.55a4.5 4.5 0 0 0-4.5 4.5v.261M21.25 12a9.25 9.25 0 1 1-18.5 0 9.25 9.25 0 0 1 18.5 0Zm-6.483-2.732a2.768 2.768 0 1 1-5.536 0 2.768 2.768 0 0 1 5.536 0Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                             Edit profil

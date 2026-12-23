@@ -7,7 +7,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Akun Kas</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Saldo berjalan = saldo awal + kas masuk final − kas keluar final.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Saldo berjalan = saldo awal + kas masuk final − kas keluar final.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 @can('expenseCategory.viewAny')
@@ -50,7 +50,7 @@
                                 @if (isset($balances[$account->id]))
                                     Rp {{ number_format((float) $balances[$account->id]['saldo'], 0, ',', '.') }}
                                 @else
-                                    <span class="text-gray-500 dark:text-gray-400">Nonaktif</span>
+                                    <span class="text-gray-600 dark:text-gray-400">Nonaktif</span>
                                 @endif
                             </td>
                             <td class="table-td whitespace-nowrap">{{ $account->opening_date?->format('Y-m-d') ?? '-' }}</td>

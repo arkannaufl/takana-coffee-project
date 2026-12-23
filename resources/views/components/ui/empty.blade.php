@@ -14,7 +14,7 @@
     <p class="text-sm font-medium text-gray-700 dark:text-gray-200">{{ $title }}</p>
 
     @if (! $slot->isEmpty())
-        <p class="text-sm text-gray-500 dark:text-gray-400">{{ $slot }}</p>
+        <p class="text-sm text-gray-600 dark:text-gray-400">{{ $slot }}</p>
     @endif
 
     @isset($action)

@@ -8,12 +8,12 @@
             <div>
                 <p class="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-brand-300">Penilaian karyawan</p>
                 <h1 class="mt-1 text-lg font-semibold text-gray-800 dark:text-white/90">{{ $evaluation->subject?->name ?? '-' }}</h1>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                     {{ $evaluation->subject?->branch?->name ?? '-' }} · {{ $evaluation->periodLabel() }} · Dinilai oleh {{ $evaluation->evaluator?->name ?? '-' }}
                 </p>
             </div>
             <div class="sm:text-right">
-                <p class="text-sm text-gray-500 dark:text-gray-400">Rata-rata</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Rata-rata</p>
                 <p class="mt-1 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">{{ number_format($evaluation->total_score, 2) }}</p>
             </div>
         </div>

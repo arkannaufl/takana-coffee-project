@@ -13,7 +13,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Cuti & Izin</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Ajukan cuti, izin, atau sakit dan pantau status persetujuannya.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Ajukan cuti, izin, atau sakit dan pantau status persetujuannya.</p>
             </div>
             @can('leave.create')
                 <x-ui.btn :href="route('leaves.create')">Ajukan cuti</x-ui.btn>
@@ -23,22 +23,22 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <x-ui.card>
                 <div data-card="leave-balance">
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Saldo tahun berjalan</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Saldo tahun berjalan</p>
                     <p class="mt-3 text-title-sm font-semibold text-brand-700 dark:text-brand-300">{{ $balance->remainingDays() }} hari</p>
-                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">dari kuota {{ $balance->quota_days }} hari</p>
+                    <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">dari kuota {{ $balance->quota_days }} hari</p>
                 </div>
             </x-ui.card>
 
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Menunggu persetujuan</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Menunggu persetujuan</p>
                 <p class="mt-3 text-title-sm font-semibold text-amber-700 dark:text-amber-300">{{ $leaveRequests->where('status.value', 'menunggu')->count() }}</p>
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Pengajuan yang belum diputuskan</p>
+                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Pengajuan yang belum diputuskan</p>
             </x-ui.card>
 
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Terpakai tahun ini</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Terpakai tahun ini</p>
                 <p class="mt-3 text-title-sm font-semibold text-gray-800 dark:text-white/90">{{ $balance->used_days }} hari</p>
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Termasuk pengajuan yang telah disetujui</p>
+                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Termasuk pengajuan yang telah disetujui</p>
             </x-ui.card>
         </div>
 
@@ -54,7 +54,7 @@
                             <tr>
                                 <td class="table-td">
                                     <p class="font-medium text-gray-800 dark:text-white/90">{{ $typeLabel[$leave->type->value] ?? ucfirst($leave->type->value) }}</p>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ \Illuminate\Support\Str::limit($leave->reason, 48) }}</p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400">{{ \Illuminate\Support\Str::limit($leave->reason, 48) }}</p>
                                 </td>
                                 <td class="table-td whitespace-nowrap">{{ $leave->start_date->format('d/m/Y') }} – {{ $leave->end_date->format('d/m/Y') }}</td>
                                 <td class="table-td table-num">{{ $leave->days_count }}</td>

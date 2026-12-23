@@ -39,7 +39,7 @@
             >
             @if ($withPasswordToggle)
                 <button type="button" data-password-toggle aria-controls="{{ $id }}" aria-label="Tampilkan kata sandi"
-                        class="absolute top-1/2 right-4 z-20 -translate-y-1/2 text-gray-500 dark:text-gray-400">
+                        class="absolute top-1/2 right-4 z-20 -translate-y-1/2 text-gray-600 dark:text-gray-400">
                     <svg data-password-eye-open class="size-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                         <path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z" stroke="currentColor" stroke-width="1.5"/>
                         <circle cx="10" cy="10" r="2.25" stroke="currentColor" stroke-width="1.5"/>

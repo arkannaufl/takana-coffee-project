@@ -21,7 +21,7 @@
         </button>
         <div class="{{ $headerPadding }}">
             <h3 class="text-xl font-semibold text-gray-800 sm:text-2xl dark:text-white/90">{{ $title }}</h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $description }}</p>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ $description }}</p>
         </div>
         {{ $slot }}
     </div>

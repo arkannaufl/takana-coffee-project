@@ -18,7 +18,7 @@
             <div>
                 <p class="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-brand-300">Transfer stok</p>
                 <h1 class="mt-1 text-lg font-semibold text-gray-800 dark:text-white/90">{{ $transfer->code }}</h1>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                     {{ $transfer->fromBranch?->name ?? '—' }} ke {{ $transfer->toBranch?->name ?? '—' }} · diajukan {{ $transfer->requester?->name ?? '—' }}
                 </p>
             </div>
@@ -30,15 +30,15 @@
 
         <div data-card="transfer-summary" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Dari cabang</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Dari cabang</p>
                 <p class="mt-3 text-sm font-semibold text-gray-800 dark:text-white/90">{{ $transfer->fromBranch?->name ?? '—' }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Ke cabang</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Ke cabang</p>
                 <p class="mt-3 text-sm font-semibold text-gray-800 dark:text-white/90">{{ $transfer->toBranch?->name ?? '—' }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Total nilai</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Total nilai</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">Rp {{ number_format((float) $transfer->total_value, 0, ',', '.') }}</p>
             </x-ui.card>
         </div>
@@ -62,7 +62,7 @@
                         <tr>
                             <td class="table-td">
                                 <p class="font-medium text-gray-800 dark:text-white/90">{{ $row->item?->name ?? '—' }}</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">{{ $row->item?->unit->label() }}</p>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">{{ $row->item?->unit->label() }}</p>
                             </td>
                             <td class="table-td table-num tabular-nums">{{ number_format((float) $row->qty, 3, ',', '.') }}</td>
                             <td class="table-td table-num tabular-nums">Rp {{ number_format((float) $row->unit_cost, 0, ',', '.') }}</td>
@@ -73,7 +73,7 @@
             </div>
 
             <div class="flex items-center justify-between border-t border-coffee-200 px-5 py-4 dark:border-gray-800 sm:px-6">
-                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total nilai</p>
+                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total nilai</p>
                 <p class="text-lg font-semibold tabular-nums text-gray-800 dark:text-white/90">Rp {{ number_format((float) $transfer->total_value, 0, ',', '.') }}</p>
             </div>
         </x-ui.card>
@@ -81,7 +81,7 @@
         @if ($transfer->status === \App\Enums\StockTransferStatus::Menunggu && auth()->user()->can('decide', $transfer))
             <div data-decision-panel class="rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:p-6">
                 <h2 class="text-base font-semibold text-gray-800 dark:text-white/90">Putuskan Transfer</h2>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Alasan wajib diisi bila menolak.</p>
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Alasan wajib diisi bila menolak.</p>
 
                 @if ($errors->any())
                     <div class="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">

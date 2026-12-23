@@ -7,7 +7,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Pergerakan Stok</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Riwayat penerimaan, pemakaian, transfer, dan penyesuaian stok.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Riwayat penerimaan, pemakaian, transfer, dan penyesuaian stok.</p>
             </div>
             @can('stock.report')
                 <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'stock_movements', 'branch_id' => request('branch_id'), 'type' => request('type'), 'from' => request('from'), 'to' => request('to')]))" variant="secondary">
@@ -20,7 +20,7 @@
             <form method="GET" data-filter="stock-movements"
                   class="grid grid-cols-1 gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Cabang</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
                     <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <option value="">Semua cabang</option>
                         @foreach ($branches as $branch)
@@ -29,7 +29,7 @@
                     </select>
                 </label>
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Barang</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Barang</span>
                     <select name="item_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <option value="">Semua barang</option>
                         @foreach ($items as $item)
@@ -38,7 +38,7 @@
                     </select>
                 </label>
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Tipe</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Tipe</span>
                     <select name="type" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <option value="">Semua tipe</option>
                         @foreach (\App\Enums\StockMovementType::cases() as $type)
@@ -47,12 +47,12 @@
                     </select>
                 </label>
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Dari</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Dari</span>
                     <input name="from" type="date" value="{{ request('from') }}"
                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                 </label>
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Sampai</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Sampai</span>
                     <input name="to" type="date" value="{{ request('to') }}"
                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                 </label>

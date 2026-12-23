@@ -6,7 +6,7 @@
     <section class="max-w-2xl space-y-6">
         <div class="rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:p-6">
             <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Ajukan Cuti & Izin</h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Form satu kolom. Pengajuan akan masuk antrean persetujuan manager operasional.</p>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Form satu kolom. Pengajuan akan masuk antrean persetujuan manager operasional.</p>
             <p class="mt-4 inline-flex items-center gap-2 rounded-xl bg-coffee-200 px-3 py-2 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                 Saldo tahun berjalan: {{ $balance->remainingDays() }} dari {{ $balance->quota_days }} hari
             </p>
@@ -38,7 +38,7 @@
                     <input id="doctor_letter" name="doctor_letter" type="file" accept="image/jpeg,image/png,image/webp"
                            class="mt-3 block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-500 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-brand-600 dark:text-gray-300" />
                     <p class="mt-2 text-xs font-medium text-gray-700 dark:text-gray-300" data-file-name="doctor_letter">Belum ada file dipilih</p>
-                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">JPG, JPEG, PNG, atau WEBP; maksimal 8 MB.</p>
+                    <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">JPG, JPEG, PNG, atau WEBP; maksimal 8 MB.</p>
                     @error('doctor_letter')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
                 </div>
 

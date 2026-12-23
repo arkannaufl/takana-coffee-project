@@ -22,7 +22,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Pengajuan Pembelian</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">
                     @if ($forStaff)
                         Daftar pengajuan yang Anda kirim untuk cabang Anda.
                     @else
@@ -48,23 +48,23 @@
 
         <div data-card="purchase-metrics" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Menunggu</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Menunggu</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90" data-metric="pending">{{ $metrics['pending'] }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Nilai menunggu</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Nilai menunggu</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90" data-metric="pending-amount">Rp {{ number_format($metrics['pending_amount'], 0, ',', '.') }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Disetujui</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Disetujui</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-green-700 dark:text-green-300" data-metric="approved">{{ $metrics['approved'] }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Disetujui sebagian</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Disetujui sebagian</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-brand-700 dark:text-brand-300" data-metric="partially-approved">{{ $metrics['partially_approved'] }}</p>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Ditolak</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Ditolak</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-red-700 dark:text-red-300" data-metric="rejected">{{ $metrics['rejected'] }}</p>
             </x-ui.card>
         </div>
@@ -74,12 +74,12 @@
                 <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
                     <div>
                         <h2 class="text-base font-semibold text-gray-800 dark:text-white/90">Daftar pengajuan</h2>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Terbaru di atas. Gunakan tab status untuk mempersempit.</p>
+                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Terbaru di atas. Gunakan tab status untuk mempersempit.</p>
                     </div>
                     <form method="GET" data-filter="purchase-requests" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:items-end">
                         @unless ($forStaff)
                             <label class="flex flex-col gap-1.5">
-                                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Cabang</span>
+                                <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
                                 <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 xl:w-44">
                                     <option value="">Semua cabang</option>
                                     @foreach ($branches as $branch)
@@ -89,7 +89,7 @@
                             </label>
                         @endunless
                         <label class="flex flex-col gap-1.5">
-                            <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Status</span>
+                            <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Status</span>
                             <select name="status" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 xl:w-40">
                                 <option value="">Semua status</option>
                                 @foreach (\App\Enums\PurchaseStatus::cases() as $status)

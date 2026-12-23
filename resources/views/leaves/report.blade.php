@@ -9,7 +9,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Rekap Cuti &amp; Presensi</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Satu baris per pengguna dan tanggal, mencakup presensi serta cuti, izin, dan sakit.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Satu baris per pengguna dan tanggal, mencakup presensi serta cuti, izin, dan sakit.</p>
             </div>
             <x-ui.btn :href="route('exports.download', ['subject' => 'leave_report']).'?'.http_build_query(request()->query())" variant="secondary">
                 Export XLSX
@@ -19,17 +19,17 @@
         <x-ui.card :padded="false">
             <form method="GET" class="grid grid-cols-1 gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Dari</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Dari</span>
                     <input name="from" type="date" value="{{ request('from') }}"
                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                 </label>
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Sampai</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Sampai</span>
                     <input name="to" type="date" value="{{ request('to') }}"
                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                 </label>
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Status</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Status</span>
                     <select name="status" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <option value="">Semua status</option>
                         @foreach (['hadir', 'terlambat', 'pulang_cepat', 'alpha', 'cuti', 'izin', 'sakit'] as $status)
@@ -38,7 +38,7 @@
                     </select>
                 </label>
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Cabang</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
                     <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <option value="">Semua cabang</option>
                         @foreach (\App\Models\Branch::query()->orderBy('name')->get() as $branch)
@@ -47,7 +47,7 @@
                     </select>
                 </label>
                 <label class="flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Pengguna</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Pengguna</span>
                     <select name="user_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <option value="">Semua pengguna</option>
                         @foreach (\App\Models\User::query()->orderBy('name')->get() as $user)

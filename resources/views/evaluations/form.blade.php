@@ -6,7 +6,7 @@
     <section class="max-w-3xl space-y-6">
         <div class="rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:p-6">
             <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ $evaluation ? 'Perbaiki' : 'Isi' }} Penilaian</h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Skor 1 (kurang) sampai 5 (sangat baik) per kriteria. Rata-rata dihitung dua desimal.</p>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Skor 1 (kurang) sampai 5 (sangat baik) per kriteria. Rata-rata dihitung dua desimal.</p>
         </div>
 
         @if ($errors->any())
@@ -64,7 +64,7 @@
                                 @endforeach
                             </select>
                             @if ($subjects->isEmpty())
-                                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Semua staf cabang sudah dinilai pada periode ini.</p>
+                                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Semua staf cabang sudah dinilai pada periode ini.</p>
                             @endif
                         @endif
                         @error('subject_id')
@@ -90,7 +90,7 @@
                 </div>
 
                 <div data-card="evaluation-scores" class="space-y-3">
-                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Skor per kriteria</p>
+                    <p class="text-xs font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">Skor per kriteria</p>
 
                     @foreach ($criteria as $criterion)
                         @php $current = (string) old('scores.'.$criterion, $evaluation?->scores[$criterion] ?? ''); @endphp
