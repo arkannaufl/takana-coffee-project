@@ -11,6 +11,7 @@ use App\Models\ShiftSchedule;
 use App\Services\LeaveBalanceService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -18,17 +19,23 @@ use Illuminate\View\View;
 
 class LeaveApprovalController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         Gate::authorize('leave.decideAny');
 
         $leaveRequests = LeaveRequest::query()
             ->with(['user.branch', 'attachment'])
             ->where('status', 'menunggu')
+            ->when($request->filled('type'), fn ($query) => $query->where('type', $request->string('type')))
+            ->when($request->filled('branch_id'), fn ($query) => $query->whereHas('user', fn ($q) => $q->where('branch_id', $request->integer('branch_id'))))
             ->orderBy('start_date')
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
-        return view('leaves.approvals', compact('leaveRequests'));
+        return view('leaves.approvals', [
+            'leaveRequests' => $leaveRequests,
+            'branches' => Branch::query()->orderBy('name')->get(),
+        ]);
     }
 
     public function show(LeaveRequest $leaveRequest, LeaveBalanceService $balances): View

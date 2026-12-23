@@ -1,4 +1,5 @@
-import Alpine from 'alpinejs';
+import Alpine from 'alpinejs';
+
 import './attendance-camera.js';
 
 window.Alpine = Alpine;
@@ -330,3 +331,19 @@ window.TakanaToast = {
 if (document.querySelector('[data-cash-chart]')) {
     import('./charts').then(({ initCashCharts }) => initCashCharts());
 }
+
+// Tampilkan nama file terpilih pada label Indonesia (input file native
+// memakai teks Inggris "No file chosen" yang tidak bisa dilokalisasi).
+document.querySelectorAll('[data-file-name]').forEach((target) => {
+    const input = document.getElementById(target.dataset.fileName);
+
+    if (! input) {
+        return;
+    }
+
+    const kosong = target.textContent;
+
+    input.addEventListener('change', () => {
+        target.textContent = input.files?.[0]?.name ?? kosong;
+    });
+});
