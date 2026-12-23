@@ -1,0 +1,374 @@
+# Rencana Implementasi Porting UI — demo → Laravel (paritas visual tinggi)
+
+Tanggal: 24 Desember 2026
+Sasaran: tampilan aplikasi Laravel **semirip mungkin** dengan dummy `takana-demo-ui`, karena karyawan sudah terbiasa dengan UI tersebut.
+Sumber acuan: `takana-demo-ui` (42 halaman, 131 partial (19.370 LOC), 14.454 LOC JS, 1.074 label id), `takana-coffee-project` (71 Blade), PRD v1.1 (440 baris).
+Dokumen pendamping: `docs/ui-porting/2026-12-24-rencana-porting-ui.md` (versi ringkas, pola bukan piksel).
+
+---
+
+## 1. Definisi "mirip" dan cara mengukurnya
+
+Paritas dipecah 5 level. Porting dianggap selesai kalau semua level lulus untuk satu halaman.
+
+| Level | Isi | Ukuran lulus |
+|---|---|---|
+| **L1 Token** | `resources/css/app.css` punya seluruh variabel `@theme` + `@utility` yang dipakai markup demo | 0 kelas demo yang "hilang" saat dipakai di Blade |
+| **L2 Komponen** | Kartu, tabel, badge, tombol, input, empty state, breadcrumb identik kelas dengan demo | screenshot komponen sama; tidak ada halaman menulis kelas tombol sendiri |
+| **L3 Halaman** | Struktur section, urutan elemen, teks, jumlah kolom, ikon sama dengan partial demo | screenshot 1280px & 390px berdampingan dengan demo: tidak ada perbedaan struktur |
+| **L4 Perilaku** | Kamera, hitung mundur jendela check-in, filter, modal, tab, pagination, grafik berjalan sama | uji browser nyata + rekaman langkah |
+| **L5 Wording** | Label & pesan memakai teks `src/locales/id/common.json` apa adanya | `assertSee` per halaman; 0 label karangan baru |
+
+**Harness paritas**: `takana-demo-ui/build/*.html` sudah berupa HTML statis siap layani. Tiap task porting: jalankan `python -m http.server` di folder `build` (port 8080) + aplikasi Laravel (port 8899), ambil screenshot dua-duanya di 1280×900 dan 390×844, simpan ke `docs/audit/parity/<halaman>-{demo,app}-{1280,390}.png`, lalu dicek dengan vision. Bukan klaim — bukti gambar.
+
+---
+
+## 2. Temuan analisa (angka, bukan kesan)
+
+### 2.1 CSS: penyebab utama kenapa tempel-markup akan gagal
+
+| | Demo `src/css/style.css` | Laravel `resources/css/app.css` |
+|---|---|---|
+| Baris | 1.097 | 158 |
+| Variabel `@theme` | 101 (termasuk `--breakpoint-*` kustom, `--text-heading-*`, `--text-title-*`, `--shadow-theme-{xs,sm,md,lg,xl}`, palet `blue`/`sky`, `--z-index-*`) | 34 |
+| `@utility` komponen | 28 (`menu-item`, `menu-item-active`, `menu-item-inactive`, `menu-item-icon-*`, `menu-item-arrow-*`, `menu-dropdown-*`, `nav-icon-item-*`, `no-scrollbar`, `custom-scrollbar`) | 2 (`shadow-theme-xs`, `shadow-theme-lg`) |
+
+Varian gelap juga beda: demo `@custom-variant dark (&:is(.dark *))`, Laravel `&:where(.dark, .dark *)` (spesifisitas lebih rendah) — disamakan saat U0-1.
+
+Markup demo memakai kelas seperti `max-w-(--breakpoint-2xl)`, `text-title-sm`, `shadow-theme-md`, `menu-item-active`. Di Laravel kelas itu **tidak terdefinisi** → Tailwind membuangnya → halaman kehilangan gaya meski HTML-nya sama. Karena itu L1 wajib lebih dulu.
+
+### 2.2 Struktur demo: satu layout, banyak section
+
+`src/pages/manager-*.html` semuanya menunjuk `partials/main/dashboard/manager-page-layout.html` (22 partial, 7.365 LOC) — perpindahan "halaman" dikendalikan `x-show="activeSection === '...'"`. Begitu juga staf (`staff-page-layout.html`, 20 partial, 6.503 LOC).
+
+Konsekuensi: **unit porting = section partial**, bukan halaman. Satu section demo = satu route Laravel.
+
+Section yang ada:
+- Manager: `ringkasan`, `inventory`, `purchases`, `cash`, `shifts`, `attendance`, `attendanceHistory`, `evaluation`.
+- Staf: `dashboard`, `inventory`, `purchases`, `attendance`, `attendanceHistory`, `shifts`.
+- Admin: `index.html` + `admin-overview/overview.html` (574 LOC).
+
+### 2.3 Ukuran sumber yang akan diporting
+
+| Partial demo | LOC | Jadi halaman Laravel |
+|---|---|---|
+| `main/inventory/inventory.html` | 1.406 | `stock/index`, `stock/movements`, `stock-usages/*` |
+| `main/purchases/purchase-requests.html` | 1.106 | `purchases/*` |
+| `main/dashboard/manager-dashboard.html` | 990 | `dashboards/manager` |
+| `main/attendance/attendance.html` | 791 | `attendance/report` |
+| `main/master-data/table.html` | 769 | `branches/*`, `users/*`, `items/*` |
+| `main/master-data/shift-schedule.html` | 703 | `shifts/*`, `schedules/*` |
+| `main/reports/business-reports.html` | 645 | `cash/flow`, `cash/profit-loss`, `cash/audit` |
+| `main/dashboard/staff-dashboard.html` | 604 | `dashboards/staff` |
+| `layout/.../notification-dropdown.html` | 554 | header (sudah diporting, perlu paritas) |
+| `layout/.../sidebar-nav-group-main.html` | 413 | sidebar admin |
+| `layout/.../manager-nav-group.html` | 273 | sidebar manager |
+| `layout/.../staff-nav-group.html` | 250 | sidebar staf |
+| `main/evaluation/employee-evaluation.html` | 259 | `evaluations/*` |
+| `main/master-data/swap-requests.html` | 259 | `shift-swaps/*` |
+| `main/attendance/self-attendance-panel.html` | 216 | `attendance/check-in` + `check-out` |
+| `main/activity-log/index.html` | 200 | `activity/index` |
+
+### 2.4 JS demo: yang boleh dan tidak boleh ikut
+
+| Komponen demo | LOC | Keputusan |
+|---|---|---|
+| `attendance/attendance-records.js` | 543 | **Tidak** (fake DB). Ambil hanya logika filter/pagination |
+| `purchases/purchase-requests.js` | 1.042 | **Tidak**. Ambil struktur filter/tab/modal |
+| `inventory/inventory-management.js` | 1.111 | **Tidak**. Ambil state modal stok masuk/keluar |
+| `master-data/shift-schedule.js` | 816 | **Tidak**. Ambil tampilan grid jadwal |
+| `master-data/master-data-table.js` | 462 | **Tidak**. Tabel dirender server |
+| `tables/table-data.js` | 2.486 | **Tidak** (dataset demo) |
+| `dashboard/{manager,staff,admin-overview}.js` | 360+533+469 | **Tidak** untuk data; **ya** untuk struktur kartu & opsi grafik |
+| `reports/business-reports.js` | 558 | **Tidak**; opsi ApexCharts diambil |
+| `auth/demo-auth.js` | 1.047 | **Tidak** (diganti auth Laravel) |
+| `ui/{dropdown,tooltip,popover}.js` | 350+… | **Ya**, sudah setara di `app.js` |
+| `i18n.js` + `locales/id/common.json` | 2.329 baris | **Ya** — jadi sumber teks |
+
+### 2.5 Laravel saat ini
+
+- 71 Blade; shell (layout/sidebar/header/login/profile) selesai, isi halaman campur.
+- 54 file memakai `bg-brand-300` + teks putih sebagai tombol. Di demo, `bg-brand-300` adalah **varian dark mode** (`dark:bg-brand-300 dark:text-brand-950`); tombol terang demo `bg-brand-500 … hover:bg-brand-600`. Jadi warna tombol Laravel sekarang salah peran, bukan cuma kurang kontras.
+- `Manager\DashboardController` & `Staff\DashboardController` tidak mengirim data (`return view('dashboards.manager')`) → dashboard demo mustahil dirender tanpa query baru.
+- `resources/js/app.js` 312 baris sudah menangani sidebar/notifikasi/modal/tema (tema pakai `localStorage` — harus pindah cookie).
+- `resources/js/charts.js` 70 baris sudah memuat ApexCharts secara lazy dari `data-cash-chart`, siap diperluas.
+
+---
+
+## 3. Aturan main porting
+
+1. **Markup disalin dari demo, bukan ditulis ulang.** Kelas Tailwind dipertahankan apa adanya (termasuk `dark:`), hanya `x-text="$t('...')"` diganti teks Indonesia hasil konversi i18n, dan `:class` Alpine diganti kelas statis/`@class` Blade.
+2. **Data dari server.** Semua `x-for` atas data demo diganti `@foreach`. Alpine hanya memegang state UI (buka/tutup, langkah kamera, filter klien).
+3. **Tidak ada `localStorage`.** Tema & preferensi → cookie; state sementara → Alpine store.
+4. **Backend tidak berubah perilaku.** Tambahan query hanya untuk tampilan (read-only), ditaruh di controller yang sudah ada. Policy/route/wewenang tidak disentuh.
+5. **Teks memakai `locales/id/common.json`.** Tidak mengarang label baru; kalau perlu label baru, tambahkan di `resources/lang/id/ui.php` dengan gaya bahasa yang sama.
+6. **Satu section = satu commit.** Commit hanya boleh menyentuh satu partial/halaman + komponen yang dipakai.
+7. **Gate wajib per commit** (§8). Kalau gate gagal, commit dibatalkan, bukan dilonggarkan.
+
+---
+
+## 3b. Batasan PRD yang mengikat porting
+
+| PRD | Isi | Dampak ke porting |
+|---|---|---|
+| §7 (baris 290) | HP dulu: tanpa framework JS, target < 200 KB JS, tombol besar, form satu kolom | Markup demo memakai Alpine (sudah ada di proyek, bukan tambahan). ApexCharts **hanya** dimuat di halaman ber-chart, tidak boleh masuk bundle halaman presensi/cuti. Baseline terukur sekarang: `app.js` 63,8 KB (21,7 KB gzip), `apexcharts.esm` 972 KB (286 KB gzip) lazy. |
+| §2.3 | Wewenang di Policy/middleware; Blade hanya menyembunyikan | Setiap tombol hasil porting tetap dibungkus `@can`; gate §8 no. 3 memastikan jumlah `@can` tidak berkurang |
+| §6.1 | Sidebar dibangun dari `config/menu.php` | Porting sidebar **tidak** boleh meng-hardcode daftar menu dari demo; yang diporting hanya kelas/utility & perilaku buka-tutup |
+| §7 (baris 291) | HTTPS wajib untuk kamera & geolokasi | Uji kamera di `localhost`; rilis wajib SSL. Tanpa itu U3-2 gagal di produksi, bukan di kode |
+| §7 | `Asia/Jakarta` | Jam & hitung mundur diffable: semua `now()` di server, JS hanya menampilkan sisa waktu |
+
+## 4. Konflik demo ↔ PRD (harus diputuskan sebelum task terkait)
+
+| # | Demo menampilkan | PRD / backend | Usulan |
+|---|---|---|---|
+| K1 | "Kas Harian" per cabang: manager input kas awal/masuk/keluar/kas akhir | Kas **tidak** per cabang; manager keuangan pemilik kas; manager ops tidak punya akses kas | Port **kartu ringkas read-only** (masuk/keluar/saldo hari ini dari `CashBalance`), hapus form input |
+| K2 | Tukar shift manager "ditinjau oleh Admin" | Approve = manager operasional | Teks & alur ikut PRD, tampilan ikut demo |
+| K3 | Tukar shift staf: "rekan yang dituju perlu menyetujui" | Approve = manager operasional, satu level | Idem K2 |
+| K4 | "Presensi Staf Cabang" — manager terikat 1 cabang | Manager lintas 4 cabang, pilih cabang saat presensi | Tambah filter cabang di atas tabel |
+| K5 | Form stok masuk/keluar oleh manager | Penyesuaian stok hanya manager purchasing + alasan wajib | Tombol tampil sesuai role; form penyesuaian mengikuti backend |
+| K6 | Login demo (akun di browser) | Auth Laravel (session) | Tidak diporting |
+
+Keputusan default di dokumen ini: **tampilan demo dipertahankan, teks/alur mengikuti PRD**. Kalau owner mau alur demo, backend harus diubah — itu pekerjaan terpisah, bukan porting.
+
+---
+
+## 5. Fondasi teknis (spesifikasi, bukan rencana)
+
+### 5.1 Port CSS (L1)
+
+`resources/css/app.css` ditambah:
+- `@theme` demo baris 46–238: seluruh token (breakpoints kustom, `--text-heading-one…six`, `--text-title-sm/lg`, `--shadow-theme-{xs,sm,md,lg,xl}`, `--shadow-focus-ring`, `--z-index-*`, palet `blue`/`sky` bila markup memakai). Token flatpickr/fullcalendar **tidak** diambil (tidak dipakai; demo pakai plugin terpisah).
+- `.dark { … }` blok demo baris 177–238 (override warna gelap).
+- 28 `@utility` demo baris 239–367, **kecuali** `docs-*` (dokumentasi TailAdmin) dan tetap mempertahankan `no-scrollbar`/`custom-scrollbar` (dipakai sidebar).
+- `@plugin "@tailwindcss/forms"` bila markup memakai kelas form hasil plugin; cek dulu per partial.
+- Font Poppins tetap (sudah ada `@font-face`).
+
+### 5.2 Komponen Blade (L2) — kelas persis dari demo
+
+| Komponen | Kelas inti (dari demo) |
+|---|---|
+| `x-ui.card` | `rounded-2xl border border-coffee-200 bg-coffee-100 p-5 sm:p-6 dark:border-coffee-800 dark:bg-coffee-card` |
+| `x-ui.btn.primary` | `inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400` |
+| `x-ui.badge` | `inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset` + warna per status (amber = menunggu, green = disetujui/diterima, red = ditolak, gray = final/arsip) |
+| `x-ui.table` | thead `border-y border-coffee-200 bg-coffee-50 dark:border-gray-800 dark:bg-gray-900`; th `px-5 py-3 text-start text-xs font-medium text-gray-500 sm:px-6 dark:text-gray-400`; tbody `divide-y divide-coffee-200 dark:divide-gray-800`; td `px-5 py-4 text-sm text-gray-600 sm:px-6 dark:text-gray-300` |
+| `x-ui.empty` | `flex h-40 items-center justify-center rounded-xl border border-dashed border-coffee-200 bg-coffee-50 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400` |
+| `x-ui.pagination` | aktif `border-brand-500 bg-brand-500 text-white dark:border-brand-300 dark:bg-brand-300 dark:text-brand-950`; non-aktif `border-coffee-200 text-gray-600 hover:bg-coffee-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800` |
+| breadcrumb | `mb-6 flex justify-end`, item `text-sm text-gray-500`, halaman aktif `text-sm text-gray-800 dark:text-white/90` |
+| sidebar item | memakai utility `menu-item` / `menu-item-active` / `menu-item-inactive` (bukan kelas manual seperti sekarang) |
+
+Tombol 44px minimum tetap dijaga di mobile (`py-2.5`/`py-3` demo sudah memenuhi).
+
+### 5.3 JS (L4)
+
+- `resources/js/app.js`: tema dari cookie (`document.cookie` dibaca server → `<html class="dark">`), bukan `localStorage`. Hapus `localStorage.setItem('darkMode')`.
+- Alpine store `ui` untuk modal/tab; `auth` tidak perlu (data user dirender Blade + `@json` untuk kebutuhan klien).
+- `attendance-camera.js` (baru, ± 120 baris): `getUserMedia({ video: { facingMode: 'user' } })` → `<video>` → `canvas.toBlob('image/jpeg', 0.85)` → isi `DataTransfer` ke input file → submit form biasa (tanpa fetch, supaya CSRF & validasi Laravel tetap). Fallback tanpa JS: input `accept="image/*" capture="user"` seperti sekarang.
+- `attendance-countdown.js`: hitung mundur "Check-in dibuka 30 menit sebelum shift mulai pukul HH:MM" dari `@json` shift & `settings`, format `id-ID`.
+- `charts.js`: tambah tipe `dashboard-line`, `dashboard-bar`, `dashboard-donut` mengikuti opsi demo.
+- i18n: `resources/lang/id/ui.php` (array bersarang, 1.074 kunci dari `common.json`) + helper `__('ui.presensi....')`. Tidak memakai i18next.
+
+---
+
+## 6. Peta section demo → halaman Laravel
+
+| Section demo | Rute Laravel | Data yang sudah ada | Data yang perlu ditambah (read-only) |
+|---|---|---|---|
+| manager `ringkasan` | `manager.dashboard` | – | stok menipis, pengajuan menunggu, presensi hari ini, kas hari ini |
+| manager `inventory` | `stock.index`, `stock.movements` | `rows`, `branches`, `movements`, `items` | ringkasan min-stock per cabang |
+| manager `purchases` | `purchases.index` | `purchases` | hitungan status per tab |
+| manager `cash` | `cash.flow`, `cash.profit-loss` | lengkap | – (form input kas **tidak** diporting, K1) |
+| manager `shifts` | `shift-swaps.manager.index`, `shifts.index`, `schedules.index` | lengkap | – |
+| manager `attendance` | `attendance.check-in`, `attendance.check-out` | `branches` | shift hari ini + `settings` jendela waktu |
+| manager `attendanceHistory` | `attendance.report` | `attendances` | ringkasan hadir/terlambat/alpha |
+| manager `evaluation` | `evaluations.recap` | lengkap | – |
+| staff `dashboard` | `staff.dashboard` | – | stok menipis, presensi hari ini, pengajuan menunggu, tukar shift masuk |
+| staff `inventory` | `stock-usages.*`, `stock.index` | `items`, `usages` | stok per item cabang |
+| staff `purchases` | `purchases.*` | lengkap | – |
+| staff `attendance` | `attendance.check-in/check-out` | `branches` | shift + settings |
+| staff `attendanceHistory` | `attendance.report` | `attendances` | ringkasan |
+| staff `shifts` | `shift-swaps.*` | lengkap | rekan sedivisi/cabang |
+| admin overview | `admin.dashboard` | kas, jumlah user | grafik arus kas 7 hari, antrean persetujuan, log terakhir |
+| master-data table | `branches.*`, `users.*`, `items.*` | lengkap | – |
+| shift-schedule | `schedules.*`, `shifts.*` | lengkap | – |
+| swap-requests | `shift-swaps.*` | lengkap | – |
+| business-reports | `cash.flow`, `cash.profit-loss`, `cash.audit` | lengkap | – |
+| activity-log | `activity.index` | lengkap | – |
+| profile | `profile` | lengkap | – |
+
+Modul tanpa padanan demo (memakai komponen baru): **cuti** (`leaves.*`), **SOP** (`sop.*`), **transfer stok** (`transfers.*`), **kas detail** (`cash/accounts|categories|drafts`), **rekap penilaian admin**, **persetujuan cuti**.
+
+---
+
+## 7. Task list
+
+Legenda: **F** = file utama, **S** = sumber demo, **D** = data, **A** = acceptance, **E** = estimasi jam.
+
+### U0 — Fondasi CSS & komponen (wajib pertama)
+
+| ID | Task | F | S | A | E |
+|---|---|---|---|---|---|
+| U0-1 | Port seluruh token `@theme` + blok `.dark` demo | `resources/css/app.css` | `style.css:46–238` | `text-title-sm`, `max-w-(--breakpoint-2xl)`, `shadow-theme-md` menghasilkan CSS di build | 2 |
+| U0-2 | Port 28 `@utility` (kecuali `docs-*`) | idem | `style.css:239–367` | `menu-item-active` ada di `public/build`; sidebar boleh memakainya | 2 |
+| U0-3 | Komponen `x-ui.card`, `x-ui.btn`, `x-ui.badge`, `x-ui.table`, `x-ui.empty`, `x-ui.pagination`, `x-ui.breadcrumb` | `resources/views/components/ui/*` | §5.2 | `ComponentParityTest` render tiap komponen, assert kelas inti | 3 |
+| U0-4 | Tema pindah dari `localStorage` ke cookie | `app.js`, `layouts/app.blade.php`, middleware kecil | – | `ThemeCookieTest`: cookie `theme=dark` → `<html class="dark">`; grep `localStorage` di `resources/` = 0 | 1,5 |
+| U0-5 | `resources/lang/id/ui.php` (1.074 kunci) + helper `__('ui.…')` | `resources/lang/id/ui.php` | `locales/id/common.json` (16 namespace dipakai) | `I18nParityTest`: jumlah kunci = jumlah kunci demo untuk 16 namespace; tidak ada teks Inggris | 2 |
+
+### U1 — Shell: sidebar, header, breadcrumb
+
+| ID | Task | F | S | A | E |
+|---|---|---|---|---|---|
+| U1-1 | Sidebar memakai `menu-item*`, grup dari `config/menu.php`, active state per route | `partials/sidebar.blade.php`, `config/menu.php` | `sidebar/index.html`, `manager-nav-group.html`, `staff-nav-group.html`, `sidebar-nav-group-main.html` | tiap halaman menyorot menunya sendiri; grup aktif terbuka; `SidebarActiveTest` per role | 3 |
+| U1-2 | Header: notifikasi, user dropdown, theme toggler paritas kelas | `layouts/app.blade.php` | `header/*.html` | screenshot 1280 & 390 setara demo | 2 |
+| U1-3 | Breadcrumb + page title standar di semua halaman | `x-ui.breadcrumb`, semua view | `common/page-breadcrumb.html` | tiap halaman punya breadcrumb kanan-atas seperti demo | 1,5 |
+| U1-4 | Sidebar mobile: backdrop, tombol buka/tutup, ikon, label | `app.js` | `sidebar/index.html` | uji 390px: sidebar menutup setelah navigasi | 1 |
+
+### U2 — Dashboard
+
+| ID | Task | F | S | A | E |
+|---|---|---|---|---|---|
+| U2-1 | Query ringkasan manager (stok menipis, pengajuan menunggu, presensi hari ini, kas hari ini) | `Manager\DashboardController` | – | `ManagerDashboardTest`: 4 angka benar untuk data seed | 2 |
+| U2-2 | Tampilan dashboard manager: 4 kartu ringkasan + pintasan kerja + status divisi | `dashboards/manager.blade.php` | `manager-dashboard.html` (ringkasan 94–460) | screenshot setara demo; kartu kas **read-only** (K1) | 3 |
+| U2-3 | Query + tampilan dashboard staf: ringkasan, pintasan, kartu presensi ringkas | `Staff\DashboardController`, `dashboards/staff.blade.php` | `staff-dashboard.html:2–300` | `StaffDashboardTest`; tombol mengikuti checklist menu staf | 3 |
+| U2-4 | Dashboard admin: grafik arus kas 7 hari, antrean persetujuan, log terakhir | `Admin\DashboardController`, `dashboards/admin.blade.php`, `charts.js` | `admin-overview/overview.html` | chart muncul (ApexCharts), data dari `cash_transactions` final | 3 |
+
+### U3 — Presensi (paling berisiko)
+
+| ID | Task | F | S | A | E |
+|---|---|---|---|---|---|
+| U3-1 | Panel presensi staf: cabang, shift, jam tercatat, status, badge | `partials/attendance/panel.blade.php` | `self-attendance-panel.html` | semua label dari `ui.php`; status 4 varian tampil benar | 3 |
+| U3-2 | Kamera: `getUserMedia`, preview, ambil, ambil ulang, fallback input file | `resources/js/attendance-camera.js`, panel | `self-attendance-panel.html:88–145` | uji browser: selfie terkirim, tersimpan sebagai `attachments` kind `selfie` | 3 |
+| U3-3 | Hitung mundur & jendela check-in, pesan "dibuka pukul", "jendela berakhir" | `resources/js/attendance-window.js`, panel | idem `:150–190` | pesan sesuai `attendance_checkin_open_minutes`; `AttendanceWindowTest` | 2 |
+| U3-4 | Halaman `check-in` & `check-out` memakai panel + validasi alasan telat/duluan | `attendance/check-in.blade.php`, `check-out.blade.php` | idem | E2E browser tetap sukses; `AttendanceTest` hijau | 2 |
+| U3-5 | Layout HP: satu kolom, tombol ≥44px, kontras AA | panel + CSS | – | uji 390px; kontras tombol utama ≥4.5:1 | 1 |
+
+### U4 — Rekap presensi
+
+| ID | Task | F | S | A | E |
+|---|---|---|---|---|---|
+| U4-1 | Filter bar (status, cabang, rentang tanggal) + ringkasan hadir/terlambat/alpha | `attendance/report.blade.php` | `attendance/attendance.html` (791) | filter bekerja; jumlah baris cocok dengan query | 2 |
+| U4-2 | Tabel + badge status + selfie via signed URL + export | idem | idem | `AttendanceReportTest`; export xlsx tetap jalan | 1,5 |
+
+### U5 — Cuti (tanpa padanan demo → perluas design system)
+
+| ID | Task | F | A | E |
+|---|---|---|---|---|
+| U5-1 | `leaves/index`: kartu saldo + tabel pengajuan + badge status | view | `assertSee` label dari `ui.php`; saldo benar | 1,5 |
+| U5-2 | `leaves/form`: form satu kolom, unggah surat dokter rapi (drag area demo) | view | submit nyata tetap sukses | 1,5 |
+| U5-3 | `leaves/show`: ringkasan periode, saldo sebelum/sesudah, panel keputusan | view | keputusan approve/tolak jalan; `@can` tetap | 1,5 |
+| U5-4 | `leaves/approvals`: antrean + filter jenis/cabang | view | manager ops melihat antrean; staf 403 | 1 |
+| U5-5 | `leaves/report` + `leaves/balance` | view | export jalan; kuota bisa diubah admin | 1,5 |
+| U5-6 | Uji 390px tiga halaman cuti | – | tidak ada scroll horizontal | 0,5 |
+
+### U6 — Stok & pemakaian
+
+| ID | Task | F | S | A | E |
+|---|---|---|---|---|---|
+| U6-1 | `stock/index`: kartu ringkas + tab stok aman/menipis + tabel per cabang | view | `inventory/inventory.html` | badge status, angka rata kanan `tabular-nums` | 2,5 |
+| U6-2 | Modal penyesuaian stok (masuk/keluar) dengan alasan wajib | view + Alpine | idem | penyesuaian tersimpan; qty > stok ditolak pesan rapi | 2 |
+| U6-3 | `stock/movements`: filter tipe/tanggal/barang + tabel | view | idem | filter bekerja | 1,5 |
+| U6-4 | `stock-usages/*`: daftar, form pemakaian, detail | view | `staff-dashboard.html:269–300` + inventory partial | pemakaian memotong stok; qty > stok ditolak | 2 |
+| U6-5 | Uji 390px + kontras tombol di halaman stok | – | – | lulus AA | 0,5 |
+
+### U7 — Pengadaan & transfer
+
+| ID | Task | F | S | A | E |
+|---|---|---|---|---|---|
+| U7-1 | `purchases/index`: tab status + tabel + badge + pagination demo | view | `purchase-requests.html` | jumlah per tab benar | 2 |
+| U7-2 | `purchases/form`: modal/panel pengajuan (cabang, item berulang, qty, harga, needed_at) | view + Alpine | `purchase-request-create-modal.html` | PR baru dibuat; validasi tetap | 2 |
+| U7-3 | `purchases/show`: ringkasan, tabel qty disetujui, panel keputusan + alasan, riwayat keputusan, status badge | view | `purchase-requests.html` | tombol hanya muncul untuk role berwenang; keputusan tersimpan | 2 |
+| U7-4 | `purchases/receive`: qty aktual + unggah foto barang & nota | view | idem | penerimaan sukses; draft kas lahir | 1,5 |
+| U7-5 | `transfers/*` (index/form/show) memakai komponen yang sama | view | pola purchase | approve/receive jalan | 2 |
+
+### U8 — Kas & laporan (port tampilan laporan demo ke halaman kas yang sudah ada)
+
+| ID | Task | F | S | A | E |
+|---|---|---|---|---|---|
+| U8-1 | `cash/flow` + `cash/profit-loss`: filter periode demo, kartu ringkas, grafik | view | `business-reports.html` | angka sama dengan query; chart muncul | 2 |
+| U8-2 | `cash/audit`: tabel 12 bulan, kategori, saldo per akun | view | idem | 12 baris selalu lengkap | 1,5 |
+| U8-3 | `cash/accounts|categories|drafts|index|form|show` disamakan komponen | view | pola tabel demo | tidak ada tombol manual; `bg-brand-300` hilang | 2 |
+
+### U9 — Penilaian
+
+| ID | Task | F | S | A | E |
+|---|---|---|---|---|---|
+| U9-1 | Form penilaian: kartu skor 1–5 per kriteria + catatan | view | `employee-evaluation.html` | skor tersimpan; total 2 desimal | 1,5 |
+| U9-2 | Rekap: filter periode/cabang/nama + bar skor | view | idem | export tetap jalan | 1,5 |
+| U9-3 | Detail penilaian (read-only) | view | idem | yang dinilai tetap 403 | 0,5 |
+
+### U10 — Shift, jadwal, tukar shift
+
+| ID | Task | F | S | A | E |
+|---|---|---|---|---|---|
+| U10-1 | `schedules/index`: grid jadwal per tanggal/cabang seperti demo | view | `shift-schedule.html` | jadwal tersimpan; unique tetap | 2,5 |
+| U10-2 | `shifts/index|form` memakai komponen | view | idem | CRUD jalan | 1 |
+| U10-3 | `shift-swaps/*`: kartu pengajuan, panel approve/tolak (teks sesuai PRD, K2/K3) | view | `swap-requests.html` | approve sukses, bentrok ditolak pesan | 2 |
+| U10-4 | Uji 390px halaman jadwal | – | – | tidak ada scroll horizontal | 0,5 |
+
+### U11 — SOP, log aktivitas, profil
+
+| ID | Task | F | S | A | E |
+|---|---|---|---|---|---|
+| U11-1 | `sop/*` memakai kartu/tabel komponen | view | pola tabel | PDF 404 bila tidak ada; tetap | 1,5 |
+| U11-2 | `activity/index|show`: filter + diff lama→baru bergaya tabel demo | view | `activity-log/index.html` | filter bekerja; cakupan role tetap | 1,5 |
+| U11-3 | `profile` disamakan (modal edit, keamanan) | view | `profile/*.html` | ubah profil & password jalan | 1 |
+
+### U12 — Penutup
+
+| ID | Task | A | E |
+|---|---|---|---|
+| U12-1 | Sapu bersih: `grep -rn "bg-brand-300" resources/views` = 0; `grep -rn "localStorage" resources/` = 0 | guard lulus | 1 |
+| U12-2 | Paritas visual akhir: 24 halaman × 1280 & 390 screenshot berdampingan demo, perbaiki sisa selisih | arsip di `docs/audit/parity/` | 3 |
+| U12-3 | Koreksi PRD §8.1 (status porting) + dokumen "cara menambah halaman" | PRD akurat | 1 |
+
+**Total estimasi: ± 88–100 jam kerja** (≈ 12–15 sesi 6 jam). Kalau hanya mengejar L1–L3 tanpa L4 penuh (tanpa kamera & countdown), ± 62 jam.
+
+---
+
+## 8. Gate verifikasi tiap commit
+
+1. `npm run build` sukses; tidak ada kelas hilang (cek `public/build` memuat `menu-item-active`, `text-title-sm`).
+2. `php artisan test` modul terkait hijau; penuh di akhir batch.
+3. Checklist elemen fungsional: jumlah `name=`, `action=`, `@csrf`, `@can` per view **tidak berkurang** dibanding sebelum porting (script hitung, bukan mata).
+4. Screenshot 1280 & 390 untuk halaman itu, disimpan dan diperiksa dengan vision terhadap screenshot demo.
+5. `grep` guard: halaman yang sudah diporting tidak lagi memakai `bg-brand-300` sebagai tombol, tidak memakai `localStorage`.
+6. `pint` hanya file PHP yang berubah.
+7. Satu commit per task/section, pesan `ui(presensi): panel check-in sesuai demo`.
+8. Anggaran JS: halaman presensi & cuti tidak memuat chunk `apexcharts`; ukur `public/build/assets/*.js` gzip dan catat angkanya di commit.
+
+---
+
+## 9. Risiko
+
+| Risiko | Dampak | Mitigasi |
+|---|---|---|
+| Token CSS belum lengkap tapi markup sudah disalin | halaman "hilang gaya" dan sulit dilacak | U0-1/U0-2 wajib hijau sebelum batch lain |
+| Alpine demo membawa fake DB `localStorage` | data palsu, melanggar aturan proyek | §2.4 daftar hitam; review diff wajib |
+| Teks demo bertentangan PRD (K1–K3) | UI berbohong soal alur | tabel §4 diputuskan dulu |
+| Query dashboard baru memperlambat halaman | dashboard lambat | agregasi `selectRaw` + index yang sudah ada; ukur waktu render |
+| Kamera butuh HTTPS | check-in gagal di produksi | uji `localhost` (diizinkan), deploy SSL sebelum rilis |
+| 71 view disentuh | regresi tak terlihat | satu section per commit + gate 3 |
+| Estimasi melebar | jadwal geser | kerjakan urutan U0→U3 dulu (nilai tertinggi), sisanya bertahap |
+
+---
+
+## 10. Urutan eksekusi yang disarankan
+
+1. **U0** fondasi (tanpa ini sisanya sia-sia).
+2. **U1** shell: sidebar active state — paling terasa "mirip" bagi karyawan.
+3. **U3** presensi + **U4** rekap: modul harian semua karyawan.
+4. **U2** dashboard 3 role.
+5. **U6/U7** stok & pengadaan.
+6. **U5/U8/U9/U10/U11** sisanya.
+7. **U12** penutup + arsip paritas.
+
+Definisi selesai: untuk 24 halaman produk, screenshot 1280 & 390 tidak menunjukkan perbedaan struktur/tata letak dengan demo, seluruh label berasal dari `ui.php`, tidak ada `localStorage`, `bg-brand-300` hanya muncul sebagai varian `dark:`, dan `php artisan test` hijau.
+
+---
+
+## 11. Yang tidak dikerjakan
+
+- Halaman boilerplate TailAdmin: `calendar`, `blank`, `basic-tables`, `charts/*`, `ui-elements/*`, `form-elements`, `signin` demo.
+- Widget promo sidebar (`sidebar-widget.html`) dan semua tautan TailAdmin.
+- `demo-auth.js`, `i18n.js` (i18next), `table-data.js`, seluruh layer fake data.
+- Flatpickr & Dropzone sebagai dependensi baru (form tanggal tetap native; unggah tetap input file + komponen kita). Kalau owner ingin kalender rentang ala demo, itu task tambahan tersendiri.
+- Perubahan alur/wewenang backend (lihat K1–K6): porting hanya tampilan.
