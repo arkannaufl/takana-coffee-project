@@ -41,6 +41,7 @@ return [
             ['label' => 'Pengajuan Pembelian', 'route' => 'purchases.index', 'icon' => 'cart', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
             ['label' => 'Transfer Stok', 'route' => 'transfers.index', 'icon' => 'swap', 'roles' => ['admin', 'manager'], 'divisions' => ['purchasing']],
             ['label' => 'Penilaian Karyawan', 'route' => 'evaluations.index', 'icon' => 'star', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
+            ['label' => 'SOP & Resep', 'route' => 'sop.index', 'icon' => 'file', 'roles' => ['admin', 'manager', 'staf'], 'divisions' => ['operasional']],
         ],
     ],
     [
