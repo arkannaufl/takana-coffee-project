@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Attendance;
+use App\Models\Branch;
 use App\Models\CashAccount;
 use App\Models\CashTransaction;
 use App\Models\User;
@@ -36,12 +38,33 @@ class DashboardController extends Controller
             ];
         }
 
+        // Tren presensi tujuh hari terakhir: satu titik per tanggal, dihitung
+        // dari baris presensi yang benar-benar tercatat.
+        $trend = Attendance::query()
+            ->selectRaw('work_date, COUNT(*) as jumlah')
+            ->whereBetween('work_date', [today()->subDays(6), today()])
+            ->groupBy('work_date')
+            ->pluck('jumlah', 'work_date');
+
+        $attendanceTrend = collect(range(6, 0))->map(function (int $back) use ($trend) {
+            $date = today()->subDays($back);
+
+            return [
+                'date' => $date->copy(),
+                'label' => $date->translatedFormat('D'),
+                'count' => (int) ($trend[$date->toDateString()] ?? 0),
+            ];
+        })->all();
+
         return view('dashboards.admin', [
             'userCount' => User::count(),
             'adminCount' => User::where('role', 'admin')->count(),
             'managerCount' => User::where('role', 'manager')->count(),
             'staffCount' => User::where('role', 'staf')->count(),
             'cashToday' => $cashToday,
+            'branchCount' => Branch::where('is_active', true)->count(),
+            'attendanceToday' => Attendance::whereDate('work_date', today())->count(),
+            'attendanceTrend' => $attendanceTrend,
         ]);
     }
 }

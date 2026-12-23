@@ -7,7 +7,7 @@
         $shortcuts = match (auth()->user()->division) {
             'keuangan' => [
                 ['label' => 'Kas & Bank', 'url' => route('manager.cash.index'), 'ability' => 'cash.report'],
-                ['label' => 'Laporan Laba Rugi', 'url' => route('cash.profit-loss'), 'ability' => 'cash.report'],
+                ['label' => 'Arus Kas', 'url' => route('cash.flow'), 'ability' => 'cash.report'],
                 ['label' => 'Rekap Presensi', 'url' => route('attendance.report'), 'ability' => 'attendance.report'],
             ],
             'purchasing' => [
