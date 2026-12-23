@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Policies\ActivityLogPolicy;
 use App\Policies\AttendancePolicy;
 use App\Policies\BranchPolicy;
 use App\Policies\CashAccountPolicy;
@@ -106,6 +107,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('sop.update', [SopDocumentPolicy::class, 'update']);
         Gate::define('sop.delete', [SopDocumentPolicy::class, 'delete']);
         Gate::define('sop.export', [SopDocumentPolicy::class, 'export']);
+
+        // Log aktivitas (baca saja: tidak ada gate kelola)
+        Gate::define('activity.viewAny', [ActivityLogPolicy::class, 'viewAny']);
+        Gate::define('activity.view', [ActivityLogPolicy::class, 'view']);
+        Gate::define('activity.export', [ActivityLogPolicy::class, 'export']);
 
         // Transfer stok
         Gate::define('transfers.viewAny', [StockTransferPolicy::class, 'viewAny']);
