@@ -5,7 +5,6 @@ namespace App\Http\Requests\Admin;
 use App\Models\ShiftSchedule;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class ScheduleRequest extends FormRequest
@@ -34,7 +33,7 @@ class ScheduleRequest extends FormRequest
         $scheduleId = $this->route('schedule')?->id;
 
         return [
-            'user_id' => ['required', 'exists:users,id', Rule::unique('shift_schedules', 'user_id')->ignore($scheduleId)],
+            'user_id' => ['required', 'exists:users,id'],
             'shift_id' => ['required', 'exists:shifts,id'],
             'branch_id' => ['nullable', 'exists:branches,id'],
             'work_date' => ['required', 'date', 'after_or_equal:today'],
