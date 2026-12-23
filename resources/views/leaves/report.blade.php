@@ -12,7 +12,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Satu baris per pengguna dan tanggal, mencakup presensi serta cuti, izin, dan sakit.</p>
             </div>
             <x-ui.btn :href="route('exports.download', ['subject' => 'leave_report']).'?'.http_build_query(request()->query())" variant="secondary">
-                Unduh XLSX
+                Export XLSX
             </x-ui.btn>
         </div>
 

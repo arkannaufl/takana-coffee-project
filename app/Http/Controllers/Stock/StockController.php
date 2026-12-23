@@ -53,7 +53,28 @@ class StockController extends Controller
 
         $branches = Branch::query()->orderBy('name')->get();
 
-        return view('stock.index', compact('rows', 'branches'));
+        // Angka ringkasan memakai filter cabang/pencarian yang sama, tetapi
+        // tidak ikut filter "hanya menipis" supaya tab tetap bisa dibandingkan.
+        $summaryRows = Branch::query()
+            ->joinSub($totals, 'totals', fn ($join) => $join->on('totals.branch_id', '=', 'branches.id'))
+            ->join('items', 'items.id', '=', 'totals.item_id')
+            ->leftJoinSub($overrides, 'overrides', function ($join): void {
+                $join->on('overrides.branch_id', '=', 'totals.branch_id')
+                    ->on('overrides.item_id', '=', 'totals.item_id');
+            })
+            ->selectRaw('SUM(CASE WHEN totals.qty < COALESCE(overrides.min_stock, items.min_stock) THEN 1 ELSE 0 END) as menipis')
+            ->selectRaw('SUM(CASE WHEN totals.qty >= COALESCE(overrides.min_stock, items.min_stock) THEN 1 ELSE 0 END) as aman')
+            ->selectRaw('COUNT(*) as total')
+            ->when($request->filled('q'), fn ($query) => $query->where('items.name', 'like', '%'.$request->string('q')->toString().'%'))
+            ->first();
+
+        $summary = [
+            'total' => (int) ($summaryRows->total ?? 0),
+            'aman' => (int) ($summaryRows->aman ?? 0),
+            'menipis' => (int) ($summaryRows->menipis ?? 0),
+        ];
+
+        return view('stock.index', compact('rows', 'branches', 'summary'));
     }
 
     public function movements(Request $request): View

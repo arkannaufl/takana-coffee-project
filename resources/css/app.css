@@ -278,7 +278,7 @@
 }
 
 @utility table-th {
-    @apply px-5 py-3 text-start text-xs font-medium tracking-wide text-gray-500 uppercase sm:px-6 dark:text-gray-400;
+    @apply px-5 py-3 text-start text-xs font-medium tracking-wide text-gray-600 uppercase sm:px-6 dark:text-gray-300;
 }
 
 @utility table-td {
