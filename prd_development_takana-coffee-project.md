@@ -317,7 +317,8 @@ Aturannya: **fondasi sekali, lalu modul satu per satu secara end-to-end** (migra
 | **P6 — Kas & laporan** | **selesai** — akun kas + saldo awal (admin), kategori pengeluaran berkode (manager keuangan, kategori sistem dilindungi), transaksi manual selalu final tanpa `source`, konfirmasi draft penerimaan sekali + immutable, `CashBalance` tanpa kolom cache, arus kas harian dengan saldo berjalan, laba rugi harian/bulanan + grafik ApexCharts dinamis, lima export kas, menu kas + ringkasan dashboard admin |
 | **P7 — Audit** | **selesai** — `AuditQuery` (jendela 12 bulan penuh, `monthly`/`byCategory`/`byAccount`/`drafts`/`consistency`), halaman audit khusus admin + manager keuangan (view only) dengan grafik bulanan dan tabel kategori/saldo per akun, verifikasi konsistensi terhadap arus kas & laba rugi, dua export XLSX (`audit_monthly`, `audit_categories`) khusus admin, menu sidebar |
 | **P8 — Penilaian karyawan** | **selesai** — tabel `employee_evaluations` (satu baris per evaluator+subject+periode, skor per kriteria di JSON, `total_score` rata-rata 2 desimal), `EvaluationQuery` sebagai satu-satunya pembaca kriteria & periode, `EmployeeEvaluationPolicy` (leader cabang mengisi, admin & manager ops melihat, yang dinilai selalu ditolak), halaman leader (daftar/isi/detail/perbaiki), rekap admin & manager operasional dengan filter periode/cabang/nama, export XLSX `evaluations` berkolom kriteria dinamis, menu sidebar untuk leader & rekap |
-| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang), presensi, cuti (pengajuan/detail/saldo/rekap), stok (dashboard/movements), pengajuan pembelian, penerimaan, transfer, penilaian karyawan (isi leader + rekap), serta seluruh halaman kas & laporan (akun kas, kategori, transaksi, draft, arus kas, laba rugi, audit 12 bulan) sudah jalan; sisa P9–P12 |
+| **P9 — SOP & resep** | **selesai** — tabel `sop_documents` (`title`, `category` enum `sop`/`resep`, `body`, `pdf_path`, `uploaded_by`, `is_active`), `SopQuery` untuk filter layar + kolom export, `SopDocumentPolicy` + `SopDocumentRequest` (minimal salah satu isi teks/PDF), halaman baca untuk admin/manager ops/semua staf, halaman kelola khusus manager operasional (tambah, ubah, ganti PDF, nonaktifkan), unduh PDF lewat route terautentikasi, export XLSX `sop`, menu sidebar |
+| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang), presensi, cuti (pengajuan/detail/saldo/rekap), stok (dashboard/movements), pengajuan pembelian, penerimaan, transfer, penilaian karyawan (isi leader + rekap), SOP & resep (daftar/detail/form), serta seluruh halaman kas & laporan (akun kas, kategori, transaksi, draft, arus kas, laba rugi, audit 12 bulan) sudah jalan; sisa P10–P12 |
 
 ### 8.2 Fase
 
@@ -356,10 +357,11 @@ Aturan tetap: audit memakai filter `status = final` yang sama dengan arus kas & 
 Form leader (kriteria dari settings) → rekap admin & manager ops → yang dinilai tidak bisa melihat skor.
 Aturan tetap: kriteria dibaca dari `settings.evaluation_criteria` tanpa disalin ke tabel, satu baris per evaluator+subject+periode, leader hanya menilai staf aktif di cabangnya (bukan dirinya, bukan manager), `total_score` = rata-rata skor, hasil hanya untuk admin & manager operasional, yang dinilai tidak bisa melihat skornya.
 
-**P9 — SOP & resep** *(berikutnya)*
+**P9 — SOP & resep** *(selesai)*
 Upload PDF / isi teks → view per role (admin, manager ops, staf).
+Aturan tetap: kelola hanya manager operasional, admin & semua staf hanya melihat, PDF disimpan sebagai `pdf_path` di disk privat dengan unduh lewat route terautentikasi, minimal salah satu dari isi teks/PDF, hapus = nonaktifkan tanpa menghapus file, export hanya admin & manager ops.
 
-**P10 — Log aktivitas**
+**P10 — Log aktivitas** *(berikutnya)*
 Halaman log: admin semua user, role lain dirinya sendiri, diff lama→baru, filter + export.
 
 **P11 — Company profile**
