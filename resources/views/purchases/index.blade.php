@@ -2,83 +2,153 @@
 
 @section('title', 'Pengajuan Pembelian | Takana Coffee')
 
-@section('content')
-    @include('components.ui.breadcrumb', ['items' => [
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Pengajuan Pembelian'],
-    ]])
+@php
+    $detailRoute = fn ($purchase) => $forStaff
+        ? route('staff.purchase-requests.show', $purchase)
+        : route('purchases.show', $purchase);
 
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Pengajuan Pembelian</h3>
-            <div class="flex items-center gap-2">
+    $statusTone = [
+        'menunggu' => 'amber',
+        'disetujui_sebagian' => 'brand',
+        'disetujui' => 'green',
+        'ditolak' => 'red',
+        'diterima' => 'green',
+        'dibatalkan' => 'gray',
+    ];
+@endphp
+
+@section('content')
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+                <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Pengajuan Pembelian</h1>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
+                    @if ($forStaff)
+                        Daftar pengajuan yang Anda kirim untuk cabang Anda.
+                    @else
+                        Seluruh pengajuan pembelian cabang dengan status keputusan terbaru.
+                    @endif
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex w-fit items-center gap-2 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-700 ring-1 ring-amber-600/10 dark:bg-amber-500/10 dark:text-amber-300">
+                    <span class="size-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+                    {{ $metrics['pending'] }} menunggu tinjauan
+                </span>
                 @can('purchase.create')
-                    <a href="{{ $forStaff ? route('staff.purchase-requests.create') : route('purchases.index') }}" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-2 text-sm font-medium text-white hover:bg-brand-400">
-                        Buat Pengajuan
-                    </a>
+                    <x-ui.btn :href="route('staff.purchase-requests.create')">Buat pengajuan</x-ui.btn>
                 @endcan
                 @can('purchase.report')
-                    <a href="{{ route('exports.download', array_filter(['subject' => 'purchase_requests', 'status' => request('status'), 'branch_id' => request('branch_id')])) }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">
+                    <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'purchase_requests', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary">
                         Export XLSX
-                    </a>
+                    </x-ui.btn>
                 @endcan
             </div>
         </div>
 
-
-        <form method="GET" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-4">
-            <select name="status" class="rounded-lg border px-3 py-2">
-                <option value="">Semua status</option>
-                @foreach (\App\Enums\PurchaseStatus::cases() as $status)
-                    <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
-                @endforeach
-            </select>
-            @unless ($forStaff)
-                <select name="branch_id" class="rounded-lg border px-3 py-2">
-                    <option value="">Semua cabang</option>
-                    @foreach ($branches as $branch)
-                        <option value="{{ $branch->id }}" @selected(request('branch_id') == $branch->id)>{{ $branch->name }}</option>
-                    @endforeach
-                </select>
-            @endunless
-            <button class="rounded-lg bg-brand-300 px-3 py-2 text-sm text-white">Filter</button>
-        </form>
-
-        <div class="mt-4 overflow-x-auto">
-            <table class="w-full table-auto border-collapse">
-                <thead class="bg-gray-50 dark:bg-gray-800">
-                    <tr>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Kode</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Diajukan</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Cabang</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Pemohon</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Status</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Total Diajukan</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($purchases as $purchase)
-                        <tr class="border-b border-gray-100 dark:border-gray-800">
-                            <td class="px-4 py-2 font-medium">{{ $purchase->code }}</td>
-                            <td class="px-4 py-2 text-sm">{{ $purchase->submitted_at?->format('Y-m-d') ?? '-' }}</td>
-                            <td class="px-4 py-2 text-sm">{{ $purchase->branch?->name ?? '-' }}</td>
-                            <td class="px-4 py-2 text-sm">{{ $purchase->requester?->name ?? '-' }}</td>
-                            <td class="px-4 py-2 text-sm">{{ $purchase->status->label() }}</td>
-                            <td class="px-4 py-2 text-sm">Rp {{ number_format((float) $purchase->total_requested, 0, ',', '.') }}</td>
-                            <td class="px-4 py-2 text-sm">
-                                <a href="{{ $forStaff ? route('staff.purchase-requests.show', $purchase) : route('purchases.show', $purchase) }}" class="text-brand-300 hover:underline">Detail</a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="px-4 py-4 text-center text-gray-500">Belum ada pengajuan pembelian.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+        <div data-card="purchase-metrics" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <x-ui.card>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Menunggu</p>
+                <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90" data-metric="pending">{{ $metrics['pending'] }}</p>
+            </x-ui.card>
+            <x-ui.card>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Nilai menunggu</p>
+                <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90" data-metric="pending-amount">Rp {{ number_format($metrics['pending_amount'], 0, ',', '.') }}</p>
+            </x-ui.card>
+            <x-ui.card>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Disetujui</p>
+                <p class="mt-3 text-title-sm font-semibold tabular-nums text-green-700 dark:text-green-300" data-metric="approved">{{ $metrics['approved'] }}</p>
+            </x-ui.card>
+            <x-ui.card>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Disetujui sebagian</p>
+                <p class="mt-3 text-title-sm font-semibold tabular-nums text-brand-700 dark:text-brand-300" data-metric="partially-approved">{{ $metrics['partially_approved'] }}</p>
+            </x-ui.card>
+            <x-ui.card>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Ditolak</p>
+                <p class="mt-3 text-title-sm font-semibold tabular-nums text-red-700 dark:text-red-300" data-metric="rejected">{{ $metrics['rejected'] }}</p>
+            </x-ui.card>
         </div>
 
-        {{ $purchases->links() }}
-    </div>
+        <x-ui.card :padded="false">
+            <div class="border-b border-coffee-200 p-5 dark:border-gray-800">
+                <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+                    <div>
+                        <h2 class="text-base font-semibold text-gray-800 dark:text-white/90">Daftar pengajuan</h2>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Terbaru di atas. Gunakan tab status untuk mempersempit.</p>
+                    </div>
+                    <form method="GET" data-filter="purchase-requests" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:items-end">
+                        @unless ($forStaff)
+                            <label class="flex flex-col gap-1.5">
+                                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Cabang</span>
+                                <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 xl:w-44">
+                                    <option value="">Semua cabang</option>
+                                    @foreach ($branches as $branch)
+                                        <option value="{{ $branch->id }}" @selected(request('branch_id') == $branch->id)>{{ $branch->name }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                        @endunless
+                        <label class="flex flex-col gap-1.5">
+                            <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Status</span>
+                            <select name="status" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 xl:w-40">
+                                <option value="">Semua status</option>
+                                @foreach (\App\Enums\PurchaseStatus::cases() as $status)
+                                    <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <div class="flex items-center gap-4">
+                            <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
+                            <a href="{{ $forStaff ? route('staff.purchase-requests.index') : route('purchases.index') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                    <a href="{{ $forStaff ? route('staff.purchase-requests.index') : route('purchases.index') }}" data-tab="all"
+                       class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium {{ request('status') ? 'border border-coffee-200 text-gray-600 dark:border-gray-700 dark:text-gray-300' : 'bg-brand-500 text-white dark:bg-brand-300 dark:text-brand-950' }}">
+                        Semua
+                    </a>
+                    @foreach (['menunggu' => 'Menunggu', 'disetujui_sebagian' => 'Sebagian', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'diterima' => 'Diterima'] as $value => $label)
+                        <a href="{{ ($forStaff ? route('staff.purchase-requests.index') : route('purchases.index')).'?'.http_build_query(array_filter(['status' => $value, 'branch_id' => request('branch_id')])) }}"
+                           data-tab="{{ $value }}"
+                           class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium {{ request('status') === $value ? 'bg-brand-500 text-white dark:bg-brand-300 dark:text-brand-950' : 'border border-coffee-200 text-gray-600 dark:border-gray-700 dark:text-gray-300' }}">
+                            {{ $label }}
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+
+            @if ($purchases->isEmpty())
+                <div class="p-5">
+                    <x-ui.empty title="Belum ada pengajuan pembelian." description="Ajukan kebutuhan barang cabang untuk memulai." />
+                </div>
+            @else
+                <x-ui.table :headers="['Kode', 'Diajukan', 'Cabang', 'Pemohon', 'Total diajukan', 'Status', 'Aksi']">
+                    @foreach ($purchases as $purchase)
+                        <tr data-purchase-row="{{ $purchase->id }}">
+                            <td class="table-td font-medium whitespace-nowrap text-gray-800 dark:text-white/90">{{ $purchase->code }}</td>
+                            <td class="table-td whitespace-nowrap">{{ $purchase->submitted_at?->format('d/m/Y') ?? '—' }}</td>
+                            <td class="table-td">{{ $purchase->branch?->name ?? '—' }}</td>
+                            <td class="table-td">{{ $purchase->requester?->name ?? '—' }}</td>
+                            <td class="table-td table-num whitespace-nowrap tabular-nums">Rp {{ number_format((float) $purchase->total_requested, 0, ',', '.') }}</td>
+                            <td class="table-td whitespace-nowrap">
+                                <x-ui.badge :tone="$statusTone[$purchase->status->value] ?? 'gray'">{{ $purchase->status->label() }}</x-ui.badge>
+                            </td>
+                            <td class="table-td">
+                                <a href="{{ $detailRoute($purchase) }}"
+                                   class="inline-flex h-9 items-center rounded-lg border border-coffee-200 px-3 text-xs font-medium text-gray-700 hover:border-brand-500 hover:text-brand-700 dark:border-gray-700 dark:text-gray-300 dark:hover:text-brand-300">
+                                    Detail
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-ui.table>
+
+                <div class="border-t border-coffee-200 p-5 dark:border-gray-800">
+                    <x-ui.pagination :paginator="$purchases" />
+                </div>
+            @endif
+        </x-ui.card>
+    </section>
 @endsection

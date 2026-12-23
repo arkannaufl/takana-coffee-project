@@ -24,21 +24,39 @@ class StockTransferController extends Controller
     {
         Gate::authorize('transfers.viewAny');
 
-        $transfers = StockTransfer::query()
-            ->with(['fromBranch', 'toBranch', 'requester'])
-            ->withCount('items')
-            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
+        $scope = fn () => StockTransfer::query()
             ->when($request->filled('branch_id'), fn ($query) => $query->where(function ($q) use ($request): void {
                 $q->where('from_branch_id', $request->integer('branch_id'))
                     ->orWhere('to_branch_id', $request->integer('branch_id'));
-            }))
+            }));
+
+        $transfers = $scope()
+            ->with(['fromBranch', 'toBranch', 'requester'])
+            ->withCount('items')
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
+        // Metrik mengikuti cakupan cabang, tanpa filter status, agar tab dan
+        // kartu menampilkan angka yang konsisten.
+        $metricsRow = $scope()
+            ->toBase()
+            ->selectRaw("SUM(CASE WHEN status = 'menunggu' THEN 1 ELSE 0 END) as pending")
+            ->selectRaw("SUM(CASE WHEN status IN ('disetujui', 'diterima') THEN 1 ELSE 0 END) as approved")
+            ->selectRaw("SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) as rejected")
+            ->first();
+
+        $metrics = [
+            'pending' => (int) ($metricsRow->pending ?? 0),
+            'approved' => (int) ($metricsRow->approved ?? 0),
+            'rejected' => (int) ($metricsRow->rejected ?? 0),
+        ];
+
         return view('transfers.index', [
             'transfers' => $transfers,
             'branches' => Branch::query()->orderBy('name')->get(),
+            'metrics' => $metrics,
         ]);
     }
 

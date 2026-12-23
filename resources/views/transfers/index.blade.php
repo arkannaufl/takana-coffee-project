@@ -2,75 +2,128 @@
 
 @section('title', 'Transfer Stok | Takana Coffee')
 
-@section('content')
-    @include('components.ui.breadcrumb', ['items' => [
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Transfer Stok'],
-    ]])
+@php
+    $statusTone = [
+        'menunggu' => 'amber',
+        'disetujui' => 'green',
+        'ditolak' => 'red',
+        'diterima' => 'green',
+        'dibatalkan' => 'gray',
+    ];
+@endphp
 
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Transfer Stok</h3>
-            <div class="flex items-center gap-2">
+@section('content')
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+                <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Transfer Stok</h1>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Pemindahan stok antar cabang beserta keputusan dan penerimaannya.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
                 @can('transfers.create')
-                    <a href="{{ route('transfers.create') }}" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-2 text-sm font-medium text-white hover:bg-brand-400">Buat Transfer</a>
+                    <x-ui.btn :href="route('transfers.create')">Buat transfer</x-ui.btn>
                 @endcan
                 @can('transfers.report')
-                    <a href="{{ route('exports.download', array_filter(['subject' => 'stock_transfers', 'status' => request('status'), 'branch_id' => request('branch_id')])) }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">Export XLSX</a>
+                    <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'stock_transfers', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary">
+                        Export XLSX
+                    </x-ui.btn>
                 @endcan
             </div>
         </div>
 
-
-        <form method="GET" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <select name="status" class="rounded-lg border px-3 py-2">
-                <option value="">Semua status</option>
-                @foreach (\App\Enums\StockTransferStatus::cases() as $status)
-                    <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
-                @endforeach
-            </select>
-            <select name="branch_id" class="rounded-lg border px-3 py-2">
-                <option value="">Semua cabang</option>
-                @foreach ($branches as $branch)
-                    <option value="{{ $branch->id }}" @selected(request('branch_id') == $branch->id)>{{ $branch->name }}</option>
-                @endforeach
-            </select>
-            <button class="rounded-lg bg-brand-300 px-3 py-2 text-sm text-white">Filter</button>
-        </form>
-
-        <div class="mt-4 overflow-x-auto">
-            <table class="w-full table-auto border-collapse">
-                <thead class="bg-gray-50 dark:bg-gray-800">
-                    <tr>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Kode</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Dari</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Ke</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Status</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Nilai</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($transfers as $transfer)
-                        <tr class="border-b border-gray-100 dark:border-gray-800">
-                            <td class="px-4 py-2 font-medium">{{ $transfer->code }}</td>
-                            <td class="px-4 py-2 text-sm">{{ $transfer->fromBranch?->name ?? '-' }}</td>
-                            <td class="px-4 py-2 text-sm">{{ $transfer->toBranch?->name ?? '-' }}</td>
-                            <td class="px-4 py-2 text-sm">{{ $transfer->status->label() }}</td>
-                            <td class="px-4 py-2 text-sm">Rp {{ number_format((float) $transfer->total_value, 0, ',', '.') }}</td>
-                            <td class="px-4 py-2 text-sm">
-                                <a href="{{ route('transfers.show', $transfer) }}" class="text-brand-300 hover:underline">Detail</a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="px-4 py-4 text-center text-gray-500">Belum ada transfer stok.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+        <div data-card="transfer-metrics" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <x-ui.card>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Menunggu</p>
+                <p class="mt-3 text-title-sm font-semibold tabular-nums text-amber-700 dark:text-amber-300" data-metric="pending">{{ $metrics['pending'] }}</p>
+            </x-ui.card>
+            <x-ui.card>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Disetujui / diterima</p>
+                <p class="mt-3 text-title-sm font-semibold tabular-nums text-green-700 dark:text-green-300" data-metric="approved">{{ $metrics['approved'] }}</p>
+            </x-ui.card>
+            <x-ui.card>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Ditolak</p>
+                <p class="mt-3 text-title-sm font-semibold tabular-nums text-red-700 dark:text-red-300" data-metric="rejected">{{ $metrics['rejected'] }}</p>
+            </x-ui.card>
         </div>
 
-        {{ $transfers->links() }}
-    </div>
+        <x-ui.card :padded="false">
+            <div class="border-b border-coffee-200 p-5 dark:border-gray-800">
+                <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+                    <div>
+                        <h2 class="text-base font-semibold text-gray-800 dark:text-white/90">Daftar transfer</h2>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Filter cabang mencakup cabang asal maupun tujuan.</p>
+                    </div>
+                    <form method="GET" data-filter="stock-transfers" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:items-end">
+                        <label class="flex flex-col gap-1.5">
+                            <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Cabang</span>
+                            <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 xl:w-44">
+                                <option value="">Semua cabang</option>
+                                @foreach ($branches as $branch)
+                                    <option value="{{ $branch->id }}" @selected(request('branch_id') == $branch->id)>{{ $branch->name }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label class="flex flex-col gap-1.5">
+                            <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Status</span>
+                            <select name="status" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 xl:w-40">
+                                <option value="">Semua status</option>
+                                @foreach (\App\Enums\StockTransferStatus::cases() as $status)
+                                    <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <div class="flex items-center gap-4">
+                            <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
+                            <a href="{{ route('transfers.index') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                    <a href="{{ route('transfers.index', array_filter(['branch_id' => request('branch_id')])) }}" data-tab="all"
+                       class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium {{ request('status') ? 'border border-coffee-200 text-gray-600 dark:border-gray-700 dark:text-gray-300' : 'bg-brand-500 text-white dark:bg-brand-300 dark:text-brand-950' }}">
+                        Semua
+                    </a>
+                    @foreach (['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'diterima' => 'Diterima'] as $value => $label)
+                        <a href="{{ route('transfers.index').'?'.http_build_query(array_filter(['status' => $value, 'branch_id' => request('branch_id')])) }}"
+                           data-tab="{{ $value }}"
+                           class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium {{ request('status') === $value ? 'bg-brand-500 text-white dark:bg-brand-300 dark:text-brand-950' : 'border border-coffee-200 text-gray-600 dark:border-gray-700 dark:text-gray-300' }}">
+                            {{ $label }}
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+
+            @if ($transfers->isEmpty())
+                <div class="p-5">
+                    <x-ui.empty title="Belum ada transfer stok." description="Buat transfer untuk memindahkan stok antar cabang." />
+                </div>
+            @else
+                <x-ui.table :headers="['Kode', 'Dari', 'Ke', 'Baris', 'Status', 'Nilai', 'Aksi']">
+                    @foreach ($transfers as $transfer)
+                        <tr data-transfer-row="{{ $transfer->id }}">
+                            <td class="table-td font-medium whitespace-nowrap text-gray-800 dark:text-white/90">{{ $transfer->code }}</td>
+                            <td class="table-td">{{ $transfer->fromBranch?->name ?? '—' }}</td>
+                            <td class="table-td">{{ $transfer->toBranch?->name ?? '—' }}</td>
+                            <td class="table-td table-num tabular-nums">{{ $transfer->items_count }}</td>
+                            <td class="table-td">
+                                <x-ui.badge :tone="$statusTone[$transfer->status->value] ?? 'gray'">{{ $transfer->status->label() }}</x-ui.badge>
+                            </td>
+                            <td class="table-td table-num tabular-nums">Rp {{ number_format((float) $transfer->total_value, 0, ',', '.') }}</td>
+                            <td class="table-td">
+                                <a href="{{ route('transfers.show', $transfer) }}"
+                                   class="inline-flex h-9 items-center rounded-lg border border-coffee-200 px-3 text-xs font-medium text-gray-700 hover:border-brand-500 hover:text-brand-700 dark:border-gray-700 dark:text-gray-300 dark:hover:text-brand-300">
+                                    Detail
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-ui.table>
+
+                <div class="border-t border-coffee-200 p-5 dark:border-gray-800">
+                    <x-ui.pagination :paginator="$transfers" />
+                </div>
+            @endif
+        </x-ui.card>
+    </section>
 @endsection

@@ -14,7 +14,7 @@
     });
 @endphp
 
-<div class="w-full overflow-x-auto no-scrollbar">
+<div class="w-full overflow-x-auto">
     <table {{ $attributes->merge(['class' => 'w-full min-w-full text-left']) }}>
         @if ($columns->isNotEmpty())
             <thead class="border-y border-coffee-200 bg-coffee-50 dark:border-gray-800 dark:bg-gray-800/60">

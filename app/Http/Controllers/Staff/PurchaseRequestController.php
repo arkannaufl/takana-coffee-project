@@ -21,21 +21,43 @@ class PurchaseRequestController extends Controller
 
         $user = $request->user();
 
-        $purchases = PurchaseRequest::query()
+        $scope = fn () => PurchaseRequest::query()
+            ->when($user->role === 'staf', fn ($query) => $query->where('requested_by', $user->id))
+            ->when($request->filled('branch_id'), fn ($query) => $query->where('branch_id', $request->integer('branch_id')));
+
+        $purchases = $scope()
             ->with(['branch', 'requester'])
             ->withCount('items')
-            ->when($user->role === 'staf', fn ($query) => $query->where('requested_by', $user->id))
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
-            ->when($request->filled('branch_id'), fn ($query) => $query->where('branch_id', $request->integer('branch_id')))
             ->orderByDesc('submitted_at')
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
+        // Metrik memakai cakupan yang sama (pemohon/cabang), tanpa filter status,
+        // supaya angka kartu tidak berubah saat tab status dipilih.
+        $metricsRow = $scope()
+            ->toBase()
+            ->selectRaw("SUM(CASE WHEN status = 'menunggu' THEN 1 ELSE 0 END) as pending")
+            ->selectRaw("COALESCE(SUM(CASE WHEN status = 'menunggu' THEN total_requested ELSE 0 END), 0) as pending_amount")
+            ->selectRaw("SUM(CASE WHEN status IN ('disetujui', 'diterima') THEN 1 ELSE 0 END) as approved")
+            ->selectRaw("SUM(CASE WHEN status = 'disetujui_sebagian' THEN 1 ELSE 0 END) as partially_approved")
+            ->selectRaw("SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) as rejected")
+            ->first();
+
+        $metrics = [
+            'pending' => (int) ($metricsRow->pending ?? 0),
+            'pending_amount' => (float) ($metricsRow->pending_amount ?? 0),
+            'approved' => (int) ($metricsRow->approved ?? 0),
+            'partially_approved' => (int) ($metricsRow->partially_approved ?? 0),
+            'rejected' => (int) ($metricsRow->rejected ?? 0),
+        ];
+
         return view('purchases.index', [
             'purchases' => $purchases,
             'branches' => Branch::query()->orderBy('name')->get(),
             'forStaff' => $user->role === 'staf',
+            'metrics' => $metrics,
         ]);
     }
 
