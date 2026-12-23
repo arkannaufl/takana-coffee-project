@@ -1,16 +1,11 @@
 <!doctype html>
-<html lang="id">
+<html lang="id"@if (request()->cookie('theme') === 'dark') class="dark"@endif>
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Takana Coffee')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script>
-        document.documentElement.classList.toggle(
-            'dark',
-            JSON.parse(localStorage.getItem('darkMode') ?? 'false') === true,
-        );
-    </script>
 </head>
 <body class="bg-coffee-50 font-poppins text-gray-800 dark:bg-coffee-900 dark:text-gray-100">
 @php

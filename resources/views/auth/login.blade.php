@@ -1,16 +1,11 @@
 <!doctype html>
-<html lang="id">
+<html lang="id"@if (request()->cookie('theme') === 'dark') class="dark"@endif>
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login | Sistem Manajemen Takana Kopi</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script>
-        document.documentElement.classList.toggle(
-            'dark',
-            JSON.parse(localStorage.getItem('darkMode') ?? 'false') === true,
-        );
-    </script>
 </head>
 <body class="bg-white font-poppins text-gray-800 dark:bg-gray-950">
 <main class="relative flex min-h-screen w-full flex-col lg:flex-row">

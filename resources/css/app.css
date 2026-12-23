@@ -5,16 +5,377 @@
 @source '../views/**/*.blade.php';
 @source '../js/**/*.js';
 
-@custom-variant dark (&:where(.dark, .dark *));
+/*
+ * Token & utility disalin dari demo takana-demo-ui (src/css/style.css baris 44-367).
+ * Tailwind 4 membuang kelas yang tokennya tidak ada tanpa pesan error, jadi paritas
+ * token wajib lebih dulu sebelum markup demo dipakai di Blade.
+ */
+@custom-variant dark (&:is(.dark *));
 
-@utility shadow-theme-xs {
-    box-shadow: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+@theme {
+    --font-*: initial;
+    --font-poppins: Poppins, sans-serif;
+
+    --breakpoint-*: initial;
+    --breakpoint-2xsm: 375px;
+    --breakpoint-xsm: 425px;
+    --breakpoint-3xl: 2000px;
+    --breakpoint-sm: 640px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1024px;
+    --breakpoint-xl: 1280px;
+    --breakpoint-2xl: 1536px;
+
+    --text-heading-one: 64px;
+    --text-heading-one--line-height: 80px;
+    --text-heading-two: 56px;
+    --text-heading-two--line-height: 72px;
+    --text-heading-three: 48px;
+    --text-heading-three--line-height: 60px;
+    --text-heading-four: 40px;
+    --text-heading-four--line-height: 48px;
+    --text-heading-five: 32px;
+    --text-heading-five--line-height: 40px;
+    --text-heading-six: 24px;
+    --text-heading-six--line-height: 32px;
+
+    --text-title-lg: 20px;
+    --text-title-lg--line-height: 30px;
+    --text-title-sm: 18px;
+    --text-title-sm--line-height: 28px;
+
+    --color-current: currentColor;
+    --color-transparent: transparent;
+    --color-white: #fbf8f3;
+    --color-black: #1d1410;
+
+    --color-gray-50: #fbf8f3;
+    --color-gray-100: #f4efe6;
+    --color-gray-200: #e7dccd;
+    --color-gray-300: #d3c3ae;
+    --color-gray-400: #b69c81;
+    --color-gray-500: #76513b;
+    --color-gray-600: #65452f;
+    --color-gray-700: #50372a;
+    --color-gray-800: #271b16;
+    --color-gray-900: #1d1410;
+    --color-gray-950: #140e0b;
+
+    --color-primary: #38251c;
+    --color-secondary: #76513b;
+    --color-accent: #c49a72;
+
+    --color-coffee-50: #fbf8f3;
+    --color-coffee-100: #f4efe6;
+    --color-coffee-200: #e7dccd;
+    --color-coffee-300: #c49a72;
+    --color-coffee-500: #76513b;
+    --color-coffee-800: #38251c;
+    --color-coffee-900: #1d1410;
+    --color-coffee-card: #271b16;
+
+    --color-brand-50: #fbf8f3;
+    --color-brand-100: #f4efe6;
+    --color-brand-200: #e7dccd;
+    --color-brand-300: #c49a72;
+    --color-brand-400: #b8875f;
+    --color-brand-500: #76513b;
+    --color-brand-600: #65452f;
+    --color-brand-700: #50372a;
+    --color-brand-800: #38251c;
+    --color-brand-900: #271b16;
+    --color-brand-950: #1d1410;
+
+    --color-blue-50: #fbf8f3;
+    --color-blue-100: #f4efe6;
+    --color-blue-200: #e7dccd;
+    --color-blue-300: #c49a72;
+    --color-blue-400: #b8875f;
+    --color-blue-500: #76513b;
+    --color-blue-600: #65452f;
+    --color-blue-700: #50372a;
+    --color-blue-800: #38251c;
+    --color-blue-900: #271b16;
+    --color-blue-950: #1d1410;
+
+    --color-sky-50: #fbf8f3;
+    --color-sky-100: #f4efe6;
+    --color-sky-200: #e7dccd;
+    --color-sky-300: #c49a72;
+    --color-sky-400: #b8875f;
+    --color-sky-500: #76513b;
+    --color-sky-600: #65452f;
+    --color-sky-700: #50372a;
+    --color-sky-800: #38251c;
+    --color-sky-900: #271b16;
+    --color-sky-950: #1d1410;
+
+    --shadow-theme-md:
+        0px 4px 8px -2px rgb(16 24 40 / 0.1), 0px 2px 4px -2px rgb(16 24 40 / 0.06);
+    --shadow-theme-lg:
+        0px 12px 16px -4px rgb(16 24 40 / 0.08), 0px 4px 6px -2px rgb(16 24 40 / 0.03);
+    --shadow-theme-sm:
+        0px 1px 3px 0px rgb(16 24 40 / 0.1), 0px 1px 2px 0px rgb(16 24 40 / 0.06);
+    --shadow-theme-xs: 0px 1px 2px 0px rgb(16 24 40 / 0.05);
+    --shadow-theme-xl:
+        0px 20px 24px -4px rgb(16 24 40 / 0.08), 0px 8px 8px -4px rgb(16 24 40 / 0.03);
+    --shadow-datepicker: -5px 0 0 #271b16, 5px 0 0 #271b16;
+    --shadow-focus-ring: 0px 0px 0px 4px rgb(196 154 114 / 0.2);
+    --shadow-slider-navigation:
+        0px 1px 2px 0px rgb(16 24 40 / 0.1), 0px 1px 3px 0px rgb(16 24 40 / 0.1);
+    --shadow-tooltip:
+        0px 4px 6px -2px rgb(16 24 40 / 0.05), -8px 0px 20px 8px rgb(16 24 40 / 0.05);
+
+    --drop-shadow-4xl: 0 35px 35px rgb(0 0 0 / 0.25), 0 45px 65px rgb(0 0 0 / 0.15);
+
+    --z-index-1: 1;
+    --z-index-9: 9;
+    --z-index-99: 99;
+    --z-index-999: 999;
+    --z-index-9999: 9999;
+    --z-index-99999: 99999;
+    --z-index-999999: 999999;
 }
 
-@utility shadow-theme-lg {
-    box-shadow:
-        0 12px 16px -4px rgb(16 24 40 / 0.08),
-        0 4px 6px -2px rgb(16 24 40 / 0.03);
+.dark {
+    --color-white: #f4f4f5;
+    --color-black: #111315;
+
+    --color-gray-50: #fafafa;
+    --color-gray-100: #f4f4f5;
+    --color-gray-200: #e4e4e7;
+    --color-gray-300: #d4d4d8;
+    --color-gray-400: #a1a1aa;
+    --color-gray-500: #71717a;
+    --color-gray-600: #52525b;
+    --color-gray-700: #3f3f46;
+    --color-gray-800: #24282d;
+    --color-gray-900: #111315;
+    --color-gray-950: #0c0e10;
+
+    --color-coffee-50: #f4f4f5;
+    --color-coffee-100: #f4f4f5;
+    --color-coffee-200: #30353b;
+    --color-coffee-800: #181b1f;
+    --color-coffee-900: #111315;
+    --color-coffee-card: #181b1f;
+
+    --color-primary: #c49a72;
+    --color-brand-50: #f4f4f5;
+    --color-brand-100: #d4d4d8;
+    --color-brand-200: #a1a1aa;
+    --color-brand-800: #181b1f;
+    --color-brand-900: #111315;
+    --color-brand-950: #0c0e10;
+
+    --color-blue-50: #22262b;
+    --color-blue-100: #202429;
+    --color-blue-200: #30353b;
+    --color-blue-300: #c49a72;
+    --color-blue-400: #c49a72;
+    --color-blue-500: #c49a72;
+    --color-blue-600: #c49a72;
+    --color-blue-700: #c49a72;
+    --color-blue-800: #76513b;
+    --color-blue-900: #181b1f;
+    --color-blue-950: #111315;
+
+    --color-sky-50: #22262b;
+    --color-sky-100: #202429;
+    --color-sky-200: #30353b;
+    --color-sky-300: #c49a72;
+    --color-sky-400: #c49a72;
+    --color-sky-500: #c49a72;
+    --color-sky-600: #c49a72;
+    --color-sky-700: #c49a72;
+    --color-sky-800: #76513b;
+    --color-sky-900: #181b1f;
+    --color-sky-950: #111315;
+
+    --shadow-datepicker: -5px 0 0 #181b1f, 5px 0 0 #181b1f;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+@utility menu-item {
+    @apply relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium;
+}
+
+@utility menu-item-active {
+    @apply bg-brand-300 text-brand-900;
+}
+
+@utility menu-item-inactive {
+    @apply text-brand-100 hover:bg-brand-500/40 hover:text-white dark:text-brand-100 dark:hover:bg-brand-500/40 dark:hover:text-white;
+}
+
+@utility menu-item-icon-active {
+    @apply text-brand-900;
+}
+
+@utility menu-item-icon-inactive {
+    @apply text-brand-200 group-hover:text-white dark:text-brand-200 dark:group-hover:text-white;
+}
+
+@utility menu-item-arrow {
+    @apply absolute top-1/2 right-2.5 -translate-y-1/2 transition-transform duration-200 rtl:left-2.5 rtl:right-auto;
+}
+
+@utility menu-item-arrow-active {
+    @apply rotate-180 stroke-brand-900;
+}
+
+@utility menu-item-arrow-inactive {
+    @apply stroke-brand-200 group-hover:stroke-white dark:stroke-brand-200 dark:group-hover:stroke-white;
+}
+
+@utility menu-dropdown-item {
+    @apply relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium;
+}
+
+@utility menu-dropdown-item-active {
+    @apply bg-brand-300 text-brand-900;
+}
+
+@utility menu-dropdown-item-inactive {
+    @apply text-brand-100 hover:bg-brand-500/40 hover:text-white dark:text-brand-100 dark:hover:bg-brand-500/40 dark:hover:text-white;
+}
+
+@utility menu-dropdown-badge {
+    @apply block rounded-full px-2.5 py-0.5 text-xs font-medium text-green-600 uppercase dark:text-green-500;
+}
+
+@utility menu-dropdown-badge-active {
+    @apply bg-green-100 dark:bg-green-500/20;
+}
+
+@utility menu-dropdown-badge-inactive {
+    @apply bg-green-50 group-hover:bg-green-100 dark:bg-green-500/15 dark:group-hover:bg-green-500/20;
+}
+
+@utility nav-icon-item {
+    @apply flex size-10 items-center justify-center rounded-full;
+}
+
+@utility nav-icon-item-active {
+    @apply border border-gray-200 bg-white text-brand-500 dark:border-gray-800 dark:bg-gray-900;
+}
+
+@utility nav-icon-item-inactive {
+    @apply border border-transparent text-gray-500 hover:border-gray-200 hover:bg-white hover:text-brand-500 dark:text-gray-400 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-brand-500;
+}
+
+@utility table-th {
+    @apply px-5 py-3 text-start text-xs font-medium tracking-wide text-gray-500 uppercase sm:px-6 dark:text-gray-400;
+}
+
+@utility table-td {
+    @apply px-5 py-4 text-sm text-gray-600 sm:px-6 dark:text-gray-300;
+}
+
+@utility table-num {
+    @apply text-end tabular-nums;
+}
+
+@utility no-scrollbar {
+    &::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+}
+
+@utility custom-scrollbar {
+    &::-webkit-scrollbar {
+        @apply size-1.5;
+    }
+
+    &::-webkit-scrollbar-track {
+        @apply rounded-full bg-transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        @apply rounded-full bg-gray-200 hover:bg-gray-300;
+    }
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gray-200, #e7dccd) transparent;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #38251c;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: #50372a;
+}
+
+.dark.custom-scrollbar,
+.dark .custom-scrollbar {
+    scrollbar-color: #38251c transparent;
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    body {
+        @apply relative z-1 bg-coffee-50 font-poppins font-normal;
+    }
+
+    body.dark {
+        background-color: var(--color-coffee-900);
+    }
+
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+        border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background-color: var(--color-gray-200, #e7dccd);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--color-gray-300, #d3c3ae);
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-gray-200, #e7dccd) transparent;
+    }
+}
+
+.dark ::-webkit-scrollbar-thumb {
+    background-color: #38251c;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+    background-color: #50372a;
+}
+
+.dark,
+.dark * {
+    scrollbar-color: #38251c transparent;
 }
 
 .modal-backdrop-enter {
@@ -26,31 +387,51 @@
 }
 
 .modal-dialog-enter {
-    animation: modal-dialog-in 100ms cubic-bezier(.16,1,.3,1) both;
+    animation: modal-dialog-in 100ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .modal-dialog-leave {
-    animation: modal-dialog-out 75ms cubic-bezier(.4,0,1,1) both;
+    animation: modal-dialog-out 75ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 @keyframes modal-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes modal-fade-out {
-    from { opacity: 1; }
-    to { opacity: 0; }
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
 }
 
 @keyframes modal-dialog-in {
-    from { opacity: 0; transform: scale(.95); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 @keyframes modal-dialog-out {
-    from { opacity: 1; transform: scale(1); }
-    to { opacity: 0; transform: scale(.95); }
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.95);
+    }
 }
 
 @font-face {
@@ -83,75 +464,4 @@
     font-weight: 700;
     font-display: swap;
     src: url('/fonts/poppins-700-latin.woff2') format('woff2');
-}
-
-@theme {
-    --font-sans: Poppins, ui-sans-serif, system-ui, sans-serif;
-    --font-poppins: Poppins, sans-serif;
-
-    --color-brand-50: #fbf8f3;
-    --color-brand-100: #f4efe6;
-    --color-brand-200: #e7dccd;
-    --color-brand-300: #c49a72;
-    --color-brand-400: #b8875f;
-    --color-brand-500: #76513b;
-    --color-brand-600: #65452f;
-    --color-brand-700: #50372a;
-    --color-brand-800: #38251c;
-    --color-brand-900: #271b16;
-    --color-brand-950: #120d0a;
-
-    --color-coffee-50: #fbf8f3;
-    --color-coffee-100: #f4efe6;
-    --color-coffee-200: #e7dccd;
-    --color-coffee-300: #c49a72;
-    --color-coffee-500: #76513b;
-    --color-coffee-800: #38251c;
-    --color-coffee-900: #1d1410;
-    --color-coffee-card: #271b16;
-
-    --color-white: #fbf8f3;
-    --color-black: #1d1410;
-
-    --color-gray-50: #fbf8f3;
-    --color-gray-100: #f4efe6;
-    --color-gray-200: #e7dccd;
-    --color-gray-300: #d3c3ae;
-    --color-gray-400: #b69c81;
-    --color-gray-500: #76513b;
-    --color-gray-600: #65452f;
-    --color-gray-700: #50372a;
-    --color-gray-800: #271b16;
-    --color-gray-900: #1d1410;
-    --color-gray-950: #140e0b;
-}
-
-.dark {
-    --color-white: #f4f4f5;
-    --color-black: #111315;
-    --color-gray-50: #fafafa;
-    --color-gray-100: #f4f4f5;
-    --color-gray-200: #e4e4e7;
-    --color-gray-300: #d4d4d8;
-    --color-gray-400: #a1a1aa;
-    --color-gray-500: #71717a;
-    --color-gray-600: #52525b;
-    --color-gray-700: #3f3f46;
-    --color-gray-800: #24282d;
-    --color-gray-900: #111315;
-    --color-gray-950: #0c0e10;
-
-    --color-coffee-50: #f4f4f5;
-    --color-coffee-100: #f4f4f5;
-    --color-coffee-200: #30353b;
-    --color-coffee-800: #181b1f;
-    --color-coffee-900: #111315;
-    --color-coffee-card: #181b1f;
-
-    --color-brand-50: #f4f4f5;
-    --color-brand-100: #d4d4d8;
-    --color-brand-200: #a1a1aa;
-    --color-brand-800: #181b1f;
-    --color-brand-900: #111315;
-    --color-brand-950: #0c0e10;
 }

@@ -34,7 +34,8 @@ syncThemeIcons();
 
 document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
     const isDark = document.documentElement.classList.toggle('dark');
-    localStorage.setItem('darkMode', JSON.stringify(isDark));
+    // Preferensi tema disimpan di cookie agar server bisa merender kelas dark.
+    document.cookie = `theme=${isDark ? 'dark' : 'light'}; path=/; max-age=31536000; samesite=lax`;
     syncThemeIcons();
 });
 
