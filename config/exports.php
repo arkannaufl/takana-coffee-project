@@ -14,6 +14,7 @@ use App\Models\StockMovement;
 use App\Models\StockTransfer;
 use App\Models\StockUsageItem;
 use App\Models\User;
+use App\Support\ActivityQuery;
 use App\Support\AttendanceReportQuery;
 use App\Support\AuditQuery;
 use App\Support\CashFlowQuery;
@@ -345,6 +346,11 @@ return [
         'ability' => 'sop.export',
         'columns' => SopQuery::columns(),
         'query' => fn () => SopQuery::build(request()),
+    ],
+    'activity' => [
+        'ability' => 'activity.export',
+        'columns' => ActivityQuery::columns(),
+        'query' => fn () => ActivityQuery::build(request()),
     ],
 
     // Export transfer stok antar cabang

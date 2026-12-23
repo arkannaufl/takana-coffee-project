@@ -16,6 +16,14 @@
                     Jejak perubahan data. Admin melihat semua pengguna; pengguna lain hanya melihat jejaknya sendiri.
                 </p>
             </div>
+            <div class="flex flex-wrap items-center gap-2">
+                @can('activity.export')
+                    <a href="{{ route('exports.download', array_filter(['subject' => 'activity'] + $filters, fn ($value) => $value !== '')) }}"
+                       class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">
+                        Export XLSX
+                    </a>
+                @endcan
+            </div>
         </div>
 
         <form method="GET" class="mt-4 flex flex-wrap items-end gap-3">
