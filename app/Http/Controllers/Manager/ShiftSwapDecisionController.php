@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Manager;
 
 use App\Http\Controllers\Controller;
 use App\Models\LoginNotification;
+use App\Models\ShiftSchedule;
 use App\Models\ShiftSwapRequest;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -24,28 +24,46 @@ class ShiftSwapDecisionController extends Controller
     public function approve(ShiftSwapRequest $shiftSwap): RedirectResponse
     {
         Gate::authorize('shift-swap.decide', $shiftSwap);
-        DB::transaction(function () use ($shiftSwap): void {
+
+        $conflict = DB::transaction(function () use ($shiftSwap): ?string {
             $shiftSwap->load(['requesterSchedule', 'targetSchedule']);
             $requester = $shiftSwap->requesterSchedule;
             $target = $shiftSwap->targetSchedule;
-            $requesterUserId = $requester->user_id;
-            $targetUserId = $target->user_id;
 
-            $temporaryUser = User::withoutEvents(fn () => User::factory()->create([
-                'role' => 'staf',
-                'branch_id' => $requester->branch_id,
-            ]));
+            if ($requester === null || $target === null) {
+                return 'Jadwal pada pengajuan ini sudah tidak tersedia.';
+            }
 
-            $requester->updateQuietly(['user_id' => $temporaryUser->id]);
+            $requesterUserId = (int) $requester->user_id;
+            $targetUserId = (int) $target->user_id;
+
+            $conflict = $this->conflictReason($requester, $target, $requesterUserId, $targetUserId);
+
+            if ($conflict !== null) {
+                return $conflict;
+            }
+
+            // Tukar user_id dua jadwal. Baris pemohon diparkir dulu ke tanggal jauh
+            // (tanpa event) supaya unique (user_id, work_date) tidak dilanggar saat
+            // kedua jadwal berada pada tanggal yang sama.
+            $requesterDate = $requester->work_date;
+
+            $requester->updateQuietly(['work_date' => '9999-12-31']);
             $target->update(['user_id' => $requesterUserId]);
-            $requester->update(['user_id' => $targetUserId]);
-            $temporaryUser->deleteQuietly();
+            $requester->update(['user_id' => $targetUserId, 'work_date' => $requesterDate]);
+
             $shiftSwap->update(['status' => 'disetujui', 'decided_by' => auth()->id(), 'decided_at' => now()]);
 
             foreach ([$requesterUserId, $targetUserId] as $userId) {
                 LoginNotification::create(['user_id' => $userId, 'role' => 'staf', 'type' => 'shift_swap', 'payload' => ['request_id' => $shiftSwap->id, 'status' => 'disetujui']]);
             }
+
+            return null;
         });
+
+        if ($conflict !== null) {
+            return redirect()->route('shift-swaps.manager.index')->withErrors(['approve' => $conflict]);
+        }
 
         return redirect()->route('shift-swaps.manager.index')->with('status', 'Tukar shift disetujui.');
     }
@@ -57,5 +75,34 @@ class ShiftSwapDecisionController extends Controller
         $shiftSwap->update(['status' => 'ditolak', 'note' => request('note'), 'decided_by' => auth()->id(), 'decided_at' => now()]);
 
         return redirect()->route('shift-swaps.manager.index')->with('status', 'Tukar shift ditolak.');
+    }
+
+    /**
+     * Tukar tempat hanya aman bila masing-masing pengguna belum punya jadwal lain
+     * pada tanggal jadwal lawannya (unique: user_id + work_date).
+     */
+    private function conflictReason(ShiftSchedule $requester, ShiftSchedule $target, int $requesterUserId, int $targetUserId): ?string
+    {
+        $requesterBusy = ShiftSchedule::query()
+            ->where('user_id', $requesterUserId)
+            ->whereDate('work_date', $target->work_date->toDateString())
+            ->whereNotIn('id', [$requester->id, $target->id])
+            ->exists();
+
+        if ($requesterBusy) {
+            return 'Tukar shift tidak bisa disetujui: pemohon sudah punya jadwal lain pada tanggal jadwal target.';
+        }
+
+        $targetBusy = ShiftSchedule::query()
+            ->where('user_id', $targetUserId)
+            ->whereDate('work_date', $requester->work_date->toDateString())
+            ->whereNotIn('id', [$requester->id, $target->id])
+            ->exists();
+
+        if ($targetBusy) {
+            return 'Tukar shift tidak bisa disetujui: target sudah punya jadwal lain pada tanggal jadwal pemohon.';
+        }
+
+        return null;
     }
 }
