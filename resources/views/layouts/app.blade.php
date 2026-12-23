@@ -167,6 +167,7 @@
         </header>
 
         <main id="main-content" class="mx-auto w-full max-w-screen-2xl flex-1 p-4 pb-20 md:p-6 md:pb-6">
+            @include('partials.flash')
             @yield('content')
         </main>
     </div>

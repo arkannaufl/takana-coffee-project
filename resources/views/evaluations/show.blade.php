@@ -10,9 +10,6 @@
     ]])
 
     <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        @if (session('status'))
-            <p class="mb-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-500/10 dark:text-green-400">{{ session('status') }}</p>
-        @endif
 
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>

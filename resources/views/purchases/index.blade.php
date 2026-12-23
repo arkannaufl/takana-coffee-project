@@ -25,9 +25,6 @@
             </div>
         </div>
 
-        @if (session('status'))
-            <p class="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-500/10 dark:text-green-400">{{ session('status') }}</p>
-        @endif
 
         <form method="GET" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-4">
             <select name="status" class="rounded-lg border px-3 py-2">

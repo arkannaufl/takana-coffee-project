@@ -28,9 +28,6 @@
             </div>
         </div>
 
-        @if (session('status'))
-            <p class="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-500/10 dark:text-green-400">{{ session('status') }}</p>
-        @endif
 
         @if ($errors->any())
             <div class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-400">
