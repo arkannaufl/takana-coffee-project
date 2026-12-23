@@ -27,8 +27,10 @@ class AttendanceController extends Controller
     {
         Gate::authorize('attendance.report');
         $attendances = AttendanceReportQuery::build($request)->paginate(15)->withQueryString();
+        $summary = AttendanceReportQuery::summary($request);
+        $branches = Branch::query()->orderBy('name')->get();
 
-        return view('attendance.report', compact('attendances'));
+        return view('attendance.report', compact('attendances', 'summary', 'branches'));
     }
 
     public function correct(AttendanceCorrectionRequest $request, Attendance $attendance, LeaveBalanceService $balances): RedirectResponse
