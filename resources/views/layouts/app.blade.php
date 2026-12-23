@@ -172,7 +172,8 @@
         <main id="main-content" class="mx-auto w-full max-w-screen-2xl flex-1 p-4 pb-20 md:p-6 md:pb-6">
             <x-ui.breadcrumb :items="[
                 ['label' => 'Beranda', 'url' => route('dashboard')],
-                ['label' => \Illuminate\Support\Str::of($__env->yieldContent('title'))->before(' | ')->trim()->toString() ?: auth()->user()->roleLabel()],
+                {{-- yieldContent sudah ter-escape sekali, decode dulu agar tidak tampil ganda (&amp;amp;). --}}
+                ['label' => \Illuminate\Support\Str::of(html_entity_decode($__env->yieldContent('title'), ENT_QUOTES))->before(' | ')->trim()->toString() ?: auth()->user()->roleLabel()],
             ]" />
 
             @include('partials.flash')

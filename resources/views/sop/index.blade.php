@@ -3,90 +3,64 @@
 @section('title', 'SOP & Resep | Takana Coffee')
 
 @section('content')
-    @include('components.ui.breadcrumb', ['items' => [
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'SOP & Resep'],
-    ]])
-
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-                <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">SOP & Resep</h3>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Dokumen standar operasional dan resep. Kelola hanya oleh manager operasional.</p>
+                <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">SOP &amp; Resep</h1>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Dokumen standar operasional dan resep. Pengelolaan hanya oleh manager operasional.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 @can('sop.export')
-                    <a href="{{ route('exports.download', array_filter(['subject' => 'sop'] + $filters, fn ($value) => $value !== '')) }}"
-                       class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">
-                        Export XLSX
-                    </a>
+                    <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'sop'] + $filters, fn ($value) => $value !== ''))" variant="secondary">Export XLSX</x-ui.btn>
                 @endcan
-
                 @can('sop.create')
-                    <a href="{{ route('sop.create') }}" class="inline-flex items-center rounded-lg bg-brand-300 px-4 py-2 text-sm font-medium text-white hover:bg-brand-400">
-                        Tambah Dokumen
-                    </a>
+                    <x-ui.btn :href="route('sop.create')">Tambah Dokumen</x-ui.btn>
                 @endcan
             </div>
         </div>
 
+        <x-ui.card :padded="false">
+            <form method="GET" data-filter="sop"
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-4 xl:items-end sm:p-6">
+                <x-ui.form-input id="q" name="q" type="search" label="Cari judul" :value="$filters['q']" placeholder="Judul dokumen" />
+                <x-ui.select id="category" name="category" label="Kategori"
+                             :options="['' => 'Semua'] + collect(\App\Enums\SopCategory::cases())->mapWithKeys(fn ($category) => [$category->value => $category->label()])->all()"
+                             :selected="$filters['category']" />
+                <x-ui.select id="status" name="status" label="Status"
+                             :options="['' => 'Aktif', 'nonaktif' => 'Nonaktif', 'semua' => 'Semua']"
+                             :selected="$filters['status']" />
+                <div class="flex items-center gap-4">
+                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
+                    <a href="{{ route('sop.index') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                </div>
+            </form>
 
-        <form method="GET" class="mt-4 flex flex-wrap items-end gap-3">
-            <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200" for="q">Cari judul</label>
-                <input id="q" name="q" type="search" value="{{ $filters['q'] }}" placeholder="Judul dokumen"
-                       class="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900">
-            </div>
-            <x-ui.select id="category" name="category" label="Kategori"
-                         :options="['' => 'Semua'] + collect(\App\Enums\SopCategory::cases())->mapWithKeys(fn ($category) => [$category->value => $category->label()])->all()"
-                         :selected="$filters['category']" />
-            <x-ui.select id="status" name="status" label="Status"
-                         :options="['' => 'Aktif', 'nonaktif' => 'Nonaktif', 'semua' => 'Semua']"
-                         :selected="$filters['status']" />
-            <button class="h-10 rounded-lg bg-brand-300 px-3 text-sm text-white">Filter</button>
-        </form>
-
-        @if ($documents->isEmpty())
-            <p class="mt-4 text-gray-500 dark:text-gray-400">Belum ada dokumen.</p>
-        @else
-            <div class="mt-4 overflow-x-auto">
-                <table class="w-full table-auto border-collapse">
-                    <thead class="bg-gray-50 dark:bg-gray-800">
-                        <tr>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Judul</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Kategori</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Isi</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Status</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Diunggah</th>
-                            <th class="px-4 py-2 text-right text-sm font-medium text-gray-700 dark:text-gray-200">Aksi</th>
+            @if ($documents->isEmpty())
+                <div class="p-5">
+                    <x-ui.empty title="Belum ada dokumen." description="Unggah SOP atau resep agar staf punya acuan baku." />
+                </div>
+            @else
+                <x-ui.table :headers="['Judul', 'Kategori', 'Isi', 'Status', 'Diunggah', ['label' => 'Aksi', 'align' => 'right']]">
+                    @foreach ($documents as $document)
+                        <tr data-sop-row="{{ $document->id }}">
+                            <td class="table-td font-medium text-gray-800 dark:text-white/90">{{ $document->title }}</td>
+                            <td class="table-td whitespace-nowrap">{{ $document->category->label() }}</td>
+                            <td class="table-td text-sm">{{ $document->contentLabel() }}</td>
+                            <td class="table-td whitespace-nowrap">
+                                <x-ui.badge :tone="$document->is_active ? 'green' : 'gray'">{{ $document->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge>
+                            </td>
+                            <td class="table-td whitespace-nowrap text-sm">{{ $document->uploadedBy?->name ?? '-' }} · {{ $document->created_at?->format('d/m/Y') ?? '-' }}</td>
+                            <td class="table-td whitespace-nowrap text-right">
+                                <a href="{{ route('sop.show', $document) }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Lihat</a>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($documents as $document)
-                            <tr class="border-b border-gray-100 dark:border-gray-800">
-                                <td class="px-4 py-2 font-medium">{{ $document->title }}</td>
-                                <td class="px-4 py-2">{{ $document->category->label() }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-600 dark:text-gray-300">{{ $document->contentLabel() }}</td>
-                                <td class="px-4 py-2">
-                                    @if ($document->is_active)
-                                        <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-500/10 dark:text-green-400">Aktif</span>
-                                    @else
-                                        <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-300">Nonaktif</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-2 text-sm text-gray-600 dark:text-gray-300">
-                                    {{ $document->uploadedBy?->name ?? '-' }} &middot; {{ $document->created_at?->format('Y-m-d') ?? '-' }}
-                                </td>
-                                <td class="px-4 py-2 text-right">
-                                    <a href="{{ route('sop.show', $document) }}" class="text-sm text-brand-600 hover:underline">Lihat</a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+                    @endforeach
+                </x-ui.table>
 
-            {{ $documents->links() }}
-        @endif
-    </div>
+                <div class="border-t border-coffee-200 p-5 dark:border-gray-800">
+                    <x-ui.pagination :paginator="$documents" />
+                </div>
+            @endif
+        </x-ui.card>
+    </section>
 @endsection

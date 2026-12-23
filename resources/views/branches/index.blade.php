@@ -13,7 +13,7 @@
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Master Cabang</h3>
             <div class="flex items-center gap-2">
                 @can('create', App\Models\Branch::class)
-                    <a href="{{ route('branches.create') }}" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-2 text-sm font-medium text-white hover:bg-brand-400">
+                    <a href="{{ route('branches.create') }}" class="inline-flex items-center rounded-lg bg-brand-500 px-3 py-2 text-sm font-medium text-white hover:bg-brand-600">
                         <svg class="mr-1 size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                         Tambah Cabang
                     </a>

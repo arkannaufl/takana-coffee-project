@@ -99,7 +99,7 @@
             <x-ui.form-input id="is_active" name="is_active" label="Aktif" type="checkbox" :checked="old('is_active', $user->is_active ?? true)" />
 
             <div class="flex items-center gap-4">
-                <button type="submit" class="inline-flex items-center rounded-lg bg-brand-300 px-4 py-2 text-sm font-medium text-white hover:bg-brand-400">
+                <button type="submit" class="inline-flex items-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">
                     Simpan
                 </button>
                 <a href="{{ route('users.index') }}" class="text-sm text-gray-600 hover:underline">Batal</a>
