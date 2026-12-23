@@ -162,6 +162,10 @@ Route::middleware('auth')->group(function (): void {
         Route::get('leaves/report', [LeaveReportController::class, 'index'])->name('leaves.report');
     });
 
+    Route::middleware(['role:admin,manager'])->group(function (): void {
+        Route::get('leaves/approvals', [LeaveApprovalController::class, 'index'])->name('leaves.approvals');
+    });
+
     Route::middleware(['role:admin,manager,staf'])->group(function (): void {
         Route::get('leaves/{leaveRequest}', [LeaveApprovalController::class, 'show'])->name('leaves.show');
     });

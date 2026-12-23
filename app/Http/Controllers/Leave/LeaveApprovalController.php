@@ -18,6 +18,19 @@ use Illuminate\View\View;
 
 class LeaveApprovalController extends Controller
 {
+    public function index(): View
+    {
+        Gate::authorize('leave.decideAny');
+
+        $leaveRequests = LeaveRequest::query()
+            ->with(['user.branch', 'attachment'])
+            ->where('status', 'menunggu')
+            ->orderBy('start_date')
+            ->paginate(20);
+
+        return view('leaves.approvals', compact('leaveRequests'));
+    }
+
     public function show(LeaveRequest $leaveRequest, LeaveBalanceService $balances): View
     {
         Gate::authorize('leave.view', $leaveRequest);

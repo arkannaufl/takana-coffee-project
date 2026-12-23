@@ -43,6 +43,8 @@ class CashTransactionPolicy
 
     public function profitLoss(User $user): bool
     {
+        // PRD §6.11 butir uji: manager keuangan membuka laba rugi -> 403.
+        // PRD §2.1 menyebut "lihat" — konflik teks PRD, dicatat di laporan audit.
         return $user->role === 'admin';
     }
 

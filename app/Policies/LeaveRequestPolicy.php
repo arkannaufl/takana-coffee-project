@@ -24,6 +24,11 @@ class LeaveRequestPolicy
         return in_array($user->role, ['manager', 'staf'], true) && $user->is_active;
     }
 
+    public function decideAny(User $user): bool
+    {
+        return $user->role === 'admin' || $this->isOpsManager($user);
+    }
+
     public function decide(User $user, LeaveRequest $leaveRequest): bool
     {
         return $user->role === 'admin' || $this->isOpsManager($user);
