@@ -10,6 +10,7 @@ use App\Http\Requests\Staff\AttendanceCheckOutRequest;
 use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\ShiftSchedule;
+use App\Models\User;
 use App\Services\AttachmentService;
 use App\Services\LeaveBalanceService;
 use App\Support\AttendanceReportQuery;
@@ -62,9 +63,8 @@ class AttendanceController extends Controller
     public function index(): View
     {
         Gate::authorize('attendance.checkIn');
-        $attendance = Attendance::query()->with(['branch', 'shiftSchedule.shift'])->where('user_id', auth()->id())->latest('work_date')->first();
 
-        return view('attendance.index', compact('attendance'));
+        return view('attendance.index', $this->panelData(auth()->user()));
     }
 
     public function checkInForm(): View
@@ -72,14 +72,57 @@ class AttendanceController extends Controller
         Gate::authorize('attendance.checkIn');
         $branches = Branch::query()->where('is_active', true)->orderBy('name')->get();
 
-        return view('attendance.check-in', compact('branches'));
+        return view('attendance.check-in', array_merge($this->panelData(auth()->user()), compact('branches')));
     }
 
     public function checkOutForm(): View
     {
         Gate::authorize('attendance.checkIn');
 
-        return view('attendance.check-out');
+        return view('attendance.check-out', $this->panelData(auth()->user()));
+    }
+
+    /**
+     * Data yang dibutuhkan panel presensi demo: shift hari ini, presensi hari ini,
+     * jam buka check-in, dan status terlambat saat halaman dibuka.
+     *
+     * @return array<string, mixed>
+     */
+    private function panelData(User $user): array
+    {
+        $zone = config('app.timezone');
+        $now = CarbonImmutable::now($zone);
+
+        $schedule = ShiftSchedule::query()
+            ->with(['shift', 'branch'])
+            ->where('user_id', $user->id)
+            ->whereDate('work_date', $now->toDateString())
+            ->first();
+
+        $attendance = Attendance::query()
+            ->with(['branch', 'shiftSchedule.shift'])
+            ->where('user_id', $user->id)
+            ->whereDate('work_date', $now->toDateString())
+            ->first();
+
+        $branch = $schedule?->branch ?? $attendance?->branch ?? $user->branch;
+
+        $startsAt = $schedule === null
+            ? null
+            : CarbonImmutable::parse($schedule->work_date->toDateString().' '.$schedule->shift->start_time, $zone);
+
+        $opensAt = $startsAt?->subMinutes((int) setting('attendance_checkin_open_minutes', 30));
+        $lateThreshold = $startsAt?->addMinutes((int) setting('late_tolerance_minutes', 5));
+
+        return [
+            'schedule' => $schedule,
+            'attendance' => $attendance,
+            'branch' => $branch,
+            'startsAt' => $startsAt,
+            'opensAt' => $opensAt,
+            'windowOpen' => $opensAt !== null && $now->greaterThanOrEqualTo($opensAt),
+            'isLate' => $lateThreshold !== null && $now->greaterThan($lateThreshold),
+        ];
     }
 
     public function checkOut(AttendanceCheckOutRequest $request, AttachmentService $attachments): RedirectResponse

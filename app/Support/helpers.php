@@ -3,6 +3,31 @@
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 
+if (! function_exists('ui_text')) {
+    /**
+     * Terjemahan label UI dengan dua gaya placeholder sekaligus.
+     *
+     * Label demo memakai `{{nama}}`, sedangkan Laravel memakai `:nama`.
+     * Satu helper supaya keduanya terisi tanpa mengubah isi lang/id/ui.php.
+     *
+     * @param  array<string, string|int|null>  $replace
+     */
+    function ui_text(string $key, array $replace = []): string
+    {
+        $text = (string) __('ui.'.$key);
+
+        foreach ($replace as $name => $value) {
+            $text = str_replace(
+                ['{{'.$name.'}}', ':'.$name],
+                (string) $value,
+                $text,
+            );
+        }
+
+        return $text;
+    }
+}
+
 if (! function_exists('setting')) {
     /**
      * Baca satu nilai setting, di-cache sebagai array biasa.

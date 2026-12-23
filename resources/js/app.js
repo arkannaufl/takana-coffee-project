@@ -1,4 +1,5 @@
-import Alpine from 'alpinejs';
+import Alpine from 'alpinejs';
+import './attendance-camera.js';
 
 window.Alpine = Alpine;
 Alpine.start();
