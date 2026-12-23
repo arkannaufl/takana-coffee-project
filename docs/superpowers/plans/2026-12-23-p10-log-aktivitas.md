@@ -1,6 +1,6 @@
 # P10 — Log aktivitas — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` atau `superpowers:executing-plans` untuk mengeksekusi plan ini task-by-task. Setiap langkah memakai checkbox (`- [ ]`) untuk tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` atau `superpowers:executing-plans` untuk mengeksekusi plan ini task-by-task. Setiap langkah memakai checkbox (`- [x]`) untuk tracking.
 >
 > **Status awal**: P9 (SOP & resep) selesai penuh dan ter-push ke `dev` = `3bf3112`, sinkron `origin/dev` (`git ls-remote` sudah diverifikasi); `origin/prod` masih `b54ef3e` (merge ke prod di luar P10). Suite saat ini: **534 tests, 533 passed, 1 skipped, 2594 assertions**. Working tree bersih; semua task dikerjakan langsung di `dev`, tanpa checkout branch baru.
 >
@@ -111,11 +111,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 1.1 Tulis `ActivityQueryTest`: (a) indeks ada: `Schema::getIndexes('activity_logs')` (Laravel 13, `Builder::getIndexes` ada di baris 419 vendor) memuat indeks `['user_id','created_at']` dan `['created_at']`; (b) `subjectLabel()` mengembalikan `Barang` untuk `Item::class` dan `Str::headline` untuk kelas tak dikenal; (c) `actionLabel()`: `create`→`Dibuat`, `update`→`Diperbarui`, `delete`→`Dihapus`, `receive`→`Diterima`, nilai liar → `ucfirst`; (d) `changes()` pada log update menghasilkan satu entri per kolom yang berubah dengan `before`/`after` benar, `bool` jadi `Ya`/`Tidak`, `null` jadi `—`; log `create` → `before` = `—`; log `delete` → `after` = `—`; (e) `build()` untuk admin memuat baris semua pengguna, untuk staf/manager hanya baris sendiri walaupun `?user_id=` pengguna lain dikirim; (f) filter `from`/`to` menyaring per tanggal (pakai `created_at` eksplisit), `subject_type` menyaring per model, `subject_type` liar diabaikan; (g) urutan terbaru dulu (`created_at` desc, `id` desc); (h) `columns()` menghasilkan 9 header sesuai daftar dan `Pengguna` = nama pelaku, `Peran` = label role.
-- [ ] 1.2 Jalankan `php artisan test --filter='ActivityQueryTest'`; expected **RED**.
-- [ ] 1.3 Buat migration + ubah `ActivityLog` + buat `ActivityQuery`.
-- [ ] 1.4 Jalankan ulang; expected **PASS**. Full suite + `vendor/laravel/pint/builds/pint` pada file yang berubah.
-- [ ] 1.5 Commit `feat: tambah query dan helper log aktivitas`.
+- [x] 1.1 Tulis `ActivityQueryTest`: (a) indeks ada: `Schema::getIndexes('activity_logs')` (Laravel 13, `Builder::getIndexes` ada di baris 419 vendor) memuat indeks `['user_id','created_at']` dan `['created_at']`; (b) `subjectLabel()` mengembalikan `Barang` untuk `Item::class` dan `Str::headline` untuk kelas tak dikenal; (c) `actionLabel()`: `create`→`Dibuat`, `update`→`Diperbarui`, `delete`→`Dihapus`, `receive`→`Diterima`, nilai liar → `ucfirst`; (d) `changes()` pada log update menghasilkan satu entri per kolom yang berubah dengan `before`/`after` benar, `bool` jadi `Ya`/`Tidak`, `null` jadi `—`; log `create` → `before` = `—`; log `delete` → `after` = `—`; (e) `build()` untuk admin memuat baris semua pengguna, untuk staf/manager hanya baris sendiri walaupun `?user_id=` pengguna lain dikirim; (f) filter `from`/`to` menyaring per tanggal (pakai `created_at` eksplisit), `subject_type` menyaring per model, `subject_type` liar diabaikan; (g) urutan terbaru dulu (`created_at` desc, `id` desc); (h) `columns()` menghasilkan 9 header sesuai daftar dan `Pengguna` = nama pelaku, `Peran` = label role.
+- [x] 1.2 Jalankan `php artisan test --filter='ActivityQueryTest'`; expected **RED**.
+- [x] 1.3 Buat migration + ubah `ActivityLog` + buat `ActivityQuery`.
+- [x] 1.4 Jalankan ulang; expected **PASS**. Full suite + `vendor/laravel/pint/builds/pint` pada file yang berubah.
+- [x] 1.5 Commit `feat: tambah query dan helper log aktivitas`.
 
 **Acceptance:** satu kelas menjadi satu-satunya pembaca daftar log; cakupan "admin semua / lain diri sendiri" tidak bisa dilewati lewat parameter request; diff lama→baru terbentuk tanpa menyentuh view.
 
@@ -144,11 +144,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 2.1 Tulis `ActivityPolicyTest` matriks lengkap dengan `Gate::forUser($user)->allows(...)`: `viewAny` (admin true, manager keuangan/purchasing/operasional true, staf dengan checklist `log_aktivitas` true, staf tanpa checklist true **di level policy** — penolakan terjadi di middleware dan diuji di `ActivityPageTest`, admin_compro false); `view` (admin membuka baris siapa pun true; manager/staf membuka barisnya sendiri true; manager/staf membuka baris orang lain false; admin_compro false); `export` (admin true; manager, staf, admin_compro false); dan buktikan gate `activity.create`/`activity.update`/`activity.delete` **tidak terdefinisi** (`Gate::has(...)` false) supaya tidak ada jalan mengelola log.
-- [ ] 2.2 Jalankan `php artisan test --filter='ActivityPolicyTest'`; expected **RED** (gate belum ada).
-- [ ] 2.3 Buat policy + gate.
-- [ ] 2.4 Jalankan ulang; expected **PASS**. Full suite + Pint.
-- [ ] 2.5 Commit `feat: tambah wewenang log aktivitas`.
+- [x] 2.1 Tulis `ActivityPolicyTest` matriks lengkap dengan `Gate::forUser($user)->allows(...)`: `viewAny` (admin true, manager keuangan/purchasing/operasional true, staf dengan checklist `log_aktivitas` true, staf tanpa checklist true **di level policy** — penolakan terjadi di middleware dan diuji di `ActivityPageTest`, admin_compro false); `view` (admin membuka baris siapa pun true; manager/staf membuka barisnya sendiri true; manager/staf membuka baris orang lain false; admin_compro false); `export` (admin true; manager, staf, admin_compro false); dan buktikan gate `activity.create`/`activity.update`/`activity.delete` **tidak terdefinisi** (`Gate::has(...)` false) supaya tidak ada jalan mengelola log.
+- [x] 2.2 Jalankan `php artisan test --filter='ActivityPolicyTest'`; expected **RED** (gate belum ada).
+- [x] 2.3 Buat policy + gate.
+- [x] 2.4 Jalankan ulang; expected **PASS**. Full suite + Pint.
+- [x] 2.5 Commit `feat: tambah wewenang log aktivitas`.
 
 **Acceptance:** wewenang diuji per role di level gate (bukan hanya Blade); export terkunci ke admin; tidak ada gate kelola log.
 
@@ -190,11 +190,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 3.1 Tulis `ActivityPageTest` (helper lokal: `activityLog()` membuat baris `ActivityLog::create([...])` untuk dua pengguna berbeda; `activityAdmin()`, `activityManager($division)`, `activityStaf($menus)`, `activityCompro()`): (a) admin `GET activity.index` 200 dan melihat baris milik dua pengguna berbeda; (b) manager keuangan/purchasing/operasional 200, `viewData('logs')->total()` = jumlah baris miliknya sendiri, dan HTML **tidak** memuat `user_id` select (`assertDontSee('Semua pengguna')`); (c) manager mengirim `?user_id=<orang lain>` → tetap hanya barisnya sendiri; (d) staf dengan `staff_menus = ['log_aktivitas']` 200; staf tanpa checklist 403; admin_compro 403; (e) filter `from`/`to` mempersempit `total()`, filter `subject_type=App\Models\Item` hanya memuat baris model itu; (f) admin membuka `activity.show` baris orang lain 200 dan melihat `Sebelum`/`Sesudah` serta nilai lama & baru; manager membuka baris orang lain 403, barisnya sendiri 200; (g) log `create` hanya menampilkan "Sesudah" (nilai lama `—`), log `delete` hanya "Sebelum"; (h) `detail` tautan dirender di daftar admin (`route('activity.show', $log)`).
-- [ ] 3.2 Jalankan `php artisan test --filter='ActivityPageTest'`; expected **RED**.
-- [ ] 3.3 Buat controller + 2 view + route (`php artisan route:list --name=activity` untuk memastikan hanya 2 route).
-- [ ] 3.4 Jalankan ulang; expected **PASS**. Full suite + Pint + `npm run build` (Blade berubah).
-- [ ] 3.5 Commit `feat: tambah halaman log aktivitas dan diff perubahan`.
+- [x] 3.1 Tulis `ActivityPageTest` (helper lokal: `activityLog()` membuat baris `ActivityLog::create([...])` untuk dua pengguna berbeda; `activityAdmin()`, `activityManager($division)`, `activityStaf($menus)`, `activityCompro()`): (a) admin `GET activity.index` 200 dan melihat baris milik dua pengguna berbeda; (b) manager keuangan/purchasing/operasional 200, `viewData('logs')->total()` = jumlah baris miliknya sendiri, dan HTML **tidak** memuat `user_id` select (`assertDontSee('Semua pengguna')`); (c) manager mengirim `?user_id=<orang lain>` → tetap hanya barisnya sendiri; (d) staf dengan `staff_menus = ['log_aktivitas']` 200; staf tanpa checklist 403; admin_compro 403; (e) filter `from`/`to` mempersempit `total()`, filter `subject_type=App\Models\Item` hanya memuat baris model itu; (f) admin membuka `activity.show` baris orang lain 200 dan melihat `Sebelum`/`Sesudah` serta nilai lama & baru; manager membuka baris orang lain 403, barisnya sendiri 200; (g) log `create` hanya menampilkan "Sesudah" (nilai lama `—`), log `delete` hanya "Sebelum"; (h) `detail` tautan dirender di daftar admin (`route('activity.show', $log)`).
+- [x] 3.2 Jalankan `php artisan test --filter='ActivityPageTest'`; expected **RED**.
+- [x] 3.3 Buat controller + 2 view + route (`php artisan route:list --name=activity` untuk memastikan hanya 2 route).
+- [x] 3.4 Jalankan ulang; expected **PASS**. Full suite + Pint + `npm run build` (Blade berubah).
+- [x] 3.5 Commit `feat: tambah halaman log aktivitas dan diff perubahan`.
 
 **Acceptance:** admin melihat semua pengguna dari server (bukan cuma menu), role lain hanya barisnya sendiri walaupun memaksa parameter; detail menampilkan lama→baru per kolom; tidak ada jalan mengelola log.
 
@@ -217,11 +217,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 4.1 Tulis `ActivityMenuTest`: `Route::has('activity.index')` dan `Route::has('activity.show')` true; admin melihat tautan "Log Aktivitas" dengan URL `route('activity.index')` tanpa label "Segera hadir"; manager keuangan, purchasing, dan operasional ketiganya melihatnya; staf dengan `staff_menus = ['log_aktivitas']` melihatnya; staf tanpa checklist **tidak** melihatnya; admin_compro tidak melihatnya; `expect(menuRoutesBelumAda())->toHaveCount(3)`.
-- [ ] 4.2 Jalankan `php artisan test --filter='ActivityMenuTest|CashMenuTest|SopMenuTest'`; expected **RED** pada test baru dan pada dua assertion `toHaveCount` lama (bukti whitelist memang harus berubah).
-- [ ] 4.3 Ubah `config/menu.php` + dua file test lama.
-- [ ] 4.4 Jalankan ulang; expected **PASS**. Full suite + Pint.
-- [ ] 4.5 Commit `feat: tambah menu log aktivitas`.
+- [x] 4.1 Tulis `ActivityMenuTest`: `Route::has('activity.index')` dan `Route::has('activity.show')` true; admin melihat tautan "Log Aktivitas" dengan URL `route('activity.index')` tanpa label "Segera hadir"; manager keuangan, purchasing, dan operasional ketiganya melihatnya; staf dengan `staff_menus = ['log_aktivitas']` melihatnya; staf tanpa checklist **tidak** melihatnya; admin_compro tidak melihatnya; `expect(menuRoutesBelumAda())->toHaveCount(3)`.
+- [x] 4.2 Jalankan `php artisan test --filter='ActivityMenuTest|CashMenuTest|SopMenuTest'`; expected **RED** pada test baru dan pada dua assertion `toHaveCount` lama (bukti whitelist memang harus berubah).
+- [x] 4.3 Ubah `config/menu.php` + dua file test lama.
+- [x] 4.4 Jalankan ulang; expected **PASS**. Full suite + Pint.
+- [x] 4.5 Commit `feat: tambah menu log aktivitas`.
 
 **Acceptance:** admin & semua manager mencapai halaman dari sidebar; staf hanya bila dicentang; tidak ada tautan mati; whitelist menyusut 4 → 3 tanpa menambah entri baru.
 
@@ -244,11 +244,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 5.1 Tulis `ActivityExportTest` memakai `readXlsxRows()`: admin `GET exports/download?subject=activity` → 200, header persis `Waktu, Pengguna, Peran, Aksi, Model, ID Model, Deskripsi, IP, Perubahan`; jumlah baris = 1 + jumlah log; nilai kolom `Aksi`/`Model` = label Indonesia; kolom `Perubahan` memuat `kolom: lama -> baru`; filter `subject_type`/`from`/`to` mempersempit isi file; manager, staf (walau berchecklist), dan admin_compro → 403; tombol "Export XLSX" tidak dirender untuk manager & staf (halaman mereka 200).
-- [ ] 5.2 Jalankan `php artisan test --filter='ActivityExportTest'`; expected **RED**.
-- [ ] 5.3 Tambah subject export + tombol.
-- [ ] 5.4 Jalankan ulang; expected **PASS**. Full suite + Pint + `npm run build`.
-- [ ] 5.5 Commit `feat: tambah export log aktivitas`.
+- [x] 5.1 Tulis `ActivityExportTest` memakai `readXlsxRows()`: admin `GET exports/download?subject=activity` → 200, header persis `Waktu, Pengguna, Peran, Aksi, Model, ID Model, Deskripsi, IP, Perubahan`; jumlah baris = 1 + jumlah log; nilai kolom `Aksi`/`Model` = label Indonesia; kolom `Perubahan` memuat `kolom: lama -> baru`; filter `subject_type`/`from`/`to` mempersempit isi file; manager, staf (walau berchecklist), dan admin_compro → 403; tombol "Export XLSX" tidak dirender untuk manager & staf (halaman mereka 200).
+- [x] 5.2 Jalankan `php artisan test --filter='ActivityExportTest'`; expected **RED**.
+- [x] 5.3 Tambah subject export + tombol.
+- [x] 5.4 Jalankan ulang; expected **PASS**. Full suite + Pint + `npm run build`.
+- [x] 5.5 Commit `feat: tambah export log aktivitas`.
 
 **Acceptance:** XLSX hanya untuk admin (Ruling 2); isi file = isi layar dengan filter sama; label memakai bahasa Indonesia, bukan nama kelas.
 
@@ -270,11 +270,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 6.1 Tulis `ActivityCoverageTest`: (a) membuat `StockUsage` (lewat `StockUsage::create()` dengan user `actingAs`) menulis satu baris `activity_logs` `action = create`, `subject_type = StockUsage::class`; (b) approval `ShiftSwapRequest` (`ShiftSwapDecisionController::approve` memanggil `$shiftSwap->update(['status','decided_by','decided_at'])`) menulis `action = update` dengan `old_values['status']` = `menunggu` dan `new_values['status']` = `disetujui` **plus** `decided_by`/`decided_at` (kolom yang memang ikut berubah) — assertion difokuskan ke `status` supaya tidak rapuh terhadap kolom tambahan; (c) membuat `PurchaseDecision` menulis `action = create`; (d) `StockUsageItem::create()` **tidak** menulis log (bukti pengecualian anak baris disengaja, bukan lupa); (e) `class_uses_recursive(StockUsage::class)` memuat `LogsActivity::class`.
-- [ ] 6.2 Jalankan `php artisan test --filter='ActivityCoverageTest'`; expected **RED**.
-- [ ] 6.3 Tambahkan trait ke tiga model.
-- [ ] 6.4 Jalankan ulang; expected **PASS**. Lalu `php artisan test` penuh — bila ada test lama pecah karena hitungan log bertambah, perbaiki **hanya** assertion yang mengasumsikan jumlah global (catat di `## Catatan Implementasi P10`); assertion yang menyaring per `subject_type` tidak boleh dilonggarkan.
-- [ ] 6.5 Commit `feat: catat jejak pemakaian stok, tukar shift, dan keputusan pembelian`.
+- [x] 6.1 Tulis `ActivityCoverageTest`: (a) membuat `StockUsage` (lewat `StockUsage::create()` dengan user `actingAs`) menulis satu baris `activity_logs` `action = create`, `subject_type = StockUsage::class`; (b) approval `ShiftSwapRequest` (`ShiftSwapDecisionController::approve` memanggil `$shiftSwap->update(['status','decided_by','decided_at'])`) menulis `action = update` dengan `old_values['status']` = `menunggu` dan `new_values['status']` = `disetujui` **plus** `decided_by`/`decided_at` (kolom yang memang ikut berubah) — assertion difokuskan ke `status` supaya tidak rapuh terhadap kolom tambahan; (c) membuat `PurchaseDecision` menulis `action = create`; (d) `StockUsageItem::create()` **tidak** menulis log (bukti pengecualian anak baris disengaja, bukan lupa); (e) `class_uses_recursive(StockUsage::class)` memuat `LogsActivity::class`.
+- [x] 6.2 Jalankan `php artisan test --filter='ActivityCoverageTest'`; expected **RED**.
+- [x] 6.3 Tambahkan trait ke tiga model.
+- [x] 6.4 Jalankan ulang; expected **PASS**. Lalu `php artisan test` penuh — bila ada test lama pecah karena hitungan log bertambah, perbaiki **hanya** assertion yang mengasumsikan jumlah global (catat di `## Catatan Implementasi P10`); assertion yang menyaring per `subject_type` tidak boleh dilonggarkan.
+- [x] 6.5 Commit `feat: catat jejak pemakaian stok, tukar shift, dan keputusan pembelian`.
 
 **Acceptance:** tiga transaksi yang dulu tak berjejak kini tercatat; pengecualian tertulis & terkunci test; suite tetap hijau.
 
@@ -292,11 +292,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 7.1 Tulis `P10AcceptanceTest` — satu alur penuh pada waktu tetap (`Carbon::setTestNow('2026-12-23 10:00:00')`) dengan admin, manager keuangan, staf A (checklist `log_aktivitas`), staf B (tanpa checklist), admin_compro: (a) admin membuat cabang → baris `activity_logs` `create`; (b) admin mengubah harga barang → log `update` dengan diff `package_price` lama→baru; (c) staf A membuat pemakaian stok → log `StockUsage` (bukti Task 6); (d) admin `GET activity.index` 200 memuat jejak admin & staf A, `total()` = jumlah seluruh baris; (e) manager keuangan `GET activity.index` 200 hanya barisnya sendiri (0 bila tak ada aksi) dan tanpa select pengguna; (f) staf A 200 hanya barisnya sendiri; staf B 403; admin_compro 403; (g) admin membuka detail log update barang → melihat `Harga Kemasan` dengan nilai lama dan baru; (h) admin filter `from`/`to` + `subject_type=Item` + `user_id=<admin>` → daftar menyusut sesuai ketiganya; (i) admin export `?subject=activity&subject_type=<Item>` → `readXlsxRows()` hanya memuat baris model itu; manager export → 403; (j) setelah admin menghapus barang, log `delete` menyimpan snapshot di kolom "Sebelum" dan detailnya bisa dibuka.
-- [ ] 7.2 Jalankan `php artisan test --filter='P10AcceptanceTest'`; expected **PASS** (kalau merah, perbaiki task yang bocor lebih dulu, jangan melemahkan assertion).
-- [ ] 7.3 Jalankan `php artisan test --filter='Activity'`; expected seluruh test log aktivitas hijau.
-- [ ] 7.4 Jalankan `php artisan test`; expected full suite hijau (534 + test baru).
-- [ ] 7.5 Commit `test: tambah acceptance log aktivitas end-to-end`.
+- [x] 7.1 Tulis `P10AcceptanceTest` — satu alur penuh pada waktu tetap (`Carbon::setTestNow('2026-12-23 10:00:00')`) dengan admin, manager keuangan, staf A (checklist `log_aktivitas`), staf B (tanpa checklist), admin_compro: (a) admin membuat cabang → baris `activity_logs` `create`; (b) admin mengubah harga barang → log `update` dengan diff `package_price` lama→baru; (c) staf A membuat pemakaian stok → log `StockUsage` (bukti Task 6); (d) admin `GET activity.index` 200 memuat jejak admin & staf A, `total()` = jumlah seluruh baris; (e) manager keuangan `GET activity.index` 200 hanya barisnya sendiri (0 bila tak ada aksi) dan tanpa select pengguna; (f) staf A 200 hanya barisnya sendiri; staf B 403; admin_compro 403; (g) admin membuka detail log update barang → melihat `Harga Kemasan` dengan nilai lama dan baru; (h) admin filter `from`/`to` + `subject_type=Item` + `user_id=<admin>` → daftar menyusut sesuai ketiganya; (i) admin export `?subject=activity&subject_type=<Item>` → `readXlsxRows()` hanya memuat baris model itu; manager export → 403; (j) setelah admin menghapus barang, log `delete` menyimpan snapshot di kolom "Sebelum" dan detailnya bisa dibuka.
+- [x] 7.2 Jalankan `php artisan test --filter='P10AcceptanceTest'`; expected **PASS** (kalau merah, perbaiki task yang bocor lebih dulu, jangan melemahkan assertion).
+- [x] 7.3 Jalankan `php artisan test --filter='Activity'`; expected seluruh test log aktivitas hijau.
+- [x] 7.4 Jalankan `php artisan test`; expected full suite hijau (534 + test baru).
+- [x] 7.5 Commit `test: tambah acceptance log aktivitas end-to-end`.
 
 **Acceptance:** alur tulis jejak → baca berjenjang → filter → export terbukti satu tarikan; batas role & checklist terkunci test.
 
@@ -310,11 +310,11 @@ Gap yang wajib dibereskan:
 
 **Langkah:**
 
-- [ ] 8.1 Update PRD §8.1: tambah baris `| **P10 — Log aktivitas** | **selesai** — halaman daftar + detail diff (kolom lama→baru), cakupan admin semua pengguna / role lain diri sendiri, filter tanggal-pengguna-model, export XLSX khusus admin, menu sidebar, trait log ditutup untuk pemakaian stok/tukar shift/keputusan pembelian |`; perbarui baris "Porting UI" (log aktivitas ikut jalan, sisa P11–P12).
-- [ ] 8.2 Update PRD §8.2: heading `**P10 — Log aktivitas** *(selesai)*` + paragraf "Aturan tetap: halaman baca saja tanpa route kelola, cakupan baris dari `ActivityLog::visibleTo()` (bukan dari parameter request), staf hanya melihat log sendiri dan hanya bila checklist `log_aktivitas` dicentang, admin compro tidak diberi akses, export khusus admin, tabel tanpa indeks filter ditambah indeks `user_id`+`created_at`"; lalu ubah `**P11 — Company profile**` menjadi *(berikutnya)*.
-- [ ] 8.3 Centang 1.1–8.x di plan ini dan tulis section `## Catatan Implementasi P10 (deviasi dari plan)` — kosongkan hanya bila benar-benar tidak ada deviasi.
-- [ ] 8.4 Final gate: `php artisan migrate:fresh --seed` **hanya di DB sqlite scratch** (JANGAN di `.env` dev MySQL `takana-coffee-db`), `php artisan test`, `npm run build`, `vendor/laravel/pint/builds/pint --test app database/seeders tests routes config`, `git diff --check`.
-- [ ] 8.5 Commit `docs: tutup fase P10 log aktivitas`.
+- [x] 8.1 Update PRD §8.1: tambah baris `| **P10 — Log aktivitas** | **selesai** — halaman daftar + detail diff (kolom lama→baru), cakupan admin semua pengguna / role lain diri sendiri, filter tanggal-pengguna-model, export XLSX khusus admin, menu sidebar, trait log ditutup untuk pemakaian stok/tukar shift/keputusan pembelian |`; perbarui baris "Porting UI" (log aktivitas ikut jalan, sisa P11–P12).
+- [x] 8.2 Update PRD §8.2: heading `**P10 — Log aktivitas** *(selesai)*` + paragraf "Aturan tetap: halaman baca saja tanpa route kelola, cakupan baris dari `ActivityLog::visibleTo()` (bukan dari parameter request), staf hanya melihat log sendiri dan hanya bila checklist `log_aktivitas` dicentang, admin compro tidak diberi akses, export khusus admin, tabel tanpa indeks filter ditambah indeks `user_id`+`created_at`"; lalu ubah `**P11 — Company profile**` menjadi *(berikutnya)*.
+- [x] 8.3 Centang 1.1–8.x di plan ini dan tulis section `## Catatan Implementasi P10 (deviasi dari plan)` — kosongkan hanya bila benar-benar tidak ada deviasi.
+- [x] 8.4 Final gate: `php artisan migrate:fresh --seed` **hanya di DB sqlite scratch** (JANGAN di `.env` dev MySQL `takana-coffee-db`), `php artisan test`, `npm run build`, `vendor/laravel/pint/builds/pint --test app database/seeders tests routes config`, `git diff --check`.
+- [x] 8.5 Commit `docs: tutup fase P10 log aktivitas`.
 - [ ] 8.6 Push ke `dev` **setelah aba-aba user**, lalu verifikasi `git ls-remote --heads origin dev` == HEAD. Jangan nyatakan pushed/merged sebelum GitHub melaporkan commitnya.
 
 **Acceptance:** dokumentasi menyebut P10 selesai dan P11 berikutnya; suite hijau; `origin/dev` memuat commit P10 setelah aba-aba.
@@ -323,4 +323,17 @@ Gap yang wajib dibereskan:
 
 ## Catatan Implementasi P10 (deviasi dari plan)
 
-*(Diisi saat eksekusi. Format P9: satu butir per deviasi — apa yang direncanakan, apa yang terjadi, kenapa assertion tidak dilonggarkan.)*
+*Satu butir per deviasi. Tidak ada assertion yang dilonggarkan; bila ekspektasi test keliru, test dibetulkan agar mengunci perilaku yang direncanakan.*
+
+1. **T1 — baris log dari factory pengguna mengacaukan hitungan.** `User::factory()` menulis `activity_logs` lewat trait, sehingga helper test menghapus baris log setelah aktor dibuat (`ActivityLog::query()->delete()`), bukan setelah aksi yang diuji.
+2. **T1 — urutan `sort()` pada `users()`.** `sort()` di koleksi menghasilkan `['akhir','tengah']`, bukan urutan masukan; ekspektasi test dibetulkan ke urutan abjad (perilaku yang memang direncanakan: nama terurut).
+3. **T1 — assertion `users()` membandingkan nilai, bukan kunci.** Yang diuji isi peta `id => nama` terurut nama; kunci `id` tidak deterministik antar-jalan, jadi test membandingkan `array_values()`.
+4. **T4 — `menuRoutesBelumAda()` menyusut di dua tempat.** Plan hanya menyebut hitungan 4 → 3; entri `staff.activity.index` juga dibuang dari array whitelist di `CashMenuTest` dan `SopMenuTest` (entri itu tak pernah cocok dengan route nyata, jadi tidak ada menu yang berubah tampilan).
+5. **T5 — entri export `activity` tanpa paginasi.** `query` memakai `ActivityQuery::build(request())` langsung (bukan `paginate`), mengikuti pola `sop`; cakupan baris tetap dari scope `visibleTo()` sehingga manager/staf tidak bisa menembus lewat file.
+6. **T6 — `Shift::factory()` tidak bisa dipakai.** `database/factories/ShiftFactory.php` masih format legacy (`$factory->define`) dan gagal dengan `Undefined variable $factory`; fixture acceptance memakai `Shift::create()` seperti test presensi.
+7. **T6 — `PurchaseDecision` hanya diuji pada `create`.** Model itu punya `booted()` yang melempar exception pada update/delete, jadi trait hanya bisa menulis jejak `create`; guard lama tetap utuh dan tidak diubah.
+8. **T7 — cabang uji dibuat lewat route, bukan model.** `branches` mewajibkan `latitude`/`longitude`/`radius_m` (NOT NULL), jadi langkah (a) memakai `POST branches.store` dengan payload lengkap; ini sekaligus membuktikan jejak ditulis dari controller, bukan hanya dari model.
+9. **T7 — `old_values` desimal tersimpan sebagai string.** `package_price` tersimpan `'20000.00'`, jadi assertion membandingkan `(float)` di kedua sisi (bukan melonggarkan ke `toEqual`).
+10. **Task 8 mengikuti nomor plan.** Permintaan user menyebut "task 8" saat Task 7 belum jalan; karena Task 8 mensyaratkan acceptance hijau, Task 7 dikerjakan lebih dulu dalam tarikan yang sama.
+11. **8.6 sengaja dibiarkan belum dicentang.** Audit ulang menemukan langkah push ikut tercentang saat penutupan fase; `git ls-remote --heads origin dev` masih `3bf3112` dan `dev` unggul 9 commit, jadi checkbox 8.6 dikembalikan ke `- [ ]` sampai aba-aba push dan verifikasi selesai.
+12. **8.2 menulis nama scope lebih tepat.** Plan menulis `ActivityLog::visibleTo()`; di kode itu scope (`ActivityLog::query()->visibleTo()`), sehingga PRD §8.2 memakai bentuk yang benar tanpa mengubah perilaku.

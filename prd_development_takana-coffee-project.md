@@ -318,7 +318,8 @@ Aturannya: **fondasi sekali, lalu modul satu per satu secara end-to-end** (migra
 | **P7 — Audit** | **selesai** — `AuditQuery` (jendela 12 bulan penuh, `monthly`/`byCategory`/`byAccount`/`drafts`/`consistency`), halaman audit khusus admin + manager keuangan (view only) dengan grafik bulanan dan tabel kategori/saldo per akun, verifikasi konsistensi terhadap arus kas & laba rugi, dua export XLSX (`audit_monthly`, `audit_categories`) khusus admin, menu sidebar |
 | **P8 — Penilaian karyawan** | **selesai** — tabel `employee_evaluations` (satu baris per evaluator+subject+periode, skor per kriteria di JSON, `total_score` rata-rata 2 desimal), `EvaluationQuery` sebagai satu-satunya pembaca kriteria & periode, `EmployeeEvaluationPolicy` (leader cabang mengisi, admin & manager ops melihat, yang dinilai selalu ditolak), halaman leader (daftar/isi/detail/perbaiki), rekap admin & manager operasional dengan filter periode/cabang/nama, export XLSX `evaluations` berkolom kriteria dinamis, menu sidebar untuk leader & rekap |
 | **P9 — SOP & resep** | **selesai** — tabel `sop_documents` (`title`, `category` enum `sop`/`resep`, `body`, `pdf_path`, `uploaded_by`, `is_active`), `SopQuery` untuk filter layar + kolom export, `SopDocumentPolicy` + `SopDocumentRequest` (minimal salah satu isi teks/PDF), halaman baca untuk admin/manager ops/semua staf, halaman kelola khusus manager operasional (tambah, ubah, ganti PDF, nonaktifkan), unduh PDF lewat route terautentikasi, export XLSX `sop`, menu sidebar |
-| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang), presensi, cuti (pengajuan/detail/saldo/rekap), stok (dashboard/movements), pengajuan pembelian, penerimaan, transfer, penilaian karyawan (isi leader + rekap), SOP & resep (daftar/detail/form), serta seluruh halaman kas & laporan (akun kas, kategori, transaksi, draft, arus kas, laba rugi, audit 12 bulan) sudah jalan; sisa P10–P12 |
+| **P10 — Log aktivitas** | **selesai** — halaman daftar + detail diff (kolom lama→baru), cakupan admin semua pengguna / role lain diri sendiri, filter tanggal-pengguna-model, export XLSX khusus admin, menu sidebar, trait log ditutup untuk pemakaian stok/tukar shift/keputusan pembelian |
+| Porting UI (header, sidebar, tema gelap/terang, notifikasi, profile edit) | **partial** – login, header, toggle tema, notifikasi, dropdown profil, halaman master data (cabang/pengguna/barang), presensi, cuti (pengajuan/detail/saldo/rekap), stok (dashboard/movements), pengajuan pembelian, penerimaan, transfer, penilaian karyawan (isi leader + rekap), SOP & resep (daftar/detail/form), serta seluruh halaman kas & laporan (akun kas, kategori, transaksi, draft, arus kas, laba rugi, audit 12 bulan) serta log aktivitas (daftar/detail diff) sudah jalan; sisa P11–P12 |
 
 ### 8.2 Fase
 
@@ -361,10 +362,11 @@ Aturan tetap: kriteria dibaca dari `settings.evaluation_criteria` tanpa disalin 
 Upload PDF / isi teks → view per role (admin, manager ops, staf).
 Aturan tetap: kelola hanya manager operasional, admin & semua staf hanya melihat, PDF disimpan sebagai `pdf_path` di disk privat dengan unduh lewat route terautentikasi, minimal salah satu dari isi teks/PDF, hapus = nonaktifkan tanpa menghapus file, export hanya admin & manager ops.
 
-**P10 — Log aktivitas** *(berikutnya)*
+**P10 — Log aktivitas** *(selesai)*
 Halaman log: admin semua user, role lain dirinya sendiri, diff lama→baru, filter + export.
+Aturan tetap: halaman baca saja tanpa route kelola, cakupan baris dari scope `ActivityLog::query()->visibleTo()` (bukan dari parameter request), staf hanya melihat log sendiri dan hanya bila checklist `log_aktivitas` dicentang, admin compro tidak diberi akses, export khusus admin, tabel tanpa indeks filter ditambah indeks `user_id`+`created_at`.
 
-**P11 — Company profile**
+**P11 — Company profile** *(berikutnya)*
 CMS compro (halaman, galeri, identitas, SEO) → halaman publik `/`, `/menu`, `/tentang`, `/galeri`, `/kontak` → sanitasi HTML → pemisahan akses `/compro/*`.
 
 **P12 — Hardening**
