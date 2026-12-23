@@ -28,20 +28,12 @@
                 <p class="text-sm text-red-500">{{ $message }}</p>
             @enderror
 
-            <div>
-                <label for="category" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    Kategori <span class="text-red-500">*</span>
-                </label>
-                <select id="category" name="category" required
-                        class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                    @foreach ($categories as $category)
-                        <option value="{{ $category->value }}" @selected(old('category', $document->category?->value) === $category->value)>{{ $category->label() }}</option>
-                    @endforeach
-                </select>
-                @error('category')
-                    <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
+            <x-ui.select id="category" name="category" label="Kategori"
+                         :options="collect($categories)->mapWithKeys(fn ($category) => [$category->value => $category->label()])->all()"
+                         :selected="old('category', $document->category?->value)" required />
+            @error('category')
+                <p class="text-sm text-red-500">{{ $message }}</p>
+            @enderror
 
             <div>
                 <label for="body" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Isi Teks</label>

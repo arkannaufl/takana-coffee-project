@@ -15,14 +15,14 @@
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Dokumen standar operasional dan resep. Kelola hanya oleh manager operasional.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                @can('export', \App\Models\SopDocument::class)
+                @can('sop.export')
                     <a href="{{ route('exports.download', array_filter(['subject' => 'sop'] + $filters, fn ($value) => $value !== '')) }}"
                        class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">
                         Export XLSX
                     </a>
                 @endcan
 
-                @can('create', \App\Models\SopDocument::class)
+                @can('sop.create')
                     <a href="{{ route('sop.create') }}" class="inline-flex items-center rounded-lg bg-brand-300 px-4 py-2 text-sm font-medium text-white hover:bg-brand-400">
                         Tambah Dokumen
                     </a>
@@ -40,23 +40,12 @@
                 <input id="q" name="q" type="search" value="{{ $filters['q'] }}" placeholder="Judul dokumen"
                        class="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900">
             </div>
-            <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200" for="category">Kategori</label>
-                <select id="category" name="category" class="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900">
-                    <option value="" @selected($filters['category'] === '')>Semua</option>
-                    @foreach (\App\Enums\SopCategory::cases() as $category)
-                        <option value="{{ $category->value }}" @selected($filters['category'] === $category->value)>{{ $category->label() }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200" for="status">Status</label>
-                <select id="status" name="status" class="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900">
-                    <option value="" @selected($filters['status'] === '')>Aktif</option>
-                    <option value="nonaktif" @selected($filters['status'] === 'nonaktif')>Nonaktif</option>
-                    <option value="semua" @selected($filters['status'] === 'semua')>Semua</option>
-                </select>
-            </div>
+            <x-ui.select id="category" name="category" label="Kategori"
+                         :options="['' => 'Semua'] + collect(\App\Enums\SopCategory::cases())->mapWithKeys(fn ($category) => [$category->value => $category->label()])->all()"
+                         :selected="$filters['category']" />
+            <x-ui.select id="status" name="status" label="Status"
+                         :options="['' => 'Aktif', 'nonaktif' => 'Nonaktif', 'semua' => 'Semua']"
+                         :selected="$filters['status']" />
             <button class="h-10 rounded-lg bg-brand-300 px-3 text-sm text-white">Filter</button>
         </form>
 

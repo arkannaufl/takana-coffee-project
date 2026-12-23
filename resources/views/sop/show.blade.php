@@ -33,7 +33,7 @@
 
         @if ($document->body)
             <div class="mt-5 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900">
-                <p class="text-sm leading-relaxed whitespace-pre-line text-gray-800 dark:text-gray-200">{{ $document->body }}</p>
+                <p class="text-sm leading-relaxed text-gray-800 dark:text-gray-200">{!! nl2br(e($document->body)) !!}</p>
             </div>
         @endif
 
@@ -48,11 +48,11 @@
         <div class="mt-5 flex flex-wrap items-center gap-2">
             <a href="{{ route('sop.index') }}" class="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 dark:bg-gray-700 dark:text-white/80">Kembali</a>
 
-            @can('update', $document)
+            @can('sop.update', $document)
                 <a href="{{ route('sop.edit', $document) }}" class="rounded-lg bg-brand-300 px-4 py-2 text-sm font-medium text-white hover:bg-brand-400">Ubah</a>
             @endcan
 
-            @can('delete', $document)
+            @can('sop.delete', $document)
                 <form method="POST" action="{{ route('sop.destroy', $document) }}" onsubmit="return confirm('Nonaktifkan dokumen ini?')">
                     @csrf
                     @method('DELETE')
