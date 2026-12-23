@@ -29,6 +29,7 @@ use App\Http\Controllers\Manager\ShiftController;
 use App\Http\Controllers\Manager\ShiftSwapDecisionController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Sop\SopDocumentController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\EvaluationController;
 use App\Http\Controllers\Staff\PurchaseDecisionController;
@@ -111,6 +112,14 @@ Route::middleware('auth')->group(function (): void {
     // Rekap penilaian — divisi operasional ditegakkan Gate 'evaluation.report'.
     Route::middleware('role:admin,manager')->group(function (): void {
         Route::get('evaluations', [EvaluationRecapController::class, 'index'])->name('evaluations.index');
+    });
+
+    // SOP & resep — dibaca admin, manager, dan staf; kelola hanya manager operasional (policy).
+    // Rute statis `create` wajib di atas wildcard `{sopDocument}`.
+    Route::middleware('role:admin,manager,staf')->group(function (): void {
+        Route::get('sop', [SopDocumentController::class, 'index'])->name('sop.index');
+        Route::get('sop/{sopDocument}', [SopDocumentController::class, 'show'])->name('sop.show');
+        Route::get('sop/{sopDocument}/pdf', [SopDocumentController::class, 'pdf'])->name('sop.pdf');
     });
     Route::middleware(['role:admin,manager'])->group(function (): void {
         Route::get('manager/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
