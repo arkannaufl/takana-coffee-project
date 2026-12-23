@@ -118,6 +118,11 @@ Route::middleware('auth')->group(function (): void {
     // Rute statis `create` wajib di atas wildcard `{sopDocument}`.
     Route::middleware('role:admin,manager,staf')->group(function (): void {
         Route::get('sop', [SopDocumentController::class, 'index'])->name('sop.index');
+        Route::get('sop/create', [SopDocumentController::class, 'create'])->name('sop.create');
+        Route::post('sop', [SopDocumentController::class, 'store'])->name('sop.store');
+        Route::get('sop/{sopDocument}/edit', [SopDocumentController::class, 'edit'])->name('sop.edit');
+        Route::put('sop/{sopDocument}', [SopDocumentController::class, 'update'])->name('sop.update');
+        Route::delete('sop/{sopDocument}', [SopDocumentController::class, 'destroy'])->name('sop.destroy');
         Route::get('sop/{sopDocument}', [SopDocumentController::class, 'show'])->name('sop.show');
         Route::get('sop/{sopDocument}/pdf', [SopDocumentController::class, 'pdf'])->name('sop.pdf');
     });

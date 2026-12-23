@@ -45,8 +45,20 @@
             </div>
         @endif
 
-        <div class="mt-5 flex items-center gap-2">
+        <div class="mt-5 flex flex-wrap items-center gap-2">
             <a href="{{ route('sop.index') }}" class="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 dark:bg-gray-700 dark:text-white/80">Kembali</a>
+
+            @can('update', $document)
+                <a href="{{ route('sop.edit', $document) }}" class="rounded-lg bg-brand-300 px-4 py-2 text-sm font-medium text-white hover:bg-brand-400">Ubah</a>
+            @endcan
+
+            @can('delete', $document)
+                <form method="POST" action="{{ route('sop.destroy', $document) }}" onsubmit="return confirm('Nonaktifkan dokumen ini?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600">Nonaktifkan</button>
+                </form>
+            @endcan
         </div>
     </div>
 @endsection

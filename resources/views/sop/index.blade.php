@@ -14,6 +14,11 @@
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">SOP & Resep</h3>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Dokumen standar operasional dan resep. Kelola hanya oleh manager operasional.</p>
             </div>
+            @can('create', \App\Models\SopDocument::class)
+                <a href="{{ route('sop.create') }}" class="inline-flex items-center rounded-lg bg-brand-300 px-4 py-2 text-sm font-medium text-white hover:bg-brand-400">
+                    Tambah Dokumen
+                </a>
+            @endcan
         </div>
 
         @if (session('status'))
