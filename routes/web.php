@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Activity\ActivityLogController;
 use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ItemController;
@@ -125,6 +126,13 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('sop/{sopDocument}', [SopDocumentController::class, 'destroy'])->name('sop.destroy');
         Route::get('sop/{sopDocument}', [SopDocumentController::class, 'show'])->name('sop.show');
         Route::get('sop/{sopDocument}/pdf', [SopDocumentController::class, 'pdf'])->name('sop.pdf');
+    });
+
+    // Log aktivitas — baca saja. Checklist `log_aktivitas` hanya menolak role staf
+    // (Ruling 1), cakupan baris ditegakkan `ActivityQuery` + `ActivityLogPolicy`.
+    Route::middleware(['role:admin,manager,staf', 'staff-menu:log_aktivitas'])->group(function (): void {
+        Route::get('activity', [ActivityLogController::class, 'index'])->name('activity.index');
+        Route::get('activity/{activityLog}', [ActivityLogController::class, 'show'])->name('activity.show');
     });
     Route::middleware(['role:admin,manager'])->group(function (): void {
         Route::get('manager/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
