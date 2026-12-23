@@ -42,6 +42,18 @@ document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
 const sidebar = document.querySelector('[data-sidebar]');
 const sidebarBackdrop = document.querySelector('[data-sidebar-backdrop]');
 
+const closeSidebar = () => {
+    if (!sidebar) {
+        return;
+    }
+
+    sidebar.classList.add('hidden');
+    sidebar.classList.remove('flex');
+    sidebarBackdrop?.classList.add('hidden');
+    document.querySelector('[data-sidebar-menu-icon]')?.classList.remove('hidden');
+    document.querySelector('[data-sidebar-close-icon]')?.classList.add('hidden');
+};
+
 document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => {
     if (!sidebar) {
         return;
@@ -52,7 +64,7 @@ document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () =>
         sidebar.dataset.collapsed = String(!isCollapsed);
         sidebar.classList.toggle('w-80', isCollapsed);
         sidebar.classList.toggle('w-22.5', !isCollapsed);
-        sidebar.querySelectorAll('[data-sidebar-label]').forEach((label) => {
+        sidebar.querySelectorAll('.menu-item-text, [data-sidebar-label]').forEach((label) => {
             label.classList.toggle('hidden', !isCollapsed);
         });
         sidebar.querySelector('[data-sidebar-brand]')?.classList.toggle(
@@ -70,10 +82,16 @@ document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () =>
     document.querySelector('[data-sidebar-close-icon]')?.classList.toggle('hidden', isOpen);
 });
 
-sidebarBackdrop?.addEventListener('click', () => {
-    sidebar?.classList.add('hidden');
-    sidebar?.classList.remove('flex');
-    sidebarBackdrop.classList.add('hidden');
+sidebarBackdrop?.addEventListener('click', closeSidebar);
+document.querySelector('[data-sidebar-close]')?.addEventListener('click', closeSidebar);
+
+// Di HP sidebar menutup sendiri setelah navigasi supaya konten langsung terlihat.
+sidebar?.querySelectorAll('a[data-sidebar-item][href]').forEach((tautan) => {
+    tautan.addEventListener('click', () => {
+        if (window.innerWidth < 1024) {
+            closeSidebar();
+        }
+    });
 });
 
 const dropdownAnimations = new WeakMap();

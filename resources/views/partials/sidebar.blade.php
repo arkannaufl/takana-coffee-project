@@ -1,4 +1,7 @@
 @php
+    use Illuminate\Support\Facades\Route;
+    use Illuminate\Support\Str;
+
     $sidebarRole = auth()->user()->role;
     $sidebarDivision = auth()->user()->division;
     $sidebarDivision = $sidebarDivision instanceof \App\Enums\Division ? $sidebarDivision->value : $sidebarDivision;
@@ -17,6 +20,22 @@
         'star' => 'm12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.9L12 3Z',
         'chart' => 'M4 20h16M7 20V10m5 10V4m5 16v-7',
     ];
+
+    // Menu aktif bila route saat ini persis, atau (untuk halaman .index) berada
+    // di bawah prefix yang sama: branches.index juga menyorot branches.edit.
+    $menuAktif = function (string $nama): bool {
+        if (! Route::has($nama)) {
+            return false;
+        }
+
+        if (request()->routeIs($nama)) {
+            return true;
+        }
+
+        return Str::endsWith($nama, '.index')
+            && request()->routeIs(Str::beforeLast($nama, '.').'.*');
+    };
+
     $sidebarGroups = collect(config('menu'))
         ->map(function (array $group) use ($sidebarRole, $sidebarDivision) {
             $group['items'] = collect($group['items'])
@@ -40,34 +59,84 @@
 
             return $group;
         })
-        ->filter(fn (array $group) => count($group['items']) > 0);
+        ->filter(fn (array $group) => count($group['items']) > 0)
+        ->values();
 @endphp
 
-@foreach ($sidebarGroups as $group)
-    <p data-sidebar-label class="mt-4 mb-2 text-xs leading-5 text-brand-300 uppercase">{{ $group['group'] }}</p>
-    @foreach ($group['items'] as $item)
-        @php($hasRoute = \Illuminate\Support\Facades\Route::has($item['route']))
-        @php($active = $hasRoute && request()->routeIs($item['route']))
-        @if ($hasRoute)
-            <a href="{{ route($item['route']) }}"
-               data-sidebar-item
-               @if ($active) aria-current="page" @endif
-               class="group mb-1 flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors {{ $active ? 'bg-brand-300 text-brand-950' : 'text-brand-100 hover:bg-white/10 hover:text-white' }}">
-                <svg class="size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="{{ $sidebarIcons[$item['icon']] ?? $sidebarIcons['grid'] }}"/>
+@foreach ($sidebarGroups as $groupIndex => $group)
+    @php
+        $itemAktif = collect($group['items'])->contains(fn (array $item) => $menuAktif($item['route']));
+        // Grup pertama (Utama) tampil datar seperti demo; sisanya bisa dilipat.
+        $datar = $groupIndex === 0;
+    @endphp
+
+    @if ($datar)
+        <p class="mt-4 mb-4 text-xs leading-5 text-brand-300 uppercase">{{ $group['group'] }}</p>
+        <ul class="mb-6 flex flex-col gap-1">
+            @foreach ($group['items'] as $item)
+                @php($aktif = $menuAktif($item['route']))
+                <li>
+                    @if (Route::has($item['route']))
+                        <a href="{{ route($item['route']) }}"
+                           data-sidebar-item
+                           @if ($aktif) aria-current="page" @endif
+                           @class(['group menu-item', 'menu-item-active' => $aktif, 'menu-item-inactive' => ! $aktif])>
+                            <svg class="size-6 shrink-0 {{ $aktif ? 'menu-item-icon-active' : 'menu-item-icon-inactive' }}"
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="{{ $sidebarIcons[$item['icon']] ?? $sidebarIcons['grid'] }}" />
+                            </svg>
+                            <span class="menu-item-text">{{ $item['label'] }}</span>
+                        </a>
+                    @else
+                        <span data-sidebar-item aria-disabled="true" title="Segera hadir"
+                              class="group menu-item cursor-not-allowed text-brand-300/70">
+                            <svg class="size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="{{ $sidebarIcons[$item['icon']] ?? $sidebarIcons['grid'] }}" />
+                            </svg>
+                            <span class="menu-item-text">{{ $item['label'] }}</span>
+                        </span>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    @else
+        <details class="nav-group mb-6"{!! $itemAktif ? ' open' : '' !!}>
+            <summary @class(['group menu-item cursor-pointer list-none', 'menu-item-active' => $itemAktif, 'menu-item-inactive' => ! $itemAktif])>
+                <svg class="size-6 shrink-0 {{ $itemAktif ? 'menu-item-icon-active' : 'menu-item-icon-inactive' }}"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="{{ $sidebarIcons[$group['items'][0]['icon']] ?? $sidebarIcons['grid'] }}" />
                 </svg>
-                <span data-sidebar-label>{{ $item['label'] }}</span>
-            </a>
-        @else
-            <span data-sidebar-item
-                  aria-disabled="true"
-                  title="Segera hadir"
-                  class="mb-1 flex h-11 cursor-not-allowed items-center gap-3 rounded-lg px-3 text-sm font-medium text-brand-300/70">
-                <svg class="size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="{{ $sidebarIcons[$item['icon']] ?? $sidebarIcons['grid'] }}"/>
+                <span class="menu-item-text">{{ $group['group'] }}</span>
+                <svg @class(['menu-item-arrow size-5', 'menu-item-arrow-active' => $itemAktif, 'menu-item-arrow-inactive' => ! $itemAktif])
+                     viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4.79175 7.39584 10.0001 12.6042 15.2084 7.39585" stroke="currentColor"
+                          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span data-sidebar-label>{{ $item['label'] }}</span>
-            </span>
-        @endif
-    @endforeach
+            </summary>
+
+            <ul class="menu-dropdown mt-2 flex flex-col gap-1 pl-9">
+                @foreach ($group['items'] as $item)
+                    @php($aktif = $menuAktif($item['route']))
+                    <li>
+                        @if (Route::has($item['route']))
+                            <a href="{{ route($item['route']) }}"
+                               data-sidebar-item
+                               @if ($aktif) aria-current="page" @endif
+                               @class(['group menu-dropdown-item', 'menu-dropdown-item-active' => $aktif, 'menu-dropdown-item-inactive' => ! $aktif])>
+                                {{ $item['label'] }}
+                            </a>
+                        @else
+                            <span data-sidebar-item aria-disabled="true" title="Segera hadir"
+                                  class="group menu-dropdown-item cursor-not-allowed text-brand-300/70">
+                                {{ $item['label'] }}
+                            </span>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </details>
+    @endif
 @endforeach

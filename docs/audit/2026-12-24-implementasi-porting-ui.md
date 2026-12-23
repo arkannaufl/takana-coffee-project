@@ -372,3 +372,23 @@ Definisi selesai: untuk 24 halaman produk, screenshot 1280 & 390 tidak menunjukk
 - `demo-auth.js`, `i18n.js` (i18next), `table-data.js`, seluruh layer fake data.
 - Flatpickr & Dropzone sebagai dependensi baru (form tanggal tetap native; unggah tetap input file + komponen kita). Kalau owner ingin kalender rentang ala demo, itu task tambahan tersendiri.
 - Perubahan alur/wewenang backend (lihat K1–K6): porting hanya tampilan.
+
+## 12. Catatan progres eksekusi
+
+| Tanggal | Task | Commit | Bukti |
+| --- | --- | --- | --- |
+| 2026-12-24 | U0-1 token `@theme` + `.dark` | `2d98a07` | `DesignTokenParityTest` hijau (4 test) |
+| 2026-12-24 | U0-2 28 `@utility` (+ `table-th/td/num`, `nav-group`) | `2d98a07` | `menu-item-active` ada di `public/build` |
+| 2026-12-24 | U0-3 `x-ui` card/btn/badge/table/empty/pagination | `2d98a07` | `ComponentParityTest` 7 test / 39 assertion |
+| 2026-12-24 | U0-4 tema lewat cookie (bukan `localStorage`) | `2d98a07` | `ThemePreferenceTest` 3 test, grep `localStorage` = 0 |
+| 2026-12-24 | U0-5 `resources/lang/id/ui.php` 1.074 label | `2d98a07` | `UiLocaleParityTest` 3 test / 26 assertion |
+| 2026-12-24 | U1-1 sidebar `menu-item*` + grup `menu-dropdown*` | (U1) | `SidebarActiveTest` 6 test |
+| 2026-12-24 | U1-2 header paritas ukuran tombol | (U1) | `ShellParityTest` — `size-10 lg:size-11` |
+| 2026-12-24 | U1-3 breadcrumb otomatis semua halaman | (U1) | `ShellParityTest` — `aria-label="Breadcrumb"` |
+| 2026-12-24 | U1-4 sidebar mobile: backdrop z-50, tombol X, tutup saat navigasi | (U1) | screenshot 390 px + `ShellParityTest` |
+
+Catatan deviasi:
+- U0-1 dan U0-2 digabung satu commit karena satu berkas (`app.css`); build asset juga ikut satu commit agar manifest konsisten.
+- `@custom-variant dark` memakai `&:is(.dark *)` sesuai demo (bukan `:where`).
+- Breadcrumb dirender layout untuk semua halaman (bukan menyunting 71 view) — label diambil dari `@section('title')` tanpa akhiran " | Takana …".
+- Sidebar memakai elemen `<details>` untuk grup (bukan Alpine `x-show`) supaya tetap jalan tanpa JS; `nav-group` merotasi panah saat terbuka.

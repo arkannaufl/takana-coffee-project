@@ -21,11 +21,19 @@
     $unreadLoginNotifications = $loginNotifications->whereNull('read_at')->count();
 @endphp
 <div class="flex h-screen overflow-hidden">
-    <div data-sidebar-backdrop class="fixed inset-0 z-40 hidden bg-gray-900/50 backdrop-blur-sm lg:hidden"></div>
-    <aside data-sidebar class="fixed inset-y-0 left-0 z-50 hidden h-screen w-80 shrink-0 flex-col border-r border-brand-900 bg-brand-800 px-5 transition-[width,transform] duration-300 lg:static lg:flex">
-        <div data-sidebar-brand class="sidebar-header flex h-20 items-center justify-start gap-2">
-            <img src="{{ asset('images/logo/takana_logo.png') }}" alt="" class="size-8 rounded-md bg-white object-contain p-0.5">
-            <span data-sidebar-label class="text-lg font-semibold tracking-tight text-white">Takana Coffee</span>
+    <div data-sidebar-backdrop class="fixed inset-0 z-50 hidden bg-gray-900/50 backdrop-blur-sm lg:hidden"></div>
+    <aside data-sidebar class="fixed inset-y-0 left-0 z-60 hidden h-screen w-80 shrink-0 flex-col border-r border-brand-900 bg-brand-800 px-5 transition-[width,transform] duration-300 lg:static lg:flex">
+        <div data-sidebar-brand class="sidebar-header flex h-20 items-center justify-between gap-2">
+            <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2">
+                <img src="{{ asset('images/logo/takana_logo.png') }}" alt="" class="size-8 shrink-0 rounded-md bg-white object-contain p-0.5">
+                <span data-sidebar-label class="truncate text-lg font-semibold tracking-tight text-white">Takana Coffee</span>
+            </a>
+            <button type="button" data-sidebar-close aria-label="Tutup menu samping"
+                    class="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] text-brand-200 hover:bg-white/10 hover:text-white lg:hidden">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+            </button>
         </div>
 
         <nav class="no-scrollbar flex-1 overflow-y-auto" aria-label="Navigasi utama">
@@ -35,7 +43,7 @@
 
     <div class="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
         <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center border-b border-coffee-200 bg-coffee-50 px-3 sm:px-6 xl:px-8 dark:border-gray-800 dark:bg-coffee-card">
-            <button type="button" data-sidebar-toggle class="group/button mr-3 inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-gray-300 bg-transparent text-gray-500 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-white" aria-label="Buka atau tutup menu samping">
+            <button type="button" data-sidebar-toggle class="group/button mr-3 inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] lg:size-11 border border-gray-300 bg-transparent text-gray-500 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-white" aria-label="Buka atau tutup menu samping">
                 <svg data-sidebar-menu-icon class="size-4 rtl:-scale-x-100" viewBox="0 0 16 12" fill="none" aria-hidden="true">
                     <path fill-rule="evenodd" clip-rule="evenodd" d="M.583 1A.75.75 0 0 1 1.333.25h13.334a.75.75 0 0 1 0 1.5H1.333A.75.75 0 0 1 .583 1Zm0 10a.75.75 0 0 1 .75-.75h13.334a.75.75 0 0 1 0 1.5H1.333a.75.75 0 0 1-.75-.75Zm.75-5.75A.75.75 0 0 0 .583 6c0 .414.336.75.75.75H8A.75.75 0 0 0 8 5.25H1.333Z" fill="currentColor"/>
                 </svg>
@@ -51,7 +59,7 @@
 
             <div class="ml-auto flex items-center gap-3 2xsm:gap-4">
                 <button type="button" data-theme-toggle aria-label="Ubah tema"
-                        class="group/button relative inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-gray-300 bg-transparent text-gray-700 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">
+                        class="group/button relative inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] lg:size-11 border border-gray-300 bg-transparent text-gray-700 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">
                     <svg data-theme-sun class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/>
                     </svg>
@@ -62,7 +70,7 @@
 
                 <div class="relative" data-notification>
                     <button type="button" data-notification-toggle aria-label="Buka pemberitahuan"
-                            class="relative inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-gray-300 bg-transparent text-gray-700 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">
+                            class="relative inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] lg:size-11 border border-gray-300 bg-transparent text-gray-700 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">
                         @if ($unreadLoginNotifications > 0)
                             <span class="absolute -right-1 -top-0.5 flex size-2">
                                 <span class="absolute inline-flex size-full animate-ping rounded-full bg-orange-400 opacity-75"></span>
@@ -162,6 +170,11 @@
         </header>
 
         <main id="main-content" class="mx-auto w-full max-w-screen-2xl flex-1 p-4 pb-20 md:p-6 md:pb-6">
+            <x-ui.breadcrumb :items="[
+                ['label' => 'Beranda', 'url' => route('dashboard')],
+                ['label' => \Illuminate\Support\Str::of($__env->yieldContent('title'))->before(' | ')->trim()->toString() ?: auth()->user()->roleLabel()],
+            ]" />
+
             @include('partials.flash')
             @yield('content')
         </main>
