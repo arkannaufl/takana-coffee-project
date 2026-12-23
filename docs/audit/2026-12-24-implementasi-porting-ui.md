@@ -390,6 +390,8 @@ Definisi selesai: untuk 24 halaman produk, screenshot 1280 & 390 tidak menunjukk
 | 2026-12-24 | U4-1..U4-2 rekap: filter, kartu ringkasan, tabel, selfie signed URL, ekspor | `0457443` | `AttendanceReportUiTest` 6 test; suite presensi 61 |
 | 2026-12-24 | U2-1..U2-2 dashboard manager: ringkasan divisi, kas read-only, pintasan | `5f54fb3` | `ManagerDashboardUiTest` 4 test |
 | 2026-12-24 | U2-3..U2-4 dashboard staf & admin: kartu harian, tren presensi SVG | `81a1b36` | `StaffDashboardUiTest` 3 + `AdminDashboardUiTest` 2; suite penuh 647 (646 pass, 1 skip) |
+| 2026-12-24 | U5-1..U5-6 cuti: daftar, form, detail, antrean, saldo, rekap | `5554e27` | `LeavesUiTest` 7 test; suite cuti 70 / 341 assertion; 390 px tiga halaman |
+| 2026-12-24 | U6-1..U6-5 stok & pemakaian: ringkasan, tab, modal, pergerakan, pemakaian | `cafff13` | `StockUiTest` 4 + `StockUsageUiTest` 3; suite penuh 661 (660 pass, 1 skip) |
 
 Catatan deviasi:
 - U0-1 dan U0-2 digabung satu commit karena satu berkas (`app.css`); build asset juga ikut satu commit agar manifest konsisten.
