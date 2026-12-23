@@ -387,7 +387,9 @@ Definisi selesai: untuk 24 halaman produk, screenshot 1280 & 390 tidak menunjukk
 | 2026-12-24 | U1-3 breadcrumb otomatis semua halaman | (U1) | `ShellParityTest` — `aria-label="Breadcrumb"` |
 | 2026-12-24 | U1-4 sidebar mobile: backdrop z-50, tombol X, tutup saat navigasi | `6cd374b` | screenshot 390 px + `ShellParityTest` |
 | 2026-12-24 | U3-1..U3-5 panel presensi, badge status, kamera, jendela check-in, check-out | `8346bce` | `AttendancePanelTest` 9 test; suite presensi 55 |
-| 2026-12-24 | U4-1..U4-2 rekap: filter, kartu ringkasan, tabel, selfie signed URL, ekspor | (U4) | `AttendanceReportUiTest` 6 test; suite presensi 61 |
+| 2026-12-24 | U4-1..U4-2 rekap: filter, kartu ringkasan, tabel, selfie signed URL, ekspor | `0457443` | `AttendanceReportUiTest` 6 test; suite presensi 61 |
+| 2026-12-24 | U2-1..U2-2 dashboard manager: ringkasan divisi, kas read-only, pintasan | `5f54fb3` | `ManagerDashboardUiTest` 4 test |
+| 2026-12-24 | U2-3..U2-4 dashboard staf & admin: kartu harian, tren presensi SVG | `81a1b36` | `StaffDashboardUiTest` 3 + `AdminDashboardUiTest` 2; suite penuh 647 (646 pass, 1 skip) |
 
 Catatan deviasi:
 - U0-1 dan U0-2 digabung satu commit karena satu berkas (`app.css`); build asset juga ikut satu commit agar manifest konsisten.
