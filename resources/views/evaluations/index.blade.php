@@ -3,66 +3,55 @@
 @section('title', 'Penilaian Karyawan | Takana Coffee')
 
 @section('content')
-    @include('components.ui.breadcrumb', ['items' => [
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Penilaian Karyawan'],
-    ]])
-
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-                <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Penilaian Karyawan</h3>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Nilai staf di cabang Anda per periode. Hasil hanya dapat dilihat admin dan manager operasional.</p>
+                <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Penilaian Karyawan</h1>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Nilai staf di cabang Anda per periode. Hasil hanya dapat dilihat admin dan manager operasional.</p>
             </div>
-            <a href="{{ route('staff.evaluations.create', array_filter(['period' => $filters['period']])) }}" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-2 text-sm font-medium text-white hover:bg-brand-400">
-                Isi Penilaian
-            </a>
+            <x-ui.btn :href="route('staff.evaluations.create', array_filter(['period' => $filters['period']]))">Isi Penilaian</x-ui.btn>
         </div>
 
-
-        <form method="GET" class="mt-4 flex flex-wrap items-end gap-3">
-            <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200" for="period">Periode</label>
-                <select id="period" name="period" class="rounded-lg border px-3 py-2">
-                    @foreach ($periods as $periodOption)
-                        <option value="{{ $periodOption }}" @selected(\App\Support\EvaluationQuery::period($filters['period']) === $periodOption)>{{ $periodOption }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <button class="rounded-lg bg-brand-300 px-3 py-2 text-sm text-white">Filter</button>
-        </form>
-
-        @if ($evaluations->isEmpty())
-            <p class="mt-4 text-gray-500 dark:text-gray-400">Belum ada penilaian pada periode ini.</p>
-        @else
-            <div class="mt-4 overflow-x-auto">
-                <table class="w-full table-auto border-collapse">
-                    <thead class="bg-gray-50 dark:bg-gray-800">
-                        <tr>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Periode</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Karyawan</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Rata-rata</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Catatan</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($evaluations as $evaluation)
-                            <tr class="border-b border-gray-100 dark:border-gray-800">
-                                <td class="px-4 py-2 font-medium">{{ $evaluation->periodLabel() }}</td>
-                                <td class="px-4 py-2">{{ $evaluation->subject?->name ?? '-' }}</td>
-                                <td class="px-4 py-2">{{ number_format($evaluation->total_score, 2) }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-600 dark:text-gray-300">{{ \Illuminate\Support\Str::limit($evaluation->note ?? '-', 60) }}</td>
-                                <td class="px-4 py-2">
-                                    <a href="{{ route('staff.evaluations.show', $evaluation) }}" class="text-brand-300 hover:underline">Detail</a>
-                                </td>
-                            </tr>
+        <x-ui.card :padded="false">
+            <form method="GET" data-filter="evaluations" class="flex flex-wrap items-end gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
+                <label class="flex min-w-40 flex-col gap-1.5">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-400">Periode</span>
+                    <select id="period" name="period"
+                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
+                        @foreach ($periods as $periodOption)
+                            <option value="{{ $periodOption }}" @selected(\App\Support\EvaluationQuery::period($filters['period']) === $periodOption)>{{ $periodOption }}</option>
                         @endforeach
-                    </tbody>
-                </table>
-            </div>
+                    </select>
+                </label>
+                <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
+            </form>
 
-            {{ $evaluations->links() }}
-        @endif
-    </div>
+            @if ($evaluations->isEmpty())
+                <div class="p-5">
+                    <x-ui.empty title="Belum ada penilaian pada periode ini." description="Isi penilaian untuk staf cabang Anda." />
+                </div>
+            @else
+                <x-ui.table :headers="['Periode', 'Karyawan', 'Rata-rata', 'Catatan', 'Aksi']">
+                    @foreach ($evaluations as $evaluation)
+                        <tr data-evaluation-row="{{ $evaluation->id }}">
+                            <td class="table-td whitespace-nowrap font-medium">{{ $evaluation->periodLabel() }}</td>
+                            <td class="table-td">{{ $evaluation->subject?->name ?? '-' }}</td>
+                            <td class="table-td table-num tabular-nums">{{ number_format($evaluation->total_score, 2) }}</td>
+                            <td class="table-td text-sm">{{ \Illuminate\Support\Str::limit($evaluation->note ?? '-', 60) }}</td>
+                            <td class="table-td whitespace-nowrap">
+                                <a href="{{ route('staff.evaluations.show', $evaluation) }}"
+                                   class="inline-flex h-9 items-center rounded-lg border border-coffee-200 px-3 text-xs font-medium text-gray-700 hover:border-brand-500 hover:text-brand-700 dark:border-gray-700 dark:text-gray-300 dark:hover:text-brand-300">
+                                    Detail
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-ui.table>
+
+                <div class="border-t border-coffee-200 p-5 dark:border-gray-800">
+                    <x-ui.pagination :paginator="$evaluations" />
+                </div>
+            @endif
+        </x-ui.card>
+    </section>
 @endsection

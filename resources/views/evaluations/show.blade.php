@@ -3,58 +3,43 @@
 @section('title', 'Detail Penilaian | Takana Coffee')
 
 @section('content')
-    @include('components.ui.breadcrumb', ['items' => [
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Penilaian Karyawan', 'url' => auth()->user()->role === 'staf' ? route('staff.evaluations.index') : null],
-        ['label' => 'Detail'],
-    ]])
-
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-
-        <div class="flex flex-wrap items-start justify-between gap-3">
+    <section class="max-w-3xl space-y-6">
+        <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-start sm:justify-between sm:p-6">
             <div>
-                <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ $evaluation->subject?->name ?? '-' }}</h3>
+                <p class="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-brand-300">Penilaian karyawan</p>
+                <h1 class="mt-1 text-lg font-semibold text-gray-800 dark:text-white/90">{{ $evaluation->subject?->name ?? '-' }}</h1>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    {{ $evaluation->subject?->branch?->name ?? '-' }} &middot; {{ $evaluation->periodLabel() }} &middot; Dinilai oleh {{ $evaluation->evaluator?->name ?? '-' }}
+                    {{ $evaluation->subject?->branch?->name ?? '-' }} · {{ $evaluation->periodLabel() }} · Dinilai oleh {{ $evaluation->evaluator?->name ?? '-' }}
                 </p>
             </div>
-            <div class="text-right">
+            <div class="sm:text-right">
                 <p class="text-sm text-gray-500 dark:text-gray-400">Rata-rata</p>
-                <p class="text-3xl font-semibold text-gray-800 dark:text-white/90">{{ number_format($evaluation->total_score, 2) }}</p>
+                <p class="mt-1 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90">{{ number_format($evaluation->total_score, 2) }}</p>
             </div>
         </div>
 
-        <div class="mt-4 overflow-x-auto">
-            <table class="w-full table-auto border-collapse">
-                <thead class="bg-gray-50 dark:bg-gray-800">
+        <x-ui.card :padded="false" title="Rincian skor">
+            <x-ui.table :headers="['Kriteria', 'Skor']">
+                @foreach ($evaluation->scores ?? [] as $criterion => $score)
                     <tr>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Kriteria</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Skor</th>
+                        <td class="table-td">{{ $criterion }}</td>
+                        <td class="table-td table-num tabular-nums">{{ $score }}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach ($evaluation->scores ?? [] as $criterion => $score)
-                        <tr class="border-b border-gray-100 dark:border-gray-800">
-                            <td class="px-4 py-2">{{ $criterion }}</td>
-                            <td class="px-4 py-2">{{ $score }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                @endforeach
+            </x-ui.table>
+        </x-ui.card>
 
-        <div class="mt-4">
-            <p class="text-sm font-medium text-gray-700 dark:text-gray-200">Catatan</p>
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{{ $evaluation->note ?: '-' }}</p>
-        </div>
+        <x-ui.card title="Catatan">
+            <p class="text-sm text-gray-700 dark:text-gray-300">{{ $evaluation->note ?: '-' }}</p>
+        </x-ui.card>
 
-        <div class="mt-5 flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-3">
             @can('update', $evaluation)
-                <a href="{{ route('staff.evaluations.edit', $evaluation) }}" class="rounded-lg bg-brand-300 px-4 py-2 text-sm font-medium text-white hover:bg-brand-400">Perbaiki</a>
+                <x-ui.btn :href="route('staff.evaluations.edit', $evaluation)">Perbaiki</x-ui.btn>
             @endcan
             @if (auth()->user()->role === 'staf')
-                <a href="{{ route('staff.evaluations.index') }}" class="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 dark:bg-gray-700 dark:text-white/80">Kembali</a>
+                <x-ui.btn :href="route('staff.evaluations.index')" variant="secondary">Kembali</x-ui.btn>
             @endif
         </div>
-    </div>
+    </section>
 @endsection
