@@ -3,39 +3,27 @@
 @section('title', 'Akun Kas | Takana Coffee')
 
 @section('content')
-    @include('components.ui.breadcrumb', ['items' => [
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Akun Kas'],
-    ]])
-
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-                <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Akun Kas</h3>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Saldo berjalan = saldo awal + kas masuk final − kas keluar final.</p>
+                <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Akun Kas</h1>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Saldo berjalan = saldo awal + kas masuk final − kas keluar final.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 @can('expenseCategory.viewAny')
-                    <a href="{{ route('cash.categories.index') }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">
-                        Kategori Pengeluaran
-                    </a>
+                    <x-ui.btn :href="route('cash.categories.index')" variant="secondary">Kategori Pengeluaran</x-ui.btn>
                 @endcan
                 @can('cashAccount.manage')
-                    <a href="{{ route('cash.accounts.create') }}" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-2 text-sm font-medium text-white hover:bg-brand-400">
-                        Tambah Akun Kas
-                    </a>
+                    <x-ui.btn :href="route('cash.accounts.create')">Tambah Akun Kas</x-ui.btn>
                 @endcan
                 @can('cashAccount.viewAny')
-                    <a href="{{ route('exports.download', 'cash_accounts') }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">
-                        Export XLSX
-                    </a>
+                    <x-ui.btn :href="route('exports.download', 'cash_accounts')" variant="secondary">Export XLSX</x-ui.btn>
                 @endcan
             </div>
         </div>
 
-
         @if ($errors->any())
-            <div class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-400">
+            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                 <ul class="list-disc pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -44,52 +32,47 @@
             </div>
         @endif
 
-        @if ($accounts->isEmpty())
-            <p class="mt-4 text-gray-500">Belum ada akun kas.</p>
-        @else
-            <div class="mt-4 overflow-x-auto">
-                <table class="w-full table-auto border-collapse">
-                    <thead class="bg-gray-50 dark:bg-gray-800">
-                        <tr>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Nama</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Jenis</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Saldo Awal</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Masuk</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Keluar</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Saldo Berjalan</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Tanggal Saldo Awal</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Aktif</th>
-                            <th class="px-4 py-2 text-right text-sm font-medium text-gray-700 dark:text-gray-200">Aksi</th>
+        <x-ui.card :padded="false">
+            @if ($accounts->isEmpty())
+                <div class="p-5">
+                    <x-ui.empty title="Belum ada akun kas." description="Tambahkan akun kas agar transaksi dan laporan bisa dicatat." />
+                </div>
+            @else
+                <x-ui.table :headers="['Nama', 'Jenis', 'Saldo awal', 'Masuk', 'Keluar', 'Saldo berjalan', 'Tanggal saldo awal', 'Aktif', 'Aksi']">
+                    @foreach ($accounts as $account)
+                        <tr data-account-row="{{ $account->id }}">
+                            <td class="table-td font-medium text-gray-800 dark:text-white/90">{{ $account->name }}</td>
+                            <td class="table-td whitespace-nowrap">{{ $account->type === 'bank' ? 'Bank' : 'Tunai' }}</td>
+                            <td class="table-td table-num tabular-nums">Rp {{ number_format((float) $account->opening_balance, 0, ',', '.') }}</td>
+                            <td class="table-td table-num tabular-nums">Rp {{ number_format((float) ($balances[$account->id]['masuk'] ?? 0), 0, ',', '.') }}</td>
+                            <td class="table-td table-num tabular-nums">Rp {{ number_format((float) ($balances[$account->id]['keluar'] ?? 0), 0, ',', '.') }}</td>
+                            <td class="table-td table-num font-medium tabular-nums">
+                                @if (isset($balances[$account->id]))
+                                    Rp {{ number_format((float) $balances[$account->id]['saldo'], 0, ',', '.') }}
+                                @else
+                                    <span class="text-gray-500 dark:text-gray-400">Nonaktif</span>
+                                @endif
+                            </td>
+                            <td class="table-td whitespace-nowrap">{{ $account->opening_date?->format('Y-m-d') ?? '-' }}</td>
+                            <td class="table-td whitespace-nowrap">
+                                <x-ui.badge :tone="$account->is_active ? 'green' : 'gray'">{{ $account->is_active ? 'Ya' : 'Tidak' }}</x-ui.badge>
+                            </td>
+                            <td class="table-td whitespace-nowrap">
+                                @can('cashAccount.manage')
+                                    <a href="{{ route('cash.accounts.edit', $account) }}"
+                                       class="inline-flex h-9 items-center rounded-lg border border-coffee-200 px-3 text-xs font-medium text-gray-700 hover:border-brand-500 hover:text-brand-700 dark:border-gray-700 dark:text-gray-300 dark:hover:text-brand-300">
+                                        Ubah
+                                    </a>
+                                @endcan
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-200 bg-white dark:bg-gray-900">
-                        @foreach ($accounts as $account)
-                            <tr>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $account->name }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $account->type === 'bank' ? 'Bank' : 'Tunai' }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">Rp {{ number_format((float) $account->opening_balance, 0, ',', '.') }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">Rp {{ number_format((float) ($balances[$account->id]['masuk'] ?? 0), 0, ',', '.') }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">Rp {{ number_format((float) ($balances[$account->id]['keluar'] ?? 0), 0, ',', '.') }}</td>
-                                <td class="px-4 py-2 text-sm font-medium text-gray-800 dark:text-gray-200">
-                                    @if (isset($balances[$account->id]))
-                                        Rp {{ number_format((float) $balances[$account->id]['saldo'], 0, ',', '.') }}
-                                    @else
-                                        <span class="text-gray-500">Nonaktif</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $account->opening_date?->format('Y-m-d') ?? '-' }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $account->is_active ? 'Ya' : 'Tidak' }}</td>
-                                <td class="px-4 py-2 text-right">
-                                    @can('cashAccount.manage')
-                                        <a href="{{ route('cash.accounts.edit', $account) }}" class="text-sm text-brand-600 hover:underline">Ubah</a>
-                                    @endcan
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <div class="mt-4">{{ $accounts->links() }}</div>
-        @endif
-    </div>
+                    @endforeach
+                </x-ui.table>
+
+                <div class="border-t border-coffee-200 p-5 dark:border-gray-800">
+                    <x-ui.pagination :paginator="$accounts" />
+                </div>
+            @endif
+        </x-ui.card>
+    </section>
 @endsection

@@ -3,11 +3,6 @@
 @section('title', 'Arus Kas | Takana Coffee')
 
 @section('content')
-    @include('components.ui.breadcrumb', ['items' => [
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Arus Kas'],
-    ]])
-
     @php
         $exportQuery = array_filter([
             'subject' => 'cash_flow',
@@ -17,85 +12,70 @@
         ], fn ($value) => $value !== null && $value !== '');
     @endphp
 
-    <div class="space-y-4">
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Arus Kas Harian</h3>
-                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Hanya transaksi final. Draft penerimaan barang belum masuk laporan.</p>
-                </div>
-                <a href="{{ route('exports.download', $exportQuery) }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">Export XLSX</a>
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+                <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Arus Kas Harian</h1>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Hanya transaksi final. Draft penerimaan barang belum masuk laporan.</p>
             </div>
+            <x-ui.btn :href="route('exports.download', $exportQuery)" variant="secondary">Export XLSX</x-ui.btn>
+        </div>
 
-            <form method="GET" action="{{ route('cash.flow') }}" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div>
-                    <label for="from" class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Dari</label>
-                    <input id="from" name="from" type="date" value="{{ $filters['from'] }}" class="h-10 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                </div>
-                <div>
-                    <label for="to" class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Sampai</label>
-                    <input id="to" name="to" type="date" value="{{ $filters['to'] }}" class="h-10 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                </div>
-                <div>
-                    <label for="cash_account_id" class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Akun</label>
-                    <select id="cash_account_id" name="cash_account_id" class="h-10 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+        <x-ui.card :padded="false">
+            <form method="GET" action="{{ route('cash.flow') }}" data-filter="cash-flow"
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-5 xl:items-end sm:p-6">
+                <x-ui.form-input id="from" name="from" type="date" label="Dari" :value="$filters['from']" />
+                <x-ui.form-input id="to" name="to" type="date" label="Sampai" :value="$filters['to']" />
+                <label class="flex flex-col gap-1.5">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-400">Akun</span>
+                    <select id="cash_account_id" name="cash_account_id"
+                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <option value="">Semua akun</option>
                         @foreach ($accounts as $account)
                             <option value="{{ $account->id }}" @selected($filters['cash_account_id'] === $account->id)>{{ $account->name }}</option>
                         @endforeach
                     </select>
-                </div>
-                <div class="flex items-end gap-2">
-                    <button type="submit" class="inline-flex items-center rounded-lg bg-brand-300 px-4 py-2 text-sm font-medium text-white hover:bg-brand-400">Filter</button>
-                    <a href="{{ route('cash.flow') }}" class="text-sm text-gray-600 hover:underline">Reset</a>
+                </label>
+                <div class="flex items-center gap-4 xl:col-span-2">
+                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
+                    <a href="{{ route('cash.flow') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
                 </div>
             </form>
 
-            <div class="mt-4 grid gap-3 sm:grid-cols-3">
-                <div class="rounded-xl bg-green-50 px-4 py-3 dark:bg-green-500/10">
-                    <p class="text-xs text-green-700 dark:text-green-400">Total Masuk</p>
-                    <p class="text-lg font-semibold text-green-700 dark:text-green-400">Rp {{ number_format((float) $totals['masuk'], 0, ',', '.') }}</p>
+            <div data-card="cash-flow-totals" class="grid grid-cols-1 gap-4 p-5 dark:border-gray-800 sm:grid-cols-3 sm:p-6">
+                <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 dark:border-green-500/30 dark:bg-green-500/10">
+                    <p class="text-xs font-medium text-green-800 dark:text-green-300">Total Masuk</p>
+                    <p class="mt-1 text-base font-semibold tabular-nums text-green-800 dark:text-green-300">Rp {{ number_format((float) $totals['masuk'], 0, ',', '.') }}</p>
                 </div>
-                <div class="rounded-xl bg-red-50 px-4 py-3 dark:bg-red-500/10">
-                    <p class="text-xs text-red-700 dark:text-red-400">Total Keluar</p>
-                    <p class="text-lg font-semibold text-red-700 dark:text-red-400">Rp {{ number_format((float) $totals['keluar'], 0, ',', '.') }}</p>
+                <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-500/30 dark:bg-red-500/10">
+                    <p class="text-xs font-medium text-red-800 dark:text-red-300">Total Keluar</p>
+                    <p class="mt-1 text-base font-semibold tabular-nums text-red-800 dark:text-red-300">Rp {{ number_format((float) $totals['keluar'], 0, ',', '.') }}</p>
                 </div>
-                <div class="rounded-xl bg-brand-50 px-4 py-3 dark:bg-brand-500/10">
-                    <p class="text-xs text-brand-700 dark:text-brand-400">Saldo Akhir</p>
-                    <p class="text-lg font-semibold text-brand-700 dark:text-brand-400">Rp {{ number_format((float) $totals['saldo_akhir'], 0, ',', '.') }}</p>
+                <div class="rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-3 dark:border-coffee-800 dark:bg-coffee-900/30">
+                    <p class="text-xs font-medium text-brand-800 dark:text-brand-300">Saldo Akhir</p>
+                    <p class="mt-1 text-base font-semibold tabular-nums text-brand-800 dark:text-brand-300">Rp {{ number_format((float) $totals['saldo_akhir'], 0, ',', '.') }}</p>
                 </div>
             </div>
-        </div>
+        </x-ui.card>
 
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-            @if ($rows->isEmpty())
-                <p class="text-gray-500">Belum ada mutasi kas pada rentang ini.</p>
-            @else
-                <div class="overflow-x-auto">
-                    <table class="w-full table-auto border-collapse">
-                        <thead class="bg-gray-50 dark:bg-gray-800">
-                            <tr>
-                                <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Tanggal</th>
-                                <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Akun</th>
-                                <th class="px-4 py-2 text-right text-sm font-medium text-gray-700 dark:text-gray-200">Kas Masuk</th>
-                                <th class="px-4 py-2 text-right text-sm font-medium text-gray-700 dark:text-gray-200">Kas Keluar</th>
-                                <th class="px-4 py-2 text-right text-sm font-medium text-gray-700 dark:text-gray-200">Saldo</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200 bg-white dark:bg-gray-900">
-                            @foreach ($rows as $row)
-                                <tr>
-                                    <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $row['date'] }}</td>
-                                    <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $row['account']->name }}</td>
-                                    <td class="px-4 py-2 text-right text-sm text-gray-800 dark:text-gray-200">Rp {{ number_format((float) $row['masuk'], 0, ',', '.') }}</td>
-                                    <td class="px-4 py-2 text-right text-sm text-gray-800 dark:text-gray-200">Rp {{ number_format((float) $row['keluar'], 0, ',', '.') }}</td>
-                                    <td class="px-4 py-2 text-right text-sm font-medium text-gray-800 dark:text-gray-200">Rp {{ number_format((float) $row['saldo'], 0, ',', '.') }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
-        </div>
-    </div>
+        @if ($rows->isEmpty())
+            <x-ui.card>
+                <x-ui.empty title="Belum ada mutasi kas pada rentang ini." description="Ubah rentang tanggal atau akun untuk melihat mutasi lain." />
+            </x-ui.card>
+        @else
+            <x-ui.card :padded="false" title="Mutasi kas">
+                <x-ui.table :headers="['Tanggal', 'Akun', 'Kas masuk', 'Kas keluar', 'Saldo']">
+                    @foreach ($rows as $row)
+                        <tr data-flow-row="{{ $loop->index }}">
+                            <td class="table-td whitespace-nowrap">{{ $row['date'] }}</td>
+                            <td class="table-td">{{ $row['account']->name }}</td>
+                            <td class="table-td table-num text-green-800 tabular-nums dark:text-green-300">Rp {{ number_format((float) $row['masuk'], 0, ',', '.') }}</td>
+                            <td class="table-td table-num text-red-800 tabular-nums dark:text-red-300">Rp {{ number_format((float) $row['keluar'], 0, ',', '.') }}</td>
+                            <td class="table-td table-num font-medium tabular-nums">Rp {{ number_format((float) $row['saldo'], 0, ',', '.') }}</td>
+                        </tr>
+                    @endforeach
+                </x-ui.table>
+            </x-ui.card>
+        @endif
+    </section>
 @endsection

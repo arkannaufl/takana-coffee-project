@@ -3,30 +3,24 @@
 @section('title', 'Draft Kas | Takana Coffee')
 
 @section('content')
-    @include('components.ui.breadcrumb', ['items' => [
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Draft Kas'],
-    ]])
-
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-                <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Draft Kas Penerimaan Barang</h3>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Draft belum memengaruhi saldo maupun laporan. Konfirmasi membuatnya final dan permanen.</p>
+                <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Draft Kas Penerimaan Barang</h1>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Draft belum memengaruhi saldo maupun laporan. Konfirmasi membuatnya final dan permanen.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 @can('cash.viewAny')
-                    <a href="{{ route('manager.cash.index') }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">Transaksi Kas</a>
+                    <x-ui.btn :href="route('manager.cash.index')" variant="secondary">Transaksi Kas</x-ui.btn>
                 @endcan
                 @can('cash.viewAny')
-                    <a href="{{ route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft']) }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">Export XLSX</a>
+                    <x-ui.btn :href="route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft'])" variant="secondary">Export XLSX</x-ui.btn>
                 @endcan
             </div>
         </div>
 
-
         @if ($errors->any())
-            <div class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-400">
+            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                 <ul class="list-disc pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -35,61 +29,57 @@
             </div>
         @endif
 
-        @if ($drafts->isEmpty())
-            <p class="mt-4 text-gray-500">Tidak ada draft kas.</p>
-        @else
-            <div class="mt-4 overflow-x-auto">
-                <table class="w-full table-auto border-collapse">
-                    <thead class="bg-gray-50 dark:bg-gray-800">
-                        <tr>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Tanggal</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Sumber</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Akun</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Kategori</th>
-                            <th class="px-4 py-2 text-right text-sm font-medium text-gray-700 dark:text-gray-200">Nominal</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Catatan</th>
-                            <th class="px-4 py-2 text-right text-sm font-medium text-gray-700 dark:text-gray-200">Aksi</th>
+        <x-ui.card :padded="false">
+            @if ($drafts->isEmpty())
+                <div class="p-5">
+                    <x-ui.empty title="Tidak ada draft kas." description="Draft muncul otomatis dari penerimaan barang yang belum dikonfirmasi." />
+                </div>
+            @else
+                <x-ui.table :headers="['Tanggal', 'Sumber', 'Akun', 'Kategori', 'Nominal', 'Catatan', 'Aksi']">
+                    @foreach ($drafts as $draft)
+                        <tr data-draft-row="{{ $draft->id }}">
+                            <td class="table-td whitespace-nowrap">{{ $draft->date?->format('Y-m-d') }}</td>
+                            <td class="table-td whitespace-nowrap">
+                                @if ($draft->source instanceof \App\Models\PurchaseRequest)
+                                    <a href="{{ route('purchases.show', $draft->source) }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300">{{ $draft->source->code }}</a>
+                                @else
+                                    -
+                                @endif
+                            </td>
+                            <td class="table-td">{{ $draft->account?->name ?? '-' }}</td>
+                            <td class="table-td">{{ $draft->expenseCategory?->name ?? '-' }}</td>
+                            <td class="table-td table-num whitespace-nowrap tabular-nums">Rp {{ number_format((float) $draft->amount, 0, ',', '.') }}</td>
+                            <td class="table-td"><span class="line-clamp-2">{{ $draft->note ?? '-' }}</span></td>
+                            <td class="table-td whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-2">
+                                    @cannot('cash.confirm')
+                                        <span class="text-sm text-gray-500 dark:text-gray-400">Hanya lihat</span>
+                                    @endcannot
+                                    @can('cash.confirm')
+                                        <form method="POST" action="{{ route('cash.drafts.confirm', $draft) }}">
+                                            @csrf
+                                            <button type="submit" class="inline-flex h-9 items-center justify-center rounded-lg bg-brand-500 px-3 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">
+                                                Konfirmasi
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ route('cash.drafts.destroy', $draft) }}" onsubmit="return confirm('Hapus draft ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex h-9 items-center justify-center rounded-lg border border-red-200 px-3 text-sm font-medium text-red-700 hover:bg-red-50 dark:border-red-500/30 dark:text-red-300 dark:hover:bg-red-500/10">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endcan
+                                </div>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-200 bg-white dark:bg-gray-900">
-                        @foreach ($drafts as $draft)
-                            <tr>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $draft->date?->format('Y-m-d') }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">
-                                    @if ($draft->source instanceof \App\Models\PurchaseRequest)
-                                        <a href="{{ route('purchases.show', $draft->source) }}" class="text-brand-600 hover:underline">{{ $draft->source->code }}</a>
-                                    @else
-                                        -
-                                    @endif
-                                </td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $draft->account?->name ?? '-' }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $draft->expenseCategory?->name ?? '-' }}</td>
-                                <td class="px-4 py-2 text-right text-sm text-gray-800 dark:text-gray-200">Rp {{ number_format((float) $draft->amount, 0, ',', '.') }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $draft->note ?? '-' }}</td>
-                                <td class="px-4 py-2">
-                                    <div class="flex items-center justify-end gap-2">
-                                        @cannot('cash.confirm')
-                                            <span class="text-sm text-gray-500">Hanya lihat</span>
-                                        @endcannot
-                                        @can('cash.confirm')
-                                            <form method="POST" action="{{ route('cash.drafts.confirm', $draft) }}">
-                                                @csrf
-                                                <button type="submit" class="inline-flex items-center rounded-lg bg-brand-300 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-400">Konfirmasi</button>
-                                            </form>
-                                            <form method="POST" action="{{ route('cash.drafts.destroy', $draft) }}" onsubmit="return confirm('Hapus draft ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="inline-flex items-center rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700">Hapus</button>
-                                            </form>
-                                        @endcan
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <div class="mt-4">{{ $drafts->links() }}</div>
-        @endif
-    </div>
+                    @endforeach
+                </x-ui.table>
+
+                <div class="border-t border-coffee-200 p-5 dark:border-gray-800">
+                    <x-ui.pagination :paginator="$drafts" />
+                </div>
+            @endif
+        </x-ui.card>
+    </section>
 @endsection
