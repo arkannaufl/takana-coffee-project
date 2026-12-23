@@ -3,55 +3,84 @@
 @section('title', 'Jadwal Staf | Takana Coffee')
 
 @section('content')
-    @include('components.ui.breadcrumb', ['items' => [
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Jadwal Staf'],
-    ]])
-
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Jadwal Staf</h3>
-            <div class="flex gap-2">
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+                <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Jadwal Staf</h1>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Satu staf satu shift per tanggal. Bentrok jadwal ditolak sistem.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
                 @can('create', App\Models\ShiftSchedule::class)
-                    <a href="{{ route('schedules.create') }}" class="rounded-lg bg-brand-300 px-3 py-2 text-sm font-medium text-white">Tambah Jadwal</a>
+                    <x-ui.btn :href="route('schedules.create')">Tambah Jadwal</x-ui.btn>
                 @endcan
                 @can('viewAny', App\Models\ShiftSchedule::class)
-                    <a href="{{ route('exports.download', 'schedules') }}" class="rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800">Export XLSX</a>
+                    <x-ui.btn :href="route('exports.download', 'schedules')" variant="secondary">Export XLSX</x-ui.btn>
                 @endcan
+                <x-ui.btn :href="route('shift-swaps.index')" variant="secondary">Tukar Shift</x-ui.btn>
             </div>
         </div>
 
-        <div class="mt-4 overflow-x-auto">
-            <table class="w-full table-auto border-collapse">
-                <thead><tr class="bg-gray-50 dark:bg-gray-800">
-                    <th class="px-4 py-2 text-left text-sm">Tanggal</th>
-                    <th class="px-4 py-2 text-left text-sm">Staf/Manager</th>
-                    <th class="px-4 py-2 text-left text-sm">Cabang</th>
-                    <th class="px-4 py-2 text-left text-sm">Shift</th>
-                    <th class="px-4 py-2 text-left text-sm">Jam</th>
-                    <th class="px-4 py-2 text-right text-sm">Aksi</th>
-                </tr></thead>
-                <tbody class="divide-y divide-gray-200">
-                    @forelse ($schedules as $schedule)
-                        <tr>
-                            <td class="px-4 py-2 text-sm">{{ $schedule->work_date->format('Y-m-d') }}</td>
-                            <td class="px-4 py-2 text-sm">{{ $schedule->user->name }}</td>
-                            <td class="px-4 py-2 text-sm">{{ $schedule->branch?->name ?? 'Tanpa cabang' }}</td>
-                            <td class="px-4 py-2 text-sm">{{ $schedule->shift->name }}</td>
-                            <td class="px-4 py-2 text-sm">{{ substr($schedule->shift->start_time, 0, 5) }}–{{ substr($schedule->shift->end_time, 0, 5) }}</td>
-                            <td class="px-4 py-2 text-right">
-                                @can('update', $schedule)<a href="{{ route('schedules.edit', $schedule) }}" class="text-sm text-brand-600">Ubah</a>@endcan
-                                @can('delete', $schedule)
-                                    <form class="ml-2 inline" method="POST" action="{{ route('schedules.destroy', $schedule) }}">@csrf @method('DELETE')<button class="text-sm text-red-600">Hapus</button></form>
-                                @endcan
+        <x-ui.card :padded="false">
+            <form method="GET" data-filter="schedules"
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-4 xl:items-end sm:p-6">
+                <x-ui.form-input id="work_date" name="work_date" type="date" label="Tanggal" :value="request('work_date')" />
+                <label class="flex flex-col gap-1.5">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-400">Cabang</span>
+                    <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
+                        <option value="">Semua cabang</option>
+                        @foreach ($branches as $branch)
+                            <option value="{{ $branch->id }}" @selected((string) request('branch_id') === (string) $branch->id)>{{ $branch->name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <div class="flex items-center gap-4 xl:col-span-2">
+                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
+                    <a href="{{ route('schedules.index') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                </div>
+            </form>
+
+            @if ($schedules->isEmpty())
+                <div class="p-5">
+                    <x-ui.empty title="Tidak ada jadwal." description="Tambahkan jadwal untuk tanggal dan cabang yang dipilih." />
+                </div>
+            @else
+                <x-ui.table :headers="['Tanggal', 'Staf/Manager', ['label' => 'Cabang', 'mobile' => false], ['label' => 'Shift', 'mobile' => false], ['label' => 'Jam', 'mobile' => false], 'Aksi']">
+                    @foreach ($schedules as $schedule)
+                        <tr data-schedule-row="{{ $schedule->id }}">
+                            <td class="table-td whitespace-nowrap font-medium tabular-nums">{{ $schedule->work_date->format('d/m/Y') }}</td>
+                            <td class="table-td">
+                                <span class="block">{{ $schedule->user->name }}</span>
+                                <span class="mt-1 block sm:hidden">
+                                    <x-ui.badge tone="brand">{{ $schedule->shift->name }}</x-ui.badge>
+                                </span>
+                            </td>
+                            <td class="table-td hidden sm:table-cell">{{ $schedule->branch?->name ?? 'Tanpa cabang' }}</td>
+                            <td class="table-td hidden whitespace-nowrap sm:table-cell">
+                                <x-ui.badge tone="brand">{{ $schedule->shift->name }}</x-ui.badge>
+                            </td>
+                            <td class="table-td hidden whitespace-nowrap tabular-nums sm:table-cell">{{ substr($schedule->shift->start_time, 0, 5) }}–{{ substr($schedule->shift->end_time, 0, 5) }}</td>
+                            <td class="table-td whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-3">
+                                    @can('update', $schedule)
+                                        <a href="{{ route('schedules.edit', $schedule) }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Ubah</a>
+                                    @endcan
+                                    @can('delete', $schedule)
+                                        <form method="POST" action="{{ route('schedules.destroy', $schedule) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-sm font-medium text-red-700 hover:underline dark:text-red-300">Hapus</button>
+                                        </form>
+                                    @endcan
+                                </div>
                             </td>
                         </tr>
-                    @empty
-                        <tr><td colspan="6" class="px-4 py-4 text-sm text-gray-500">Tidak ada jadwal.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="mt-4">{{ $schedules->links() }}</div>
-    </div>
+                    @endforeach
+                </x-ui.table>
+
+                <div class="border-t border-coffee-200 p-5 dark:border-gray-800">
+                    <x-ui.pagination :paginator="$schedules" />
+                </div>
+            @endif
+        </x-ui.card>
+    </section>
 @endsection

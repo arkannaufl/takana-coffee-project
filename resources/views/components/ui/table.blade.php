@@ -4,13 +4,14 @@
 ])
 
 @php
-    // Header boleh string ('Cabang') atau array (['label' => 'Total', 'align' => 'right']).
+    // Header boleh string ('Cabang') atau array: ['label' => 'Total', 'align' => 'right', 'mobile' => false]
+    // untuk menyembunyikan kolom di layar kecil (sel harus memakai kelas yang sama).
     $columns = collect($headers)->map(function ($header) {
         if (is_array($header)) {
-            return ['label' => $header['label'] ?? '', 'align' => $header['align'] ?? 'left'];
+            return ['label' => $header['label'] ?? '', 'align' => $header['align'] ?? 'left', 'mobile' => $header['mobile'] ?? true];
         }
 
-        return ['label' => $header, 'align' => 'left'];
+        return ['label' => $header, 'align' => 'left', 'mobile' => true];
     });
 @endphp
 
@@ -23,6 +24,7 @@
                         <th scope="col"
                             @class([
                                 'table-th',
+                                'hidden sm:table-cell' => $column['mobile'] === false,
                                 'text-end' => $column['align'] === 'right',
                                 'text-center' => $column['align'] === 'center',
                             ])>
