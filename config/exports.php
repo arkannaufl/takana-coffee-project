@@ -20,6 +20,7 @@ use App\Support\CashFlowQuery;
 use App\Support\EvaluationQuery;
 use App\Support\LeaveReportQuery;
 use App\Support\ProfitLossQuery;
+use App\Support\SopQuery;
 
 return [
     'attendances' => [
@@ -336,6 +337,14 @@ return [
         'ability' => 'evaluation.report',
         'columns' => fn () => EvaluationQuery::columns(),
         'query' => fn () => EvaluationQuery::recap(request()),
+    ],
+
+    // Export daftar dokumen SOP & resep. Kolom memakai SopQuery::columns() (array biasa),
+    // filter mengikuti layar karena SopQuery::build() membaca request.
+    'sop' => [
+        'ability' => 'sop.export',
+        'columns' => SopQuery::columns(),
+        'query' => fn () => SopQuery::build(request()),
     ],
 
     // Export transfer stok antar cabang
