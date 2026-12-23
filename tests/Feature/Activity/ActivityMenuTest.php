@@ -67,6 +67,6 @@ test('admin compro tidak melihat menu log aktivitas', function () {
 });
 
 test('menu baru menyusutkan whitelist route yang belum ada menjadi tiga', function () {
-    expect(menuRoutesBelumAda())->toHaveCount(3)
+    expect(menuRoutesBelumAda())->toHaveCount(2)
         ->and(menuRoutesBelumAda())->not->toContain('staff.activity.index');
 });

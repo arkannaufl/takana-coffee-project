@@ -32,7 +32,6 @@ function menuPurchasing(): User
 function menuRoutesBelumAda(): array
 {
     return [
-        'staff.shift-swaps.index',
         'compro.profile.edit',
         'compro.posts.index',
     ];
@@ -139,7 +138,7 @@ test('menu audit 12 bulan mengikuti wewenang dan route-nya nyata', function () {
 test('whitelist route menu yang belum ada tidak bertambah', function () {
     // Kalau test ini merah, ada menu baru yang menunjuk route belum dibangun.
     // Bangun route-nya, bukan menambah nama ke whitelist.
-    expect(menuRoutesBelumAda())->toHaveCount(3);
+    expect(menuRoutesBelumAda())->toHaveCount(2);
 });
 
 test('dashboard admin menampilkan ringkasan kas hari ini dan tautan arus kas', function () {

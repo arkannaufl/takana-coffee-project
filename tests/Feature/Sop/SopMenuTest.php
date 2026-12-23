@@ -65,5 +65,5 @@ test('admin compro tidak melihat menu SOP', function () {
 });
 
 test('menu baru tidak menambah whitelist route yang belum ada', function () {
-    expect(menuRoutesBelumAda())->toHaveCount(3);
+    expect(menuRoutesBelumAda())->toHaveCount(2);
 });

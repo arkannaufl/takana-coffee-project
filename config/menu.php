@@ -50,7 +50,7 @@ return [
         'items' => [
             ['label' => StaffMenu::PemakaianStok->label(), 'route' => 'staff.stock-usage.index', 'icon' => 'box', 'roles' => ['staf'], 'menu' => StaffMenu::PemakaianStok->value],
             ['label' => StaffMenu::PengajuanPembelian->label(), 'route' => 'staff.purchase-requests.index', 'icon' => 'cart', 'roles' => ['staf'], 'menu' => StaffMenu::PengajuanPembelian->value],
-            ['label' => StaffMenu::TukarShift->label(), 'route' => 'staff.shift-swaps.index', 'icon' => 'swap', 'roles' => ['staf'], 'menu' => StaffMenu::TukarShift->value],
+            ['label' => StaffMenu::TukarShift->label(), 'route' => 'shift-swaps.index', 'icon' => 'swap', 'roles' => ['staf'], 'menu' => StaffMenu::TukarShift->value],
             ['label' => StaffMenu::LogAktivitas->label(), 'route' => 'activity.index', 'icon' => 'list', 'roles' => ['staf'], 'menu' => StaffMenu::LogAktivitas->value],
             ['label' => StaffMenu::PenilaianKaryawan->label(), 'route' => 'staff.evaluations.index', 'icon' => 'star', 'roles' => ['staf'], 'menu' => StaffMenu::PenilaianKaryawan->value],
         ],
