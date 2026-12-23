@@ -43,7 +43,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-CQfpXKHO.js",
+    "file": "assets/app-BHlN7sBY.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -52,7 +52,7 @@
     ]
   },
   "resources/js/charts.js": {
-    "file": "assets/charts-OtvCVAvB.js",
+    "file": "assets/charts-D54tdGH0.js",
     "name": "charts",
     "src": "resources/js/charts.js",
     "isDynamicEntry": true,
