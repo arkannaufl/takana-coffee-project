@@ -16,6 +16,7 @@ use App\Policies\PurchaseRequestPolicy;
 use App\Policies\SchedulePolicy;
 use App\Policies\ShiftPolicy;
 use App\Policies\ShiftSwapPolicy;
+use App\Policies\SopDocumentPolicy;
 use App\Policies\StockPolicy;
 use App\Policies\StockTransferPolicy;
 use App\Policies\UserPolicy;
@@ -97,6 +98,14 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('evaluation.view', [EmployeeEvaluationPolicy::class, 'view']);
         Gate::define('evaluation.update', [EmployeeEvaluationPolicy::class, 'update']);
         Gate::define('evaluation.report', [EmployeeEvaluationPolicy::class, 'report']);
+
+        // SOP & resep
+        Gate::define('sop.viewAny', [SopDocumentPolicy::class, 'viewAny']);
+        Gate::define('sop.view', [SopDocumentPolicy::class, 'view']);
+        Gate::define('sop.create', [SopDocumentPolicy::class, 'create']);
+        Gate::define('sop.update', [SopDocumentPolicy::class, 'update']);
+        Gate::define('sop.delete', [SopDocumentPolicy::class, 'delete']);
+        Gate::define('sop.export', [SopDocumentPolicy::class, 'export']);
 
         // Transfer stok
         Gate::define('transfers.viewAny', [StockTransferPolicy::class, 'viewAny']);
