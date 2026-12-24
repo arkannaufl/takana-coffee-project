@@ -96,7 +96,21 @@ sidebarToggle?.addEventListener('click', () => {
 });
 
 sidebarBackdrop?.addEventListener('click', closeSidebar);
-document.querySelector('[data-sidebar-close]')?.addEventListener('click', closeSidebar);
+
+// Demo tidak punya tombol X: klik di luar sidebar juga menutup drawer.
+document.addEventListener('click', (event) => {
+    if (!sidebar || sidebar.dataset.mobileOpen !== 'true') {
+        return;
+    }
+
+    const target = event.target;
+
+    if (!(target instanceof Element) || target.closest('[data-sidebar]') || target.closest('[data-sidebar-toggle]')) {
+        return;
+    }
+
+    closeSidebar();
+});
 
 // Ganti mode layar: drawer mobile ditutup supaya translate tidak menggantung.
 window.addEventListener('resize', () => {

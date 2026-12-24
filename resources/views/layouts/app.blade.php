@@ -37,12 +37,6 @@
                          class="size-8 rounded-md bg-white object-contain p-0.5">
                 </span>
             </a>
-            <button type="button" data-sidebar-close aria-label="Tutup menu samping"
-                    class="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] text-brand-200 hover:bg-white/10 hover:text-white xl:hidden">
-                <svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                </svg>
-            </button>
         </div>
 
         <nav class="no-scrollbar flex-1 overflow-y-auto" aria-label="Navigasi utama">

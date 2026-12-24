@@ -16,7 +16,8 @@ it('memakai ukuran tombol header demo', function () {
         ->toContain('data-theme-toggle')
         ->toContain('data-notification-toggle')
         ->toContain('data-user-menu-toggle')
-        ->toContain('data-sidebar-close');
+        // Demo tidak punya tombol X di dalam sidebar; tutup lewat klik luar.
+        ->not->toContain('data-sidebar-close"');
 });
 
 it('menampilkan breadcrumb beranda dan judul halaman', function () {
@@ -36,9 +37,23 @@ it('menutup sidebar mobile setelah tautan diklik dan melipat label lewat css', f
 
     expect($js)->toContain('a[data-sidebar-item][href]')
         ->and($js)->toContain('closeSidebar')
+        ->and($js)->toContain("target.closest('[data-sidebar]')")
         ->and($js)->toContain('data-menu-group-btn')
         ->and($css)->toContain("[data-sidebar][data-collapsed='true'] .menu-item-text")
         ->and($css)->toContain('.menu-panel[data-open=\'true\']');
+});
+
+it('memetakan setiap ikon menu ke heroicons yang sama', function () {
+    $peta = File::get(resource_path('views/partials/sidebar.blade.php'));
+    preg_match_all("/'icon' => '([a-z-]+)'/", File::get(base_path('config/menu.php')), $cocok);
+
+    foreach (array_unique($cocok[1]) as $ikon) {
+        expect($peta)->toContain("'{$ikon}' =>");
+    }
+
+    // Heroicons outline 24px: satu path, stroke 1.5 (bukan path ganda gaya lama).
+    expect($peta)->toContain('stroke-width="1.5"')
+        ->and(substr_count($peta, '<path d="{{ $sidebarIcons'))->toBeGreaterThanOrEqual(3);
 });
 
 it('merender sidebar dengan rel ikon dan panel grup yang bisa dilipat', function () {
