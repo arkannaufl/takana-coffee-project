@@ -5,9 +5,8 @@ namespace Database\Factories;
 use App\Enums\ItemUnit;
 use App\Models\Item;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
-/** @extends \Illuminate\Database\Eloquent\Factories\Factory<Item> */
+/** @extends Factory<Item> */
 class ItemFactory extends Factory
 {
     protected $model = Item::class;

@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->morphs('attachable');
             $table->string('path');
-            $table->enum('kind', ['selfie','nota','foto_barang','bukti_transfer','surat_dokter']);
+            $table->enum('kind', ['selfie', 'nota', 'foto_barang', 'bukti_transfer', 'surat_dokter']);
             $table->foreignId('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });

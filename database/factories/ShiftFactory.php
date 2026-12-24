@@ -1,9 +1,9 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factories\Factory $factory */
+/** @var Factory $factory */
 
 use App\Models\Shift;
-use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 $factory->define(Shift::class, function () {
     $names = ['Pagi', 'Siang', 'Malam'];
@@ -14,6 +14,7 @@ $factory->define(Shift::class, function () {
         'Malam' => ['20:00', '00:00', true],
     ];
     [$start, $end, $mid] = $shiftMap[$name];
+
     return [
         'name' => $name,
         'start_time' => $start,
