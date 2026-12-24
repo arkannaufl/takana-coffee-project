@@ -11,7 +11,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 @can('expenseCategory.manage')
-                    <x-ui.btn :href="route('cash.categories.create')">Tambah Kategori</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="kategori-modal" data-url="{{ route('cash.categories.store') }}" data-title="Tambah Kategori">Tambah Kategori</x-ui.btn>
                 @endcan
                 @can('expenseCategory.viewAny')
                     <x-ui.btn :href="route('exports.download', 'expense_categories')" variant="secondary">Export XLSX</x-ui.btn>
@@ -19,23 +19,13 @@
             </div>
         </div>
 
-        @if ($errors->any())
-            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
-                <ul class="list-disc pl-5">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         <x-ui.card :padded="false">
             @if ($categories->isEmpty())
                 <div class="p-5">
                     <x-ui.empty title="Belum ada kategori pengeluaran." description="Kategori dipakai untuk mengelompokkan kas keluar." />
                 </div>
             @else
-                <x-ui.table :headers="['Kode', 'Nama', 'Sistem', 'Aktif', 'Aksi']">
+                <x-ui.table :headers="['Kode', 'Nama', 'Sistem', 'Aktif', ['label' => 'Aksi', 'align' => 'right']]">
                     @foreach ($categories as $category)
                         <tr data-category-row="{{ $category->id }}">
                             <td class="table-td whitespace-nowrap tabular-nums">{{ $category->code }}</td>
@@ -46,16 +36,24 @@
                             <td class="table-td whitespace-nowrap">
                                 <x-ui.badge :tone="$category->is_active ? 'green' : 'gray'">{{ $category->is_active ? 'Ya' : 'Tidak' }}</x-ui.badge>
                             </td>
-                            <td class="table-td whitespace-nowrap">
-                                <div class="flex items-center justify-end gap-3">
+                            <td class="table-td whitespace-nowrap text-right">
+                                <div class="inline-flex items-center justify-end gap-1">
                                     @can('expenseCategory.manage')
-                                        <a href="{{ route('cash.categories.edit', $category) }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Ubah</a>
+                                        <x-ui.icon-action icon="edit" label="Ubah kategori {{ $category->name }}"
+                                                          data-modal-open="kategori-modal"
+                                                          data-url="{{ route('cash.categories.update', $category) }}"
+                                                          data-method="PUT"
+                                                          data-title="Ubah Kategori"
+                                                          data-fields="{{ json_encode([
+                                                              'code' => $category->code,
+                                                              'name' => $category->name,
+                                                              'is_active' => (bool) $category->is_active,
+                                                          ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }}" />
                                         @unless ($category->is_system)
-                                            <form method="POST" action="{{ route('cash.categories.destroy', $category) }}" onsubmit="return confirm('Hapus kategori ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-sm font-medium text-red-700 hover:underline dark:text-red-300">Hapus</button>
-                                            </form>
+                                            <x-ui.icon-action icon="trash" tone="danger" label="Hapus kategori {{ $category->name }}"
+                                                              data-modal-open="hapus-modal"
+                                                              data-hapus="{{ route('cash.categories.destroy', $category) }}"
+                                                              data-name="{{ $category->name }}" />
                                         @endunless
                                     @endcan
                                 </div>
@@ -70,4 +68,20 @@
             @endif
         </x-ui.card>
     </section>
+
+    @php
+        // Kategori sistem tidak boleh dihapus, jadi modal hapus hanya dirender bila ada baris biasa.
+        $adaHapus = $categories->contains(fn ($baris) => ! $baris->is_system);
+    @endphp
+
+    @can('expenseCategory.manage')
+        <x-ui.form-modal id="kategori-modal" title="Tambah Kategori" description="Kode kategori dipakai pada rekap laporan, jadi harus unik."
+                         :action="route('cash.categories.store')" :auto-open="$errors->any()">
+            @include('cash.categories._fields', ['category' => new App\Models\ExpenseCategory])
+        </x-ui.form-modal>
+    @endcan
+
+    @if ($adaHapus)
+        <x-ui.delete-modal id="hapus-modal" title="Hapus kategori ini?" description="Kategori sistem tidak dapat dihapus; kategori biasa yang dihapus tidak dapat dikembalikan." />
+    @endif
 @endsection

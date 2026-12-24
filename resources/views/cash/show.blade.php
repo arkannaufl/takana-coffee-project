@@ -25,13 +25,13 @@
                 @endcan
                 @can('cash.delete')
                     @if ($transaction->source_type === null)
-                        <form method="POST" action="{{ route('cash.transactions.destroy', $transaction) }}" onsubmit="return confirm('Hapus transaksi ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition-colors hover:bg-red-700 dark:bg-red-500 dark:text-white dark:hover:bg-red-600">
-                                Hapus
-                            </button>
-                        </form>
+                        <button type="button"
+                                data-modal-open="hapus-modal"
+                                data-hapus="{{ route('cash.transactions.destroy', $transaction) }}"
+                                data-name="Transaksi {{ $transaction->date?->format('d/m/Y') }} · Rp {{ number_format((float) $transaction->amount, 0, ',', '.') }}"
+                                class="inline-flex h-11 items-center justify-center rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition-colors hover:bg-red-700 dark:bg-red-500 dark:text-white dark:hover:bg-red-600">
+                            Hapus
+                        </button>
                     @endif
                 @endcan
             </div>
@@ -95,4 +95,10 @@
             </div>
         </x-ui.card>
     </section>
+
+    @can('cash.delete')
+        @if ($transaction->source_type === null)
+            <x-ui.delete-modal id="hapus-modal" title="Hapus transaksi ini?" description="Transaksi yang dihapus tidak dapat dikembalikan dan saldo akun ikut menyesuaikan." />
+        @endif
+    @endcan
 @endsection

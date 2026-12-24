@@ -398,6 +398,7 @@ Definisi selesai: untuk 24 halaman produk, screenshot 1280 & 390 tidak menunjukk
 | 2026-12-24 | U10-1..U10-4 jadwal, shift, tukar shift, uji 390 px | `ca3b72f` | `ScheduleUiTest` 4; suite Schedule|Shift|Attendance 92 / 343 assertion; tabel 390 px 316 = 316 |
 | 2026-12-24 | U11-1..U11-3 SOP, log aktivitas, profil + sapu `bg-brand-300` | `56b042e` | `ActivityUiTest` 3; suite Activity|Profile|Sop 111; suite penuh 683 (682 pass, 1 skip) |
 | 2026-12-24 | U12-1..U12-3 sapu bersih, paritas 24 halaman, PRD §8.1 + panduan halaman baru | (U12) | `docs/audit/parity/` 48 screenshot, `overflow.json` 0 meluber; `grep bg-brand-300` (non-dark) = 0; `grep localStorage` = 0 |
+| 2026-12-24 | U14-1..U14-3 interaksi CRUD ala demo: tombol aksi ikon, modal tambah/ubah, modal konfirmasi hapus | `a40d9e2` + (U14-2) | `MasterGuardUiTest` + `ModalValidasiTest` + `ModalAksiUiTest` (4) hijau; suite penuh 688 (687 pass, 1 skip); CDP: modal 672 px isian terisi, hapus mengisi action + nama |
 | 2026-12-24 | U13-1..U13-2 sisa master data (pengguna, cabang, barang) belum ter-porting saat U12 — tabel, filter, form, badge, pagination | `529e56e` | `MasterGuardUiTest` 8 + `User|Branch|Item` 41; tabel 852/852 (1280) dan 316/316 (390); 7 tangkapan di `docs/audit/parity/u13-*.png` |
 
 Catatan deviasi:
@@ -410,4 +411,6 @@ Catatan deviasi:
 - Warna teks sekunder dinaikkan `text-gray-500` → `text-gray-600` di 62 view agar kontras AA di atas latar `coffee-100`.
 - Formula skor penilaian memakai radio 44 px + `has-[:checked]` (bukan Alpine) supaya tetap jalan tanpa JS.
 - U13 menutup tiga halaman master data yang masih memakai tabel lama (`bg-white` + `border-gray-200`): pengguna, cabang, barang. Kolom tidak esensial dipindah ke bawah nama (divisi, leader, qty/kemasan, stok minimal) agar tabel muat 316 px tanpa scroll; padding sel `table-th`/`table-td` menjadi `px-3 sm:px-5`.
+- U14 mengikuti `table.html` demo: aksi baris jadi ikon 32 px (`x-ui.icon-action`), tambah/ubah lewat `x-ui.form-modal` yang diisi dari atribut `data-fields` (tanpa Alpine/localStorage), dan hapus lewat `x-ui.delete-modal`. Route `create`/`edit` tetap ada dan tetap berfungsi (form penuh memakai partial `_fields` yang sama), jadi flow aplikasi tidak berubah.
+- Bug UI ditemukan saat U14: `schedules/index` memakai `@can('update', $schedule)` yang mencari `ShiftSchedulePolicy` (tidak ada), sehingga tombol ubah/hapus jadwal tidak pernah tampil walau gate `schedule.update` mengizinkan. Diganti ke `@can('schedule.update', $schedule)` sesuai `Gate::define` di `AppServiceProvider`.
 - `x-ui.table` menerima `class` per header (mis. `w-[28%]`), dan checkbox `x-ui.form-input` memakai `accent-brand-600` agar tidak biru bawaan Chrome.

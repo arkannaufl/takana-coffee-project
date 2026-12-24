@@ -33,12 +33,20 @@
             @endcan
 
             @can('sop.delete', $document)
-                <form method="POST" action="{{ route('sop.destroy', $document) }}" onsubmit="return confirm('Nonaktifkan dokumen ini?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg border border-red-200 px-5 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 dark:border-red-500/30 dark:text-red-300 dark:hover:bg-red-500/10">Nonaktifkan</button>
-                </form>
+                <button type="button"
+                        data-modal-open="hapus-modal"
+                        data-hapus="{{ route('sop.destroy', $document) }}"
+                        data-name="{{ $document->title }}"
+                        class="inline-flex h-11 items-center justify-center rounded-lg border border-red-200 px-5 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 dark:border-red-500/30 dark:text-red-300 dark:hover:bg-red-500/10">
+                    Nonaktifkan
+                </button>
             @endcan
         </div>
     </section>
+
+    @can('sop.delete', $document)
+        <x-ui.delete-modal id="hapus-modal" title="Nonaktifkan dokumen ini?"
+                           description="Dokumen tidak dihapus permanen, hanya dinonaktifkan dari daftar SOP."
+                           confirm-label="Nonaktifkan" />
+    @endcan
 @endsection

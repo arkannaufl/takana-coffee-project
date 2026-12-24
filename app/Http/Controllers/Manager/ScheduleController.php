@@ -28,9 +28,10 @@ class ScheduleController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        // Modal tambah/ubah di halaman index butuh opsi select yang sama dengan form penuh.
         return view('schedules.index', [
             'schedules' => $schedules,
-            'branches' => Branch::query()->orderBy('name')->get(),
+            ...$this->formData(new ShiftSchedule),
         ]);
     }
 

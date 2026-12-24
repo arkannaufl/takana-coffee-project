@@ -9,15 +9,7 @@
             <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Staf wajib punya cabang; jadwal manager boleh tanpa cabang.</p>
         </div>
 
-        @if ($errors->any())
-            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
-                <ul class="list-disc pl-5">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        @include('partials.flash')
 
         <x-ui.card>
             <form method="POST" action="{{ $schedule->exists ? route('schedules.update', $schedule) : route('schedules.store') }}" class="flex flex-col gap-5">
@@ -26,19 +18,11 @@
                     @method('PUT')
                 @endif
 
-                <x-ui.select id="user_id" name="user_id" label="Staf/Manager" :options="$users->pluck('name', 'id')->all()"
-                             :selected="old('user_id', $schedule->user_id)" :required="true" placeholder="Pilih orang" />
-                <x-ui.select id="shift_id" name="shift_id" label="Shift" :options="$shifts->pluck('name', 'id')->all()"
-                             :selected="old('shift_id', $schedule->shift_id)" :required="true" placeholder="Pilih shift" />
-                <x-ui.select id="branch_id" name="branch_id" label="Cabang (wajib untuk staf)" :options="$branches->pluck('name', 'id')->all()"
-                             :selected="old('branch_id', $schedule->branch_id)" placeholder="Tanpa cabang (jadwal manager)" />
-                <x-ui.form-input id="work_date" name="work_date" label="Tanggal" type="date" :required="true"
-                                 :value="old('work_date', $schedule->work_date?->format('Y-m-d'))" />
+                @include('schedules._fields')
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Simpan</button>
-                    <a href="{{ route('schedules.index') }}"
-                       class="inline-flex h-11 items-center justify-center rounded-lg border border-coffee-200 px-5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-300">Batal</a>
+                    <x-ui.btn>Simpan</x-ui.btn>
+                    <x-ui.btn :href="route('schedules.index')" variant="secondary">Batal</x-ui.btn>
                 </div>
             </form>
         </x-ui.card>

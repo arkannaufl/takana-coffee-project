@@ -62,13 +62,13 @@
                                                 Konfirmasi
                                             </button>
                                         </form>
-                                        <form method="POST" action="{{ route('cash.drafts.destroy', $draft) }}" onsubmit="return confirm('Hapus draft ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="inline-flex h-9 items-center justify-center rounded-lg border border-red-200 px-3 text-sm font-medium text-red-700 hover:bg-red-50 dark:border-red-500/30 dark:text-red-300 dark:hover:bg-red-500/10">
-                                                Hapus
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                                data-modal-open="hapus-modal"
+                                                data-hapus="{{ route('cash.drafts.destroy', $draft) }}"
+                                                data-name="Draft {{ $draft->date?->format('d/m/Y') }} · Rp {{ number_format((float) $draft->amount, 0, ',', '.') }}"
+                                                class="inline-flex h-9 items-center justify-center rounded-lg border border-red-200 px-3 text-sm font-medium text-red-700 hover:bg-red-50 dark:border-red-500/30 dark:text-red-300 dark:hover:bg-red-500/10">
+                                            Hapus
+                                        </button>
                                     @endcan
                                 </div>
                             </td>
@@ -82,4 +82,8 @@
             @endif
         </x-ui.card>
     </section>
+
+    @can('cash.confirm')
+        <x-ui.delete-modal id="hapus-modal" title="Hapus draft ini?" description="Draft yang dihapus tidak masuk ke buku kas dan tidak dapat dikembalikan." />
+    @endcan
 @endsection

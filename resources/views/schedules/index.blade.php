@@ -11,7 +11,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 @can('create', App\Models\ShiftSchedule::class)
-                    <x-ui.btn :href="route('schedules.create')">Tambah Jadwal</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="jadwal-modal" data-url="{{ route('schedules.store') }}" data-title="Tambah Jadwal">Tambah Jadwal</x-ui.btn>
                 @endcan
                 @can('viewAny', App\Models\ShiftSchedule::class)
                     <x-ui.btn :href="route('exports.download', 'schedules')" variant="secondary">Export XLSX</x-ui.btn>
@@ -44,7 +44,7 @@
                     <x-ui.empty title="Tidak ada jadwal." description="Tambahkan jadwal untuk tanggal dan cabang yang dipilih." />
                 </div>
             @else
-                <x-ui.table :headers="['Tanggal', 'Staf/Manager', ['label' => 'Cabang', 'mobile' => false], ['label' => 'Shift', 'mobile' => false], ['label' => 'Jam', 'mobile' => false], 'Aksi']">
+                <x-ui.table :headers="['Tanggal', 'Staf/Manager', ['label' => 'Cabang', 'mobile' => false], ['label' => 'Shift', 'mobile' => false], ['label' => 'Jam', 'mobile' => false], ['label' => 'Aksi', 'align' => 'right']]">
                     @foreach ($schedules as $schedule)
                         <tr data-schedule-row="{{ $schedule->id }}">
                             <td class="table-td whitespace-nowrap font-medium tabular-nums">{{ $schedule->work_date->format('d/m/Y') }}</td>
@@ -59,17 +59,26 @@
                                 <x-ui.badge tone="brand">{{ $schedule->shift->name }}</x-ui.badge>
                             </td>
                             <td class="table-td hidden whitespace-nowrap tabular-nums sm:table-cell">{{ substr($schedule->shift->start_time, 0, 5) }}–{{ substr($schedule->shift->end_time, 0, 5) }}</td>
-                            <td class="table-td whitespace-nowrap">
-                                <div class="flex items-center justify-end gap-3">
-                                    @can('update', $schedule)
-                                        <a href="{{ route('schedules.edit', $schedule) }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Ubah</a>
+                            <td class="table-td whitespace-nowrap text-right">
+                                <div class="inline-flex items-center justify-end gap-1">
+                                    @can('schedule.update', $schedule)
+                                        <x-ui.icon-action icon="edit" label="Ubah jadwal {{ $schedule->user->name }} {{ $schedule->work_date->format('d/m/Y') }}"
+                                                          data-modal-open="jadwal-modal"
+                                                          data-url="{{ route('schedules.update', $schedule) }}"
+                                                          data-method="PUT"
+                                                          data-title="Ubah Jadwal"
+                                                          data-fields="{{ json_encode([
+                                                              'user_id' => (string) $schedule->user_id,
+                                                              'shift_id' => (string) $schedule->shift_id,
+                                                              'branch_id' => (string) $schedule->branch_id,
+                                                              'work_date' => $schedule->work_date->format('Y-m-d'),
+                                                          ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }}" />
                                     @endcan
-                                    @can('delete', $schedule)
-                                        <form method="POST" action="{{ route('schedules.destroy', $schedule) }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-sm font-medium text-red-700 hover:underline dark:text-red-300">Hapus</button>
-                                        </form>
+                                    @can('schedule.delete', $schedule)
+                                        <x-ui.icon-action icon="trash" tone="danger" label="Hapus jadwal {{ $schedule->user->name }} {{ $schedule->work_date->format('d/m/Y') }}"
+                                                          data-modal-open="hapus-modal"
+                                                          data-hapus="{{ route('schedules.destroy', $schedule) }}"
+                                                          data-name="{{ $schedule->user->name }} · {{ $schedule->work_date->format('d/m/Y') }}" />
                                     @endcan
                                 </div>
                             </td>
@@ -83,4 +92,20 @@
             @endif
         </x-ui.card>
     </section>
+
+    @php
+        // Modal hapus hanya dirender bila aktor memang boleh menghapus salah satu baris.
+        $adaHapus = $schedules->contains(fn ($baris) => auth()->user()->can('schedule.delete', $baris));
+    @endphp
+
+    @can('create', App\Models\ShiftSchedule::class)
+        <x-ui.form-modal id="jadwal-modal" title="Tambah Jadwal" description="Satu staf satu shift per tanggal; bentrok ditolak sistem."
+                         :action="route('schedules.store')" :auto-open="$errors->any()">
+            @include('schedules._fields', ['schedule' => new App\Models\ShiftSchedule])
+        </x-ui.form-modal>
+    @endcan
+
+    @if ($adaHapus)
+        <x-ui.delete-modal id="hapus-modal" title="Hapus jadwal ini?" description="Jadwal yang dihapus tidak dapat dikembalikan." />
+    @endif
 @endsection

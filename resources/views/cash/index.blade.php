@@ -97,7 +97,7 @@
                     <x-ui.empty title="Belum ada transaksi kas." description="Catat transaksi baru atau ubah filter untuk melihat data lain." />
                 </div>
             @else
-                <x-ui.table :headers="['Tanggal', 'Jenis', 'Akun', 'Kategori', 'Jumlah', 'Status', 'Catatan', 'Aksi']">
+                <x-ui.table :headers="['Tanggal', 'Jenis', 'Akun', 'Kategori', 'Jumlah', 'Status', 'Catatan', ['label' => 'Aksi', 'align' => 'right']]">
                     @foreach ($transactions as $transaction)
                         <tr data-cash-row="{{ $transaction->id }}">
                             <td class="table-td whitespace-nowrap">{{ $transaction->date?->format('Y-m-d') }}</td>
@@ -109,12 +109,14 @@
                             <td class="table-td table-num whitespace-nowrap tabular-nums">Rp {{ number_format((float) $transaction->amount, 0, ',', '.') }}</td>
                             <td class="table-td whitespace-nowrap">{{ $transaction->status->label() }}</td>
                             <td class="table-td"><span class="line-clamp-2">{{ $transaction->note ?? '-' }}</span></td>
-                            <td class="table-td whitespace-nowrap">
-                                <div class="flex items-center justify-end gap-3">
-                                    <a href="{{ route('cash.transactions.show', $transaction) }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Detail</a>
+                            <td class="table-td whitespace-nowrap text-right">
+                                <div class="inline-flex items-center justify-end gap-1">
+                                    <x-ui.icon-action icon="eye" label="Detail transaksi {{ $transaction->date?->format('d/m/Y') }}"
+                                                      :href="route('cash.transactions.show', $transaction)" />
                                     @can('cash.update')
                                         @if ($transaction->source_type === null)
-                                            <a href="{{ route('cash.transactions.edit', $transaction) }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Ubah</a>
+                                            <x-ui.icon-action icon="edit" label="Ubah transaksi {{ $transaction->date?->format('d/m/Y') }}"
+                                                              :href="route('cash.transactions.edit', $transaction)" />
                                         @endif
                                     @endcan
                                 </div>
