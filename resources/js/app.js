@@ -117,19 +117,20 @@ sidebar?.querySelectorAll('a[data-sidebar-item][href]').forEach((tautan) => {
 // Grup menu: satu panel terbuka, tinggi dianimasikan lewat .menu-panel.
 const menuGroups = sidebar ? [...sidebar.querySelectorAll('[data-menu-group-btn]')] : [];
 
+// Sorotan induk mengikuti status buka, sama seperti demo: grup tertutup tidak
+// ikut menyala walau salah satu anaknya sedang dibuka.
 const paintMenuGroup = (button, open) => {
     const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
-    const punyaAktif = button.dataset.hasActive === 'true';
 
     button.setAttribute('aria-expanded', String(open));
     panel?.setAttribute('data-open', String(open));
-    button.classList.toggle('menu-item-active', open || punyaAktif);
-    button.classList.toggle('menu-item-inactive', !(open || punyaAktif));
+    button.classList.toggle('menu-item-active', open);
+    button.classList.toggle('menu-item-inactive', !open);
 
     const ikon = button.querySelector('svg');
     if (ikon) {
-        ikon.classList.toggle('menu-item-icon-active', open || punyaAktif);
-        ikon.classList.toggle('menu-item-icon-inactive', !(open || punyaAktif));
+        ikon.classList.toggle('menu-item-icon-active', open);
+        ikon.classList.toggle('menu-item-icon-inactive', !open);
     }
 
     const panah = button.querySelector('.menu-item-arrow');

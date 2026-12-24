@@ -116,7 +116,6 @@
             <li>
                 <button type="button"
                         data-menu-group-btn
-                        data-has-active="{{ $itemAktif ? 'true' : 'false' }}"
                         aria-controls="{{ $panelId }}"
                         aria-expanded="{{ $itemAktif ? 'true' : 'false' }}"
                         aria-label="{{ $group['group'] }}"
