@@ -45,128 +45,169 @@
     </aside>
 
     <div class="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
-        <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center border-b border-coffee-200 bg-coffee-50 px-3 sm:px-6 xl:px-8 dark:border-gray-800 dark:bg-coffee-card">
-            <button type="button" data-sidebar-toggle class="group/button mr-3 inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] lg:size-11 border border-gray-300 bg-transparent text-gray-500 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-white" aria-label="Buka atau tutup menu samping">
-                <svg data-sidebar-menu-icon class="size-4 rtl:-scale-x-100" viewBox="0 0 16 12" fill="none" aria-hidden="true">
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M.583 1A.75.75 0 0 1 1.333.25h13.334a.75.75 0 0 1 0 1.5H1.333A.75.75 0 0 1 .583 1Zm0 10a.75.75 0 0 1 .75-.75h13.334a.75.75 0 0 1 0 1.5H1.333a.75.75 0 0 1-.75-.75Zm.75-5.75A.75.75 0 0 0 .583 6c0 .414.336.75.75.75H8A.75.75 0 0 0 8 5.25H1.333Z" fill="currentColor"/>
-                </svg>
-                <svg data-sidebar-close-icon class="hidden size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-            </button>
-
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-brand-800 xl:hidden dark:text-brand-50">
-                <img src="{{ asset('images/logo/takana_logo.png') }}" alt="" class="size-8 rounded-md bg-white object-contain p-0.5">
-                <span class="font-semibold">Takana Coffee</span>
-            </a>
-
-            <div class="ml-auto flex items-center gap-3 2xsm:gap-4">
-                <button type="button" data-theme-toggle aria-label="Ubah tema"
-                        class="group/button relative inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] lg:size-11 border border-gray-300 bg-transparent text-gray-700 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">
-                    <svg data-theme-sun class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/>
-                    </svg>
-                    <svg data-theme-moon class="hidden size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/>
-                    </svg>
-                </button>
-
-                <div class="relative" data-notification>
-                    <button type="button" data-notification-toggle aria-label="Buka pemberitahuan"
-                            class="relative inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] lg:size-11 border border-gray-300 bg-transparent text-gray-700 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">
-                        @if ($unreadLoginNotifications > 0)
-                            <span class="absolute -right-1 -top-0.5 flex size-2">
-                                <span class="absolute inline-flex size-full animate-ping rounded-full bg-orange-400 opacity-75"></span>
-                                <span class="relative size-2 rounded-full bg-orange-400"></span>
-                            </span>
-                        @endif
-                        <svg class="size-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                            <path d="M9.861 1.876v1.25m0 0a5.625 5.625 0 0 1 5.625 5.625v6.041H4.236V8.751a5.625 5.625 0 0 1 5.625-5.625Zm-1.25 14.166h2.5m-7.917-2.5h13.334" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>  
+        {{-- Header mengikuti takana-demo-ui: tinggi datang dari padding (py-3 / xl:py-4),
+             bukan h-16, supaya ukuran tombol 40/44px dan jarak antar elemen sama. --}}
+        <header class="sticky top-0 z-50 flex w-full shrink-0 border-coffee-200 bg-coffee-50 xl:border-b dark:border-coffee-800 dark:bg-coffee-card">
+            <div class="flex grow flex-col items-center justify-between xl:flex-row xl:px-6">
+                <div class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 xl:justify-normal xl:border-b-0 xl:px-0 xl:py-4 dark:border-gray-800">
+                    <button type="button" data-sidebar-toggle aria-label="Buka atau tutup menu samping"
+                            class="group/button relative inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-gray-300 bg-transparent text-gray-500 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px lg:size-11 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-white">
+                        <svg data-sidebar-close-icon class="hidden size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18M6 6l12 12"/>
+                        </svg>
+                        <svg data-sidebar-menu-icon class="size-auto rtl:-scale-x-100" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M.583 1A.75.75 0 0 1 1.333.25h13.334a.75.75 0 0 1 0 1.5H1.333A.75.75 0 0 1 .583 1Zm0 10a.75.75 0 0 1 .75-.75h13.334a.75.75 0 0 1 0 1.5H1.333a.75.75 0 0 1-.75-.75Zm.75-5.75A.75.75 0 0 0 .583 6c0 .414.336.75.75.75H8A.75.75 0 0 0 8 5.25H1.333Z" fill="currentColor"/>
+                        </svg>
                     </button>
-                    <div data-notification-menu class="absolute top-full right-0 mt-2 hidden w-90 max-w-[calc(100vw-1rem)] origin-top-right flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-coffee-card">
-                        <div class="flex items-center justify-between pb-3">
-                            <h2 class="text-title-sm font-semibold text-gray-800 dark:text-gray-200">Pemberitahuan</h2>
-                            <button type="button" data-notification-toggle aria-label="Tutup pemberitahuan" class="inline-flex size-8 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">
-                                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                            </button>
-                        </div>
-                        <div class="h-px bg-gray-100 dark:bg-gray-700"></div>
-                        <div class="custom-scrollbar flex max-h-96 flex-col overflow-y-auto pe-2">
-                            @forelse ($loginNotifications as $loginNotification)
-                                @php($notificationUser = $loginNotification->user)
-                                <a href="javascript:void(0)" class="flex items-start gap-3 rounded-lg p-3 transition-colors {{ is_null($loginNotification->read_at) ? 'bg-brand-50/70 dark:bg-white/5' : '' }} hover:bg-gray-100 dark:hover:bg-white/5">
-                                    <div class="relative flex size-10 shrink-0">
-                                        <x-ui.avatar :name="$notificationUser?->name ?: 'User'" :path="$notificationUser?->avatar_path" size="size-10" />
-                                        @if (is_null($loginNotification->read_at))
-                                            <span class="absolute right-0 top-0 size-2.5 rounded-full bg-green-500 ring-2 ring-white dark:ring-black"></span>
-                                        @endif
+
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-brand-800 xl:hidden dark:text-brand-50">
+                        <img src="{{ asset('images/logo/takana_logo.png') }}" alt="" class="size-8 shrink-0 rounded-md bg-white object-contain p-0.5">
+                        <span class="text-lg font-semibold tracking-tight">Takana Coffee</span>
+                    </a>
+
+                    <button type="button" data-header-apps-toggle aria-label="Buka atau tutup menu aplikasi"
+                            class="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] border-none bg-transparent text-gray-700 transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden xl:hidden dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-white">
+                        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="1" />
+                            <circle cx="19" cy="12" r="1" />
+                            <circle cx="5" cy="12" r="1" />
+                        </svg>
+                    </button>
+
+                    {{-- Pencarian: demo pakai ⌘K sebagai hiasan; di sini menyaring tautan
+                         sidebar yang memang dirender untuk role pengguna, Enter membuka hasil pertama. --}}
+                    <div class="hidden xl:block">
+                        <form data-global-search role="search" autocomplete="off">
+                            <div class="relative xl:w-107.5">
+                                <div class="relative flex h-11 w-full min-w-0 items-center rounded-[10px] border border-gray-200 bg-transparent shadow-theme-xs outline-hidden transition-colors focus-within:border-brand-300 focus-within:ring-3 focus-within:ring-brand-500/20 dark:border-gray-800 dark:bg-white/3 dark:focus-within:border-brand-500/40">
+                                    <div class="flex h-auto items-center justify-center gap-2 py-1.5 ps-3.5 text-sm font-medium text-gray-500 select-none dark:text-gray-400">
+                                        <svg class="size-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                            <path d="M14.382 14.383l3.325 3.326m-1.249-8.334a7.082 7.082 0 0 1-7.083 7.081 7.082 7.082 0 1 1 0-14.163 7.082 7.082 0 0 1 7.083 7.082Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
                                     </div>
-                                    <span class="block min-w-0 flex-1 text-start">
-                                        <span class="block text-sm leading-5 text-gray-600 dark:text-gray-400">
-                                            <span class="font-medium text-gray-800 dark:text-white/90">{{ $notificationUser?->name ?: 'Pengguna' }}</span>
-                                            berhasil login sebagai
-                                            <span class="font-medium text-gray-800 dark:text-white/90">{{ $notificationUser?->roleLabel() }}</span>
+                                    <input data-global-search-input type="text" placeholder="Cari atau ketik perintah..."
+                                           class="h-full flex-1 rounded-none border-0 bg-transparent px-2 text-sm text-gray-800 shadow-none ring-0 outline-hidden placeholder:text-gray-400 focus:ring-0 dark:text-white/90 dark:placeholder:text-white/30">
+                                    <div class="flex h-auto items-center justify-center gap-2 py-1.5 pe-3.5 text-sm font-medium text-gray-500 select-none dark:text-gray-400">
+                                        <span class="inline-flex h-5.5 w-fit shrink-0 items-center justify-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-1.75 py-[4.5px] text-xs font-medium tracking-[-0.2px] whitespace-nowrap text-gray-500 dark:border-gray-800 dark:bg-white/3 dark:text-gray-400">
+                                            <span>⌘</span><span>K</span>
                                         </span>
-                                        <span class="mt-1 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                                            <span>Login</span>
-                                            <span class="size-1 rounded-full bg-gray-400"></span>
-                                            <span>{{ $loginNotification->created_at->diffForHumans() }}</span>
-                                        </span>
-                                    </span>
-                                </a>
-                                @unless ($loop->last)
-                                    <div class="my-0.5 h-px bg-gray-100 dark:bg-gray-700"></div>
-                                @endunless
-                            @empty
-                                <p class="px-3 py-8 text-center text-sm text-gray-600 dark:text-gray-400">Belum ada notifikasi login.</p>
-                            @endforelse
-                        </div>
-                        @if ($loginNotifications->isNotEmpty())
-                            <form method="POST" action="{{ route('notifications.read') }}" class="mt-3">
-                                @csrf
-                                <button type="submit" class="inline-flex h-10 w-full items-center justify-center rounded-[10px] border border-gray-300 bg-transparent px-4 text-sm font-medium text-gray-700 shadow-theme-xs transition-all hover:bg-gray-50 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50">Tandai Semua Dibaca</button>
-                            </form>
-                        @endif
+                                    </div>
+                                </div>
+                                <div data-global-search-results
+                                     class="absolute top-full left-0 z-50 mt-2 hidden max-h-80 w-full flex-col overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-theme-lg dark:border-gray-800 dark:bg-coffee-card"></div>
+                            </div>
+                        </form>
                     </div>
                 </div>
 
-                <div class="relative" data-user-menu>
-                    <button type="button" data-user-menu-toggle aria-haspopup="menu" aria-expanded="false"
-                            class="flex items-center text-gray-700 dark:text-gray-300">
-                        <span class="h-11 w-11 overflow-hidden rounded-full">
-                            <x-ui.avatar :name="auth()->user()->name" :path="auth()->user()->avatar_path" size="size-11" />
-                        </span>
-                        <span class="mx-2 hidden min-w-0 text-start sm:block">
-                            <span class="block truncate text-sm font-medium">{{ auth()->user()->name }}</span>
-                            <span class="mt-0.5 block truncate text-xs text-gray-600 dark:text-gray-400">{{ auth()->user()->roleLabel() }}</span>
-                        </span>
-                        <svg class="size-5 text-gray-600 dark:text-gray-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                            <path d="m4.792 7.396 5.208 5.208 5.208-5.208" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
-                    <div data-user-menu-content role="menu" class="absolute top-full right-0 mt-2 hidden w-65 origin-top-right flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg outline-none dark:border-gray-800 dark:bg-coffee-card">
-                        <div class="px-3 py-2">
-                            <span class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ auth()->user()->name }}</span>
-                            <span class="mt-0.5 block text-xs text-gray-600 dark:text-gray-400">{{ auth()->user()->email }}</span>
-                        </div>
-                        <div class="-mx-3 my-1.5 h-px bg-gray-100 dark:bg-gray-700"></div>
-                        <a href="{{ route('profile') }}" role="menuitem" class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5">
-                            <svg class="size-6 text-gray-600 dark:text-gray-400" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M17.775 19.107v-.261a4.5 4.5 0 0 0-4.5-4.5h-2.55a4.5 4.5 0 0 0-4.5 4.5v.261M21.25 12a9.25 9.25 0 1 1-18.5 0 9.25 9.25 0 0 1 18.5 0Zm-6.483-2.732a2.768 2.768 0 1 1-5.536 0 2.768 2.768 0 0 1 5.536 0Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <div data-header-apps class="hidden w-full items-center justify-between gap-4 px-5 py-4 shadow-theme-md xl:flex xl:justify-end xl:px-0 xl:shadow-none">
+                    <div class="flex items-center gap-2 2xsm:gap-3">
+                        <button type="button" data-theme-toggle aria-label="Ubah tema"
+                                class="relative inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-gray-300 bg-transparent text-gray-700 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">
+                            <svg data-theme-sun class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2m0 16v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M2 12h2m16 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke-linecap="round" />
                             </svg>
-                            Edit profil
-                        </a>
-                        <div class="-mx-3 my-1.5 h-px bg-gray-100 dark:bg-gray-700"></div>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" role="menuitem" class="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">
-                                <svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                    <path d="M4 12h7.75M8 8l-3.998 4L8 16M9.75 4.996V4.25a1.5 1.5 0 0 1 1.5-1.5h6a1.5 1.5 0 0 1 1.5 1.5v15.5a1.5 1.5 0 0 1-1.5 1.5h-6a1.5 1.5 0 0 1-1.5-1.5V19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <svg data-theme-moon class="hidden size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                <path d="M6.247 6.668a6.668 6.668 0 0 0 11.207 4.885A7.708 7.708 0 1 1 8.03 2.129a6.645 6.645 0 0 0-1.783 4.54Z" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+
+                        <div class="relative" data-notification>
+                            <button type="button" data-notification-toggle aria-label="Buka pemberitahuan"
+                                    class="relative inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-gray-300 bg-transparent text-gray-700 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">
+                                @if ($unreadLoginNotifications > 0)
+                                    <span class="absolute -top-0.5 right-0 z-10 flex size-2 translate-x-1/2">
+                                        <span class="absolute inline-flex size-full animate-ping rounded-full bg-orange-400 opacity-75"></span>
+                                        <span class="relative size-2 rounded-full bg-orange-400"></span>
+                                    </span>
+                                @endif
+                                <svg class="size-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M9.861 1.876v1.25m0 0a5.625 5.625 0 0 1 5.625 5.625v6.041H4.236V8.751a5.625 5.625 0 0 1 5.625-5.625Zm-1.25 14.166h2.5m-7.917-2.5h13.334" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
-                                Keluar
                             </button>
-                        </form>
+                            <div data-notification-menu class="absolute top-full right-0 z-50 mt-2 hidden w-87.5 max-w-[calc(100vw-1rem)] origin-top-right flex-col gap-1 overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg outline-none sm:w-90.25 dark:border-gray-800 dark:bg-coffee-card">
+                                <div class="flex items-center justify-between pb-3">
+                                    <h2 class="text-title-sm font-semibold text-gray-800 dark:text-gray-200">Pemberitahuan</h2>
+                                    <button type="button" data-notification-toggle aria-label="Tutup pemberitahuan" class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border-none bg-transparent text-gray-700 transition-all hover:bg-gray-50 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">
+                                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                                    </button>
+                                </div>
+                                <div class="-mx-3 h-px bg-gray-100 dark:bg-gray-700"></div>
+                                <div class="custom-scrollbar flex h-96 max-h-96 flex-col overflow-y-auto pe-2">
+                                    @forelse ($loginNotifications as $loginNotification)
+                                        @php($notificationUser = $loginNotification->user)
+                                        <a href="javascript:void(0)" class="group/dropdown-menu-item flex items-start gap-3 rounded-lg p-3 transition-colors {{ is_null($loginNotification->read_at) ? 'bg-brand-50/70 dark:bg-white/5' : '' }} hover:bg-gray-100 dark:hover:bg-white/5">
+                                            <div class="relative flex size-10 shrink-0 select-none">
+                                                <x-ui.avatar :name="$notificationUser?->name ?: 'User'" :path="$notificationUser?->avatar_path" size="size-10" />
+                                                @if (is_null($loginNotification->read_at))
+                                                    <span class="absolute top-0 right-0 z-10 size-2.5 rounded-full bg-green-500 ring-2 ring-white dark:ring-black"></span>
+                                                @endif
+                                            </div>
+                                            <span class="block min-w-0 flex-1 text-start">
+                                                <span class="mb-1.5 block text-sm leading-5 text-gray-600 dark:text-gray-400">
+                                                    <span class="font-medium text-gray-800 dark:text-white/90">{{ $notificationUser?->name ?: 'Pengguna' }}</span>
+                                                    berhasil login sebagai
+                                                    <span class="font-medium text-gray-800 dark:text-white/90">{{ $notificationUser?->roleLabel() }}</span>
+                                                </span>
+                                                <span class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                                                    <span>Login</span>
+                                                    <span class="size-1 rounded-full bg-gray-400"></span>
+                                                    <span>{{ $loginNotification->created_at->diffForHumans() }}</span>
+                                                </span>
+                                            </span>
+                                        </a>
+                                        @unless ($loop->last)
+                                            <div class="my-0.5 h-px bg-gray-100 dark:bg-gray-700"></div>
+                                        @endunless
+                                    @empty
+                                        <p class="px-3 py-8 text-center text-sm text-gray-600 dark:text-gray-400">Belum ada notifikasi login.</p>
+                                    @endforelse
+                                </div>
+                                @if ($loginNotifications->isNotEmpty())
+                                    <form method="POST" action="{{ route('notifications.read') }}" class="mt-3">
+                                        @csrf
+                                        <button type="submit" class="inline-flex h-10 w-full items-center justify-center rounded-[10px] border border-gray-300 bg-transparent px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">Tandai Semua Dibaca</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative" data-user-menu>
+                        <button type="button" data-user-menu-toggle aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu" aria-label="Menu pengguna"
+                                class="dropdown-toggle flex items-center text-gray-700 dark:text-gray-400">
+                            <span class="me-3 h-11 w-11 overflow-hidden rounded-lg">
+                                <x-ui.avatar :name="auth()->user()->name" :path="auth()->user()->avatar_path" size="size-11" rounded="rounded-lg" />
+                            </span>
+                            <span class="me-1 block max-w-40 truncate text-sm font-medium">{{ auth()->user()->name }}</span>
+                            <svg data-user-chevron class="size-5 text-gray-500 transition-transform duration-200 dark:text-gray-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                <path d="M4.792 7.396 10 12.604l5.208-5.208" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                        <div data-user-menu-content id="user-menu" role="menu" aria-orientation="vertical" class="absolute top-full right-0 z-50 mt-2 hidden w-65 origin-top-right flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg outline-none dark:border-gray-800 dark:bg-coffee-card">
+                            <div class="px-3 py-2">
+                                <span class="block text-sm font-medium text-gray-700 dark:text-gray-400">{{ auth()->user()->name }}</span>
+                                <span class="mt-0.5 block truncate text-xs text-gray-500 dark:text-gray-400">{{ auth()->user()->email }}</span>
+                            </div>
+                            <div class="-mx-3 my-1.5 h-px bg-gray-100 dark:bg-gray-700"></div>
+                            <a href="{{ route('profile') }}" role="menuitem" tabindex="-1" class="group/dropdown-menu-item relative flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 outline-hidden transition-colors duration-200 select-none hover:bg-gray-100 focus-visible:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5 dark:focus-visible:bg-white/5">
+                                <svg class="size-6 text-gray-500 group-hover/dropdown-menu-item:text-gray-700 dark:text-gray-400" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M17.775 19.107v-.261a4.5 4.5 0 0 0-4.5-4.5h-2.55a4.5 4.5 0 0 0-4.5 4.5v.261M21.25 12a9.25 9.25 0 1 1-18.5 0 9.25 9.25 0 0 1 18.5 0Zm-6.483-2.732a2.768 2.768 0 1 1-5.536 0 2.768 2.768 0 0 1 5.536 0Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Edit profil
+                            </a>
+                            <div class="-mx-3 my-1.5 h-px bg-gray-100 dark:bg-gray-700"></div>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" role="menuitem" tabindex="-1" class="group/dropdown-menu-item relative flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-500 outline-hidden transition-colors duration-200 select-none hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10">
+                                    <svg class="size-5 text-red-500 dark:text-red-400" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <path d="M4 12h7.75M8 8l-3.998 4L8 16M9.75 4.996V4.25a1.5 1.5 0 0 1 1.5-1.5h6a1.5 1.5 0 0 1 1.5 1.5v15.5a1.5 1.5 0 0 1-1.5 1.5h-6a1.5 1.5 0 0 1-1.5-1.5V19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    Keluar
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>

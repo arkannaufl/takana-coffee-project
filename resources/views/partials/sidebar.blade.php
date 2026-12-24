@@ -85,6 +85,7 @@
                     @if (Route::has($item['route']))
                         <a href="{{ route($item['route']) }}"
                            data-sidebar-item
+                           data-sidebar-label="{{ $item['label'] }}"
                            title="{{ $item['label'] }}"
                            @if ($aktif) aria-current="page" @endif
                            @class(['group menu-item', 'menu-item-active' => $aktif, 'menu-item-inactive' => ! $aktif])>
@@ -142,6 +143,7 @@
                                     @if (Route::has($item['route']))
                                         <a href="{{ route($item['route']) }}"
                                            data-sidebar-item
+                                           data-sidebar-label="{{ $item['label'] }}"
                                            title="{{ $item['label'] }}"
                                            @if ($aktif) aria-current="page" @endif
                                            @class(['group menu-dropdown-item', 'menu-dropdown-item-active' => $aktif, 'menu-dropdown-item-inactive' => ! $aktif])>

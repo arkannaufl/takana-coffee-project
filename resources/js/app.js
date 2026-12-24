@@ -221,6 +221,8 @@ document.querySelectorAll('[data-notification], [data-user-menu]').forEach((cont
         if (!content) return;
         animateDropdown(content, open);
         toggles.forEach((button) => button.setAttribute('aria-expanded', String(open)));
+        // Panah di tombol pengguna berputar seperti demo.
+        container.querySelector('[data-user-chevron]')?.classList.toggle('rotate-180', open);
     };
 
     toggles.forEach((button) => {
@@ -242,6 +244,107 @@ document.querySelectorAll('[data-notification], [data-user-menu]').forEach((cont
 
     content?.addEventListener('dropdown-close', () => setOpen(false));
 });
+
+// Mobile: tombol titik-tiga membuka blok kanan (tema, notifikasi, pengguna).
+document.querySelector('[data-header-apps-toggle]')?.addEventListener('click', () => {
+    const panel = document.querySelector('[data-header-apps]');
+
+    if (!panel) {
+        return;
+    }
+
+    panel.classList.toggle('hidden');
+    panel.classList.toggle('flex');
+});
+
+// Pencarian header: menyaring tautan sidebar yang dirender untuk role aktif.
+(() => {
+    const form = document.querySelector('[data-global-search]');
+    const input = document.querySelector('[data-global-search-input]');
+    const hasil = document.querySelector('[data-global-search-results]');
+    const tautan = [];
+
+    const kumpulkan = () => {
+        if (tautan.length > 0) {
+            return tautan;
+        }
+
+        document.querySelectorAll('a[data-sidebar-item][href]').forEach((anchor) => {
+            tautan.push({ label: anchor.dataset.sidebarLabel ?? anchor.textContent.trim(), href: anchor.getAttribute('href') });
+        });
+
+        return tautan;
+    };
+
+    const sembunyikan = () => {
+        hasil?.classList.add('hidden');
+        hasil?.classList.remove('flex');
+    };
+
+    const tampilkan = (daftar) => {
+        if (!hasil) {
+            return;
+        }
+
+        hasil.replaceChildren();
+
+        daftar.slice(0, 8).forEach(({ label, href }) => {
+            const tautanHasil = document.createElement('a');
+            tautanHasil.href = href;
+            tautanHasil.textContent = label;
+            tautanHasil.className = 'block rounded-lg px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5';
+            hasil.appendChild(tautanHasil);
+        });
+
+        hasil.classList.toggle('hidden', daftar.length === 0);
+        hasil.classList.toggle('flex', daftar.length > 0);
+    };
+
+    const cari = (kata) => {
+        const kunci = kata.trim().toLowerCase();
+
+        if (kunci === '') {
+            sembunyikan();
+
+            return [];
+        }
+
+        return kumpulkan().filter(({ label }) => label.toLowerCase().includes(kunci));
+    };
+
+    input?.addEventListener('input', () => tampilkan(cari(input.value)));
+    input?.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            sembunyikan();
+            input.blur();
+        }
+
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            const [pertama] = cari(input.value);
+
+            if (pertama) {
+                window.location.href = pertama.href;
+            }
+        }
+    });
+
+    form?.addEventListener('submit', (event) => event.preventDefault());
+
+    document.addEventListener('click', (event) => {
+        if (!form?.contains(event.target)) {
+            sembunyikan();
+        }
+    });
+
+    // ⌘K / Ctrl+K seperti demo.
+    window.addEventListener('keydown', (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            input?.focus();
+        }
+    });
+})();
 
 document.addEventListener('click', (event) => {
     document.querySelectorAll('[data-notification], [data-user-menu]').forEach((container) => {

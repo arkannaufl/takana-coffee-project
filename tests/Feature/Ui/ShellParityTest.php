@@ -16,8 +16,38 @@ it('memakai ukuran tombol header demo', function () {
         ->toContain('data-theme-toggle')
         ->toContain('data-notification-toggle')
         ->toContain('data-user-menu-toggle')
+        // Tinggi header datang dari padding demo (py-3 / xl:py-4), bukan h-16.
+        ->toContain('px-3 py-3 sm:gap-4 xl:justify-normal')
+        ->toContain('xl:py-4')
+        ->toContain('xl:px-6')
+        ->toContain('data-header-apps-toggle')
+        ->toContain('data-header-apps')
+        ->toContain('data-global-search-input')
+        ->toContain('xl:w-107.5')
+        ->not->toContain('h-16')
         // Demo tidak punya tombol X di dalam sidebar; tutup lewat klik luar.
         ->not->toContain('data-sidebar-close"');
+});
+
+it('membuka blok kanan header lewat tombol titik-tiga di layar kecil', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
+    $js = File::get(resource_path('js/app.js'));
+
+    expect($html)->toContain('class="hidden w-full items-center justify-between gap-4 px-5 py-4 shadow-theme-md xl:flex xl:justify-end xl:px-0 xl:shadow-none"')
+        ->and($js)->toContain("document.querySelector('[data-header-apps-toggle]')")
+        ->and($js)->toContain("panel.classList.toggle('hidden')");
+});
+
+it('menyaring tautan sidebar dari kotak pencarian header', function () {
+    $js = File::get(resource_path('js/app.js'));
+    $sidebar = File::get(resource_path('views/partials/sidebar.blade.php'));
+
+    expect($js)->toContain("document.querySelectorAll('a[data-sidebar-item][href]')")
+        ->toContain('data-global-search-results')
+        ->toContain('event.metaKey || event.ctrlKey')
+        ->and($sidebar)->toContain('data-sidebar-label="{{ $item[\'label\'] }}"');
 });
 
 it('menampilkan breadcrumb beranda dan judul halaman', function () {
