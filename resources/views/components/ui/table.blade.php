@@ -40,7 +40,7 @@
                 </tr>
             </thead>
         @endif
-        <tbody class="divide-y divide-coffee-200 dark:divide-gray-800">
+        <tbody class="divide-y divide-coffee-200 dark:divide-gray-800 [&>tr]:transition-colors [&>tr:hover]:bg-coffee-50 dark:[&>tr:hover]:bg-white/[0.03]">
             {{ $slot }}
         </tbody>
     </table>

@@ -398,6 +398,7 @@ Definisi selesai: untuk 24 halaman produk, screenshot 1280 & 390 tidak menunjukk
 | 2026-12-24 | U10-1..U10-4 jadwal, shift, tukar shift, uji 390 px | `ca3b72f` | `ScheduleUiTest` 4; suite Schedule|Shift|Attendance 92 / 343 assertion; tabel 390 px 316 = 316 |
 | 2026-12-24 | U11-1..U11-3 SOP, log aktivitas, profil + sapu `bg-brand-300` | `56b042e` | `ActivityUiTest` 3; suite Activity|Profile|Sop 111; suite penuh 683 (682 pass, 1 skip) |
 | 2026-12-24 | U12-1..U12-3 sapu bersih, paritas 24 halaman, PRD §8.1 + panduan halaman baru | (U12) | `docs/audit/parity/` 48 screenshot, `overflow.json` 0 meluber; `grep bg-brand-300` (non-dark) = 0; `grep localStorage` = 0 |
+| 2026-12-24 | U14-4 paritas terukur vs demo + kontras | (commit U14-4) | `table-th`/`table-td` disamakan (12/500, tanpa uppercase, gray-500 & gray-700, px-6); hover baris `coffee-50`; placeholder light `gray-500`, dark `white/50`; ukur CDP demo `master-items.html` vs `/admin/items`: th/td/tinggi baris/tombol tambah/ikon aksi/modal tambah/ubah/modal hapus identik |
 | 2026-12-24 | U14-1..U14-3 interaksi CRUD ala demo: tombol aksi ikon, modal tambah/ubah, modal konfirmasi hapus | `a40d9e2` + `886eb85` | `MasterGuardUiTest` + `ModalValidasiTest` + `ModalAksiUiTest` (4) hijau; suite penuh 688 (687 pass, 1 skip); CDP: modal 672 px isian terisi, hapus mengisi action + nama |
 | 2026-12-24 | U13-1..U13-2 sisa master data (pengguna, cabang, barang) belum ter-porting saat U12 — tabel, filter, form, badge, pagination | `529e56e` | `MasterGuardUiTest` 8 + `User|Branch|Item` 41; tabel 852/852 (1280) dan 316/316 (390); 7 tangkapan di `docs/audit/parity/u13-*.png` |
 
@@ -413,4 +414,17 @@ Catatan deviasi:
 - U13 menutup tiga halaman master data yang masih memakai tabel lama (`bg-white` + `border-gray-200`): pengguna, cabang, barang. Kolom tidak esensial dipindah ke bawah nama (divisi, leader, qty/kemasan, stok minimal) agar tabel muat 316 px tanpa scroll; padding sel `table-th`/`table-td` menjadi `px-3 sm:px-5`.
 - U14 mengikuti `table.html` demo: aksi baris jadi ikon 32 px (`x-ui.icon-action`), tambah/ubah lewat `x-ui.form-modal` yang diisi dari atribut `data-fields` (tanpa Alpine/localStorage), dan hapus lewat `x-ui.delete-modal`. Route `create`/`edit` tetap ada dan tetap berfungsi (form penuh memakai partial `_fields` yang sama), jadi flow aplikasi tidak berubah.
 - Bug UI ditemukan saat U14: `schedules/index` memakai `@can('update', $schedule)` yang mencari `ShiftSchedulePolicy` (tidak ada), sehingga tombol ubah/hapus jadwal tidak pernah tampil walau gate `schedule.update` mengizinkan. Diganti ke `@can('schedule.update', $schedule)` sesuai `Gate::define` di `AppServiceProvider`.
+### U14-4 — paritas terukur dan kontras
+
+Angka di bawah diambil dari computed style Chrome (1440x900), demo `master-items.html` (hasil `npx webpack` lalu disajikan statis) dibanding `/admin/items`.
+
+- Header tabel: 12px / bobot 500 / `text-transform: none` / `letter-spacing: normal` / warna `#76513b` / padding 12px 24px — sama.
+- Sel: 14px / `#50372a` / padding 16px 24px / tinggi baris 73px — sama.
+- Tombol tambah: tinggi 44px, radius 8px, `#76513b`, 14px/500, padding 16px — sama.
+- Tombol aksi baris: kotak 32x32, radius 8px, ikon SVG 20px, latar transparan — sama.
+- Modal tambah/ubah: 672px, radius 24px, padding 32px, latar `#fbf8f3`, judul 24px/600 — sama. Input: tinggi 44px, radius 8px, border `#d3c3ae`, padding 10px 16px, teks 14px — sama. Footer: Batal 71x42, Simpan 87x42 (merah untuk hapus 77x42) — sama.
+- Modal hapus: 584px, radius 24px, padding 40px — sama.
+- Deviasi sengaja: judul modal hapus memakai nama data ("Hapus barang Biji Arabika?") alih-alih teks generik demo, supaya aktor tahu apa yang dihapus.
+- Kontras (WCAG 1.4.3) diukur dari teks yang benar-benar dirender: 0 pelanggaran di `/login`, `/admin/branches`, `/admin/users`, `/admin/dashboard`, `/cash`, `/sop`, modal ubah, dan modal hapus. Placeholder diperbaiki: light `gray-400` (2,61:1) menjadi `gray-500` (6,58:1); dark `white/30` (2,69:1) menjadi `white/50` (5,31:1). Ini satu-satunya titik yang sengaja menyimpang dari demo karena demo gagal AA.
+
 - `x-ui.table` menerima `class` per header (mis. `w-[28%]`), dan checkbox `x-ui.form-input` memakai `accent-brand-600` agar tidak biru bawaan Chrome.

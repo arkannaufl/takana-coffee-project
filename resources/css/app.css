@@ -278,11 +278,11 @@
 }
 
 @utility table-th {
-    @apply px-3 py-3 text-start text-xs font-medium tracking-wide text-gray-600 uppercase sm:px-5 dark:text-gray-300;
+    @apply px-3 py-3 text-start text-xs font-medium text-gray-500 sm:px-6 dark:text-gray-400;
 }
 
 @utility table-td {
-    @apply px-3 py-4 text-sm text-gray-600 sm:px-5 dark:text-gray-300;
+    @apply px-3 py-4 text-sm text-gray-700 sm:px-6 dark:text-gray-300;
 }
 
 @utility table-num {

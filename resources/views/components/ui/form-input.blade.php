@@ -35,7 +35,7 @@
                 value="{{ $value }}"
                 @required($required)
                 placeholder="{{ $placeholder }}"
-                {{ $attributes->merge(['class' => 'h-11 w-full appearance-none rounded-lg border bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs outline-none placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800'
+                {{ $attributes->merge(['class' => 'h-11 w-full appearance-none rounded-lg border bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs outline-none placeholder:text-gray-500 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/50 dark:focus:border-brand-800'
                     . ($withPasswordToggle ? ' pe-11' : '')
                     . ($errors->has($name) ? ' border-red-500 focus:border-red-500 focus:ring-red-500/10' : ' border-gray-300')]) }}
             >
