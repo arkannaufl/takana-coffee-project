@@ -447,3 +447,16 @@ Diukur dengan CDP pada Chrome 1440x900 (demo `master-items.html` di :8090 vs apl
 - Jarak antar butir: sebelumnya tiap daftar memakai `mb-6` (24px) dan judul `mt-4`, sehingga antar grup 24px sementara demo 4px. Sekarang judul tanpa margin atas dan daftar `mb-1`, jadi posisi baris demo dan aplikasi sama: Dashboard y=120, induk grup y=164, anak pertama y=212 (jarak induk→anak 8px), pitch antar butir 44px.
 - Tombol X di header sidebar dihapus (demo tidak punya). Drawer mobile ditutup via backdrop, klik di luar sidebar, tautan, atau saat layar melebar.
 - Semua ikon menu memakai Heroicons outline 24px stroke 1.5 (13 ikon di `config/menu.php`), berlaku untuk semua role; `ShellParityTest` memastikan setiap ikon di config ada di peta sehingga role baru tidak bisa memakai ikon yang belum dipetakan.
+
+#### U16 header paritas demo
+
+Diukur dengan CDP pada Chrome 1440x900 (demo `master-items.html` di :8090 vs aplikasi `/admin/items` di :8899).
+
+- Tinggi header: 77 px di demo dan 77 px di aplikasi. Angka ini datang dari padding demo (`py-3` mobile, `xl:py-4`) ditambah tombol 44 px, bukan `h-16` seperti sebelumnya (64 px).
+- Tombol hamburger: 44x44 px di `x=344`, radius 10 px, border 1 px — sama. Di bawah 1024 px tombol mengecil ke 40 px (`size-10 lg:size-11`), sama demo.
+- Kotak pencarian desktop: 430x44 px di `x=404` (`xl:w-107.5`), ikon kaca pembesar 20 px, chip `⌘K` di kanan — sama. Demo memakai kotak ini sebagai hiasan; di aplikasi ia benar-benar menyaring tautan sidebar yang dirender untuk role aktif (Enter membuka hasil pertama, `Ctrl/Cmd+K` fokus). Deviasi sengaja karena demo tidak punya backend.
+- Blok kanan (tema, notifikasi, pengguna) rata kanan pada `1440-24=1416`; selisih 10 px yang terukur di aplikasi berasal dari scrollbar halaman, bukan padding.
+- Tombol tema dan notifikasi 44x44 px, jarak antar tombol 8 px (`gap-2 2xsm:gap-3`), titik notifikasi oranye menempel di pojok kanan-atas tombol — sama.
+- Tombol pengguna: avatar 44 px `rounded-lg` (demo `rounded-lg`, sebelumnya aplikasi `rounded-full`), nama satu baris `text-sm/500` lalu panah 20 px yang berputar saat menu terbuka; dropdown `w-65` (260 px) dengan header nama+email, pemisah, "Edit profil", "Keluar" — sama strukturnya.
+- Di bawah 1280 px blok kanan pindah ke baris kedua yang tersembunyi, dibuka lewat tombol titik-tiga di baris pertama (`hidden` → `flex`, `shadow-theme-md`, tinggi 76 px) — sama demo. Tidak ada tombol X.
+- Perbedaan yang tersisa dan disengaja: tema default aplikasi gelap sementara demo terang; avatar aplikasi memakai inisial bila pengguna belum unggah foto. Keduanya soal data, bukan geometri.
