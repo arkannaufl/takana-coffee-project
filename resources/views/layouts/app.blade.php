@@ -21,17 +21,26 @@
     $unreadLoginNotifications = $loginNotifications->whereNull('read_at')->count();
 @endphp
 <div class="flex h-screen overflow-hidden">
-    <div data-sidebar-backdrop class="fixed inset-0 z-50 hidden bg-gray-900/50 backdrop-blur-sm lg:hidden"></div>
-    <aside data-sidebar class="fixed inset-y-0 left-0 z-60 hidden h-screen w-80 shrink-0 flex-col border-r border-brand-900 bg-brand-800 px-5 transition-[width,transform] duration-300 lg:static lg:flex">
-        <div data-sidebar-brand class="sidebar-header flex h-20 items-center justify-between gap-2">
+    <div data-sidebar-backdrop class="pointer-events-none fixed inset-0 z-50 bg-gray-900/50 opacity-0 backdrop-blur-xs transition-opacity duration-300 xl:hidden"></div>
+    <aside data-sidebar data-collapsed="{{ request()->cookie('sidebar') === 'collapsed' ? 'true' : 'false' }}"
+           class="fixed top-0 left-0 z-60 flex h-screen w-80 shrink-0 -translate-x-full flex-col border-r border-brand-900 bg-brand-800 px-5 transition-all duration-300 xl:static xl:translate-x-0">
+        <div data-sidebar-brand class="sidebar-header flex items-center gap-2 pt-5 pb-8">
             <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2">
-                <img src="{{ asset('images/logo/takana_logo.png') }}" alt="" class="size-8 shrink-0 rounded-md bg-white object-contain p-0.5">
-                <span data-sidebar-label class="truncate text-lg font-semibold tracking-tight text-white">Takana Coffee</span>
+                <span class="sr-only">Takana Coffee</span>
+                <span class="logo logo-full flex items-center gap-2 whitespace-nowrap text-brand-50">
+                    <img src="{{ asset('images/logo/takana_logo.png') }}" alt=""
+                         class="size-8 shrink-0 rounded-md bg-white object-contain p-0.5">
+                    <span data-sidebar-label class="truncate text-lg font-semibold tracking-tight">Takana Coffee</span>
+                </span>
+                <span class="logo-icon size-8 items-center justify-center">
+                    <img src="{{ asset('images/logo/takana_logo.png') }}" alt=""
+                         class="size-8 rounded-md bg-white object-contain p-0.5">
+                </span>
             </a>
             <button type="button" data-sidebar-close aria-label="Tutup menu samping"
-                    class="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] text-brand-200 hover:bg-white/10 hover:text-white lg:hidden">
+                    class="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] text-brand-200 hover:bg-white/10 hover:text-white xl:hidden">
                 <svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>
             </button>
         </div>

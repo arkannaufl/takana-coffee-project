@@ -35,7 +35,8 @@ it('membuka grup yang berisi menu aktif', function () {
     $html = $this->actingAs($admin)->get(route('branches.index'))->assertOk()->getContent();
 
     expect($html)->toContain('Master Data')
-        ->and($html)->toContain('<details class="nav-group mb-6" open>')
+        ->and($html)->toContain('aria-expanded="true"')
+        ->and($html)->toContain('data-open="true"')
         ->and(kelasTautan($html, route('branches.index')))->toContain('menu-dropdown-item-active');
 });
 
@@ -68,7 +69,7 @@ it('menyorot antrean cuti untuk manager operasional', function () {
     expect(kelasTautan($html, route('leaves.approvals')))
         ->toContain('menu-dropdown-item-active')
         ->and($html)->toContain('Persetujuan Cuti')
-        ->and($html)->toContain('<details class="nav-group mb-6" open>');
+        ->and($html)->toContain('data-open="true"');
 });
 
 it('memakai ikon nonaktif pada menu yang tidak sedang dibuka', function () {

@@ -30,10 +30,27 @@ it('menampilkan breadcrumb beranda dan judul halaman', function () {
         ->toContain('<span class="text-sm text-gray-800 dark:text-white/90">Master Cabang</span>');
 });
 
-it('menutup sidebar mobile setelah tautan diklik dan menyembunyikan label saat dilipat', function () {
+it('menutup sidebar mobile setelah tautan diklik dan melipat label lewat css', function () {
     $js = File::get(resource_path('js/app.js'));
+    $css = File::get(resource_path('css/app.css'));
 
-    expect($js)->toContain('menu-item-text')
-        ->and($js)->toContain('a[data-sidebar-item][href]')
-        ->and($js)->toContain('closeSidebar');
+    expect($js)->toContain('a[data-sidebar-item][href]')
+        ->and($js)->toContain('closeSidebar')
+        ->and($js)->toContain('data-menu-group-btn')
+        ->and($css)->toContain("[data-sidebar][data-collapsed='true'] .menu-item-text")
+        ->and($css)->toContain('.menu-panel[data-open=\'true\']');
+});
+
+it('merender sidebar dengan rel ikon dan panel grup yang bisa dilipat', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('data-sidebar-backdrop')
+        ->toContain('data-collapsed=')
+        ->toContain('xl:translate-x-0')
+        ->toContain('data-menu-group-btn')
+        ->toContain('data-menu-panel')
+        ->toContain('menu-group-icon');
 });

@@ -43,56 +43,114 @@ document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
 
 const sidebar = document.querySelector('[data-sidebar]');
 const sidebarBackdrop = document.querySelector('[data-sidebar-backdrop]');
+const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+const isDesktopSidebar = () => window.innerWidth >= 1280;
 
-const closeSidebar = () => {
-    if (!sidebar) {
-        return;
-    }
-
-    sidebar.classList.add('hidden');
-    sidebar.classList.remove('flex');
-    sidebarBackdrop?.classList.add('hidden');
-    document.querySelector('[data-sidebar-menu-icon]')?.classList.remove('hidden');
-    document.querySelector('[data-sidebar-close-icon]')?.classList.add('hidden');
+const setSidebarCookie = (collapsed) => {
+    document.cookie = `sidebar=${collapsed ? 'collapsed' : 'open'}; path=/; max-age=31536000; samesite=lax`;
 };
 
-document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => {
+const syncSidebarIcons = (open) => {
+    document.querySelector('[data-sidebar-menu-icon]')?.classList.toggle('hidden', open);
+    document.querySelector('[data-sidebar-close-icon]')?.classList.toggle('hidden', !open);
+};
+
+const setCollapsed = (collapsed) => {
     if (!sidebar) {
         return;
     }
 
-    if (window.innerWidth >= 1024) {
-        const isCollapsed = sidebar.dataset.collapsed === 'true';
-        sidebar.dataset.collapsed = String(!isCollapsed);
-        sidebar.classList.toggle('w-80', isCollapsed);
-        sidebar.classList.toggle('w-22.5', !isCollapsed);
-        sidebar.querySelectorAll('.menu-item-text, [data-sidebar-label]').forEach((label) => {
-            label.classList.toggle('hidden', !isCollapsed);
-        });
-        sidebar.querySelector('[data-sidebar-brand]')?.classList.toggle(
-            'justify-center',
-            !isCollapsed,
-        );
+    sidebar.dataset.collapsed = String(collapsed);
+    setSidebarCookie(collapsed);
+};
+
+// Mobile: drawer masuk/keluar lewat translate + backdrop fade, bukan display.
+// Status disimpan di dataset supaya tidak bentrok dengan kelas translate dari desktop.
+const setMobileOpen = (open) => {
+    if (!sidebar) {
         return;
     }
 
-    const isOpen = sidebar.classList.contains('flex');
-    sidebar.classList.toggle('hidden', isOpen);
-    sidebar.classList.toggle('flex', !isOpen);
-    sidebarBackdrop?.classList.toggle('hidden', isOpen);
-    document.querySelector('[data-sidebar-menu-icon]')?.classList.toggle('hidden', !isOpen);
-    document.querySelector('[data-sidebar-close-icon]')?.classList.toggle('hidden', isOpen);
+    sidebar.dataset.mobileOpen = String(open);
+    sidebar.classList.toggle('translate-x-0', open);
+    sidebar.classList.toggle('-translate-x-full', !open);
+    sidebarBackdrop?.classList.toggle('opacity-0', !open);
+    sidebarBackdrop?.classList.toggle('pointer-events-none', !open);
+    syncSidebarIcons(open);
+};
+
+const closeSidebar = () => setMobileOpen(false);
+
+sidebarToggle?.addEventListener('click', () => {
+    if (!sidebar) {
+        return;
+    }
+
+    if (isDesktopSidebar()) {
+        setCollapsed(sidebar.dataset.collapsed !== 'true');
+
+        return;
+    }
+
+    setMobileOpen(sidebar.dataset.mobileOpen !== 'true');
 });
 
 sidebarBackdrop?.addEventListener('click', closeSidebar);
 document.querySelector('[data-sidebar-close]')?.addEventListener('click', closeSidebar);
 
+// Ganti mode layar: drawer mobile ditutup supaya translate tidak menggantung.
+window.addEventListener('resize', () => {
+    if (isDesktopSidebar()) {
+        closeSidebar();
+    }
+});
+
 // Di HP sidebar menutup sendiri setelah navigasi supaya konten langsung terlihat.
 sidebar?.querySelectorAll('a[data-sidebar-item][href]').forEach((tautan) => {
     tautan.addEventListener('click', () => {
-        if (window.innerWidth < 1024) {
+        if (!isDesktopSidebar()) {
             closeSidebar();
         }
+    });
+});
+
+// Grup menu: satu panel terbuka, tinggi dianimasikan lewat .menu-panel.
+const menuGroups = sidebar ? [...sidebar.querySelectorAll('[data-menu-group-btn]')] : [];
+
+const paintMenuGroup = (button, open) => {
+    const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    const punyaAktif = button.dataset.hasActive === 'true';
+
+    button.setAttribute('aria-expanded', String(open));
+    panel?.setAttribute('data-open', String(open));
+    button.classList.toggle('menu-item-active', open || punyaAktif);
+    button.classList.toggle('menu-item-inactive', !(open || punyaAktif));
+
+    const ikon = button.querySelector('svg');
+    if (ikon) {
+        ikon.classList.toggle('menu-item-icon-active', open || punyaAktif);
+        ikon.classList.toggle('menu-item-icon-inactive', !(open || punyaAktif));
+    }
+
+    const panah = button.querySelector('.menu-item-arrow');
+    if (panah) {
+        panah.classList.toggle('menu-item-arrow-active', open);
+        panah.classList.toggle('menu-item-arrow-inactive', !open);
+    }
+};
+
+menuGroups.forEach((button) => {
+    paintMenuGroup(button, button.getAttribute('aria-expanded') === 'true');
+
+    button.addEventListener('click', () => {
+        const akanBuka = button.getAttribute('aria-expanded') !== 'true';
+
+        menuGroups.forEach((lain) => {
+            if (lain !== button) {
+                paintMenuGroup(lain, false);
+            }
+        });
+        paintMenuGroup(button, akanBuka);
     });
 });
 

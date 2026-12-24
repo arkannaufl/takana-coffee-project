@@ -267,13 +267,57 @@
     @apply border border-transparent text-gray-500 hover:border-gray-200 hover:bg-white hover:text-brand-500 dark:text-gray-400 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-brand-500;
 }
 
-@utility nav-group {
-    & > summary::-webkit-details-marker {
+/* Sidebar: panel grup bisa dibuka/tutup dengan animasi tinggi seperti demo. */
+.menu-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 300ms ease;
+}
+
+.menu-panel[data-open='true'] {
+    grid-template-rows: 1fr;
+}
+
+.menu-panel > div {
+    overflow: hidden;
+}
+
+.menu-panel .menu-dropdown {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.menu-panel[data-open='true'] .menu-dropdown {
+    opacity: 1;
+    transform: none;
+}
+
+.logo-icon {
+    display: none;
+}
+
+/* Rel ikon (lebar 90px) hanya di layar >= 1280px, sama seperti demo. */
+@media (min-width: 1280px) {
+    [data-sidebar][data-collapsed='true'] {
+        width: 5.625rem;
+    }
+
+    [data-sidebar][data-collapsed='true'] .menu-item-text,
+    [data-sidebar][data-collapsed='true'] .menu-item-arrow,
+    [data-sidebar][data-collapsed='true'] .menu-group-title,
+    [data-sidebar][data-collapsed='true'] .logo-full,
+    [data-sidebar][data-collapsed='true'] .menu-panel {
         display: none;
     }
 
-    &[open] > summary .menu-item-arrow {
-        @apply rotate-180;
+    [data-sidebar][data-collapsed='true'] .menu-group-icon,
+    [data-sidebar][data-collapsed='true'] .logo-icon {
+        display: flex;
+    }
+
+    [data-sidebar][data-collapsed='true'] .sidebar-header {
+        justify-content: center;
     }
 }
 
