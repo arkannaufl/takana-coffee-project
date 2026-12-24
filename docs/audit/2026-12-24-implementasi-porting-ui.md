@@ -398,7 +398,7 @@ Definisi selesai: untuk 24 halaman produk, screenshot 1280 & 390 tidak menunjukk
 | 2026-12-24 | U10-1..U10-4 jadwal, shift, tukar shift, uji 390 px | `ca3b72f` | `ScheduleUiTest` 4; suite Schedule|Shift|Attendance 92 / 343 assertion; tabel 390 px 316 = 316 |
 | 2026-12-24 | U11-1..U11-3 SOP, log aktivitas, profil + sapu `bg-brand-300` | `56b042e` | `ActivityUiTest` 3; suite Activity|Profile|Sop 111; suite penuh 683 (682 pass, 1 skip) |
 | 2026-12-24 | U12-1..U12-3 sapu bersih, paritas 24 halaman, PRD §8.1 + panduan halaman baru | (U12) | `docs/audit/parity/` 48 screenshot, `overflow.json` 0 meluber; `grep bg-brand-300` (non-dark) = 0; `grep localStorage` = 0 |
-| 2026-12-24 | U14-1..U14-3 interaksi CRUD ala demo: tombol aksi ikon, modal tambah/ubah, modal konfirmasi hapus | `a40d9e2` + (U14-2) | `MasterGuardUiTest` + `ModalValidasiTest` + `ModalAksiUiTest` (4) hijau; suite penuh 688 (687 pass, 1 skip); CDP: modal 672 px isian terisi, hapus mengisi action + nama |
+| 2026-12-24 | U14-1..U14-3 interaksi CRUD ala demo: tombol aksi ikon, modal tambah/ubah, modal konfirmasi hapus | `a40d9e2` + `886eb85` | `MasterGuardUiTest` + `ModalValidasiTest` + `ModalAksiUiTest` (4) hijau; suite penuh 688 (687 pass, 1 skip); CDP: modal 672 px isian terisi, hapus mengisi action + nama |
 | 2026-12-24 | U13-1..U13-2 sisa master data (pengguna, cabang, barang) belum ter-porting saat U12 — tabel, filter, form, badge, pagination | `529e56e` | `MasterGuardUiTest` 8 + `User|Branch|Item` 41; tabel 852/852 (1280) dan 316/316 (390); 7 tangkapan di `docs/audit/parity/u13-*.png` |
 
 Catatan deviasi:
