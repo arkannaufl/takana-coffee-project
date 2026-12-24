@@ -19,7 +19,7 @@
                     <x-ui.btn :href="route('exports.download', 'users')" variant="secondary">Export XLSX</x-ui.btn>
                 @endcan
                 @can('create', App\Models\User::class)
-                    <x-ui.btn :href="route('users.create')">Tambah Pengguna</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="pengguna-modal" data-url="{{ route('users.store') }}" data-title="Tambah Pengguna">Tambah Pengguna</x-ui.btn>
                 @endcan
             </div>
         </div>
@@ -68,16 +68,30 @@
                             </td>
                             <td class="table-td hidden text-sm sm:table-cell">{{ $user->branch?->name ?? '—' }}</td>
                             <td class="table-td whitespace-nowrap text-right">
-                                <div class="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
+                                <div class="inline-flex items-center justify-end gap-1">
                                     @can('update', $user)
-                                        <a href="{{ route('users.edit', $user) }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Ubah</a>
+                                        <x-ui.icon-action icon="edit" label="Ubah pengguna {{ $user->name }}"
+                                                          data-modal-open="pengguna-modal"
+                                                          data-url="{{ route('users.update', $user) }}"
+                                                          data-method="PUT"
+                                                          data-title="Ubah Pengguna"
+                                                          data-fields="{{ json_encode([
+                                                              'name' => $user->name,
+                                                              'email' => $user->email,
+                                                              'phone' => $user->phone,
+                                                              'role' => $user->role,
+                                                              'division' => $user->division,
+                                                              'branch_id' => $user->branch_id,
+                                                              'staff_menus' => $user->staff_menus ?? [],
+                                                              'is_leader' => (bool) $user->is_leader,
+                                                              'is_active' => (bool) $user->is_active,
+                                                          ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }}" />
                                     @endcan
                                     @can('delete', $user)
-                                        <form method="POST" action="{{ route('users.destroy', $user) }}" onsubmit="return confirm('Hapus akun ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-sm font-medium text-red-700 hover:underline dark:text-red-300">Hapus</button>
-                                        </form>
+                                        <x-ui.icon-action icon="trash" tone="danger" label="Hapus pengguna {{ $user->name }}"
+                                                          data-modal-open="hapus-modal"
+                                                          data-hapus="{{ route('users.destroy', $user) }}"
+                                                          data-name="{{ $user->name }}" />
                                     @endcan
                                 </div>
                             </td>
@@ -91,4 +105,20 @@
             @endif
         </x-ui.card>
     </section>
+
+    @php
+        // Modal hapus hanya dirender bila aktor memang boleh menghapus salah satu baris.
+        $adaHapus = $users->contains(fn ($baris) => auth()->user()->can('delete', $baris));
+    @endphp
+
+    @can('create', App\Models\User::class)
+        <x-ui.form-modal id="pengguna-modal" title="Tambah Pengguna" description="Menu staf menentukan halaman yang boleh dibuka staf di luar menu umum."
+                         :action="route('users.store')" :auto-open="$errors->any()">
+            @include('users._fields', ['user' => new App\Models\User])
+        </x-ui.form-modal>
+    @endcan
+
+    @if ($adaHapus)
+        <x-ui.delete-modal id="hapus-modal" title="Hapus akun ini?" description="Akun yang dihapus tidak dapat dikembalikan." />
+    @endif
 @endsection

@@ -18,7 +18,10 @@ class ItemController extends Controller
 
         $items = Item::query()->orderBy('name')->paginate(15);
 
-        return view('items.index', compact('items'));
+        return view('items.index', [
+            'items' => $items,
+            'units' => ItemUnit::cases(),
+        ]);
     }
 
     public function create(): View

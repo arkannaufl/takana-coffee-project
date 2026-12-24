@@ -14,7 +14,7 @@
                     <x-ui.btn :href="route('exports.download', 'branches')" variant="secondary">Export XLSX</x-ui.btn>
                 @endcan
                 @can('create', App\Models\Branch::class)
-                    <x-ui.btn :href="route('branches.create')">Tambah Cabang</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="cabang-modal" data-url="{{ route('branches.store') }}" data-title="Tambah Cabang">Tambah Cabang</x-ui.btn>
                 @endcan
             </div>
         </div>
@@ -42,16 +42,27 @@
                                 <x-ui.badge :tone="$branch->is_active ? 'green' : 'gray'">{{ $branch->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge>
                             </td>
                             <td class="table-td whitespace-nowrap text-right">
-                                <div class="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
+                                <div class="inline-flex items-center justify-end gap-1">
                                     @can('update', $branch)
-                                        <a href="{{ route('branches.edit', $branch) }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Ubah</a>
+                                        <x-ui.icon-action icon="edit" label="Ubah cabang {{ $branch->name }}"
+                                                          data-modal-open="cabang-modal"
+                                                          data-url="{{ route('branches.update', $branch) }}"
+                                                          data-method="PUT"
+                                                          data-title="Ubah Cabang"
+                                                          data-fields="{{ json_encode([
+                                                              'name' => $branch->name,
+                                                              'address' => $branch->address,
+                                                              'latitude' => (string) $branch->latitude,
+                                                              'longitude' => (string) $branch->longitude,
+                                                              'radius_m' => (string) $branch->radius_m,
+                                                              'is_active' => (bool) $branch->is_active,
+                                                          ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }}" />
                                     @endcan
                                     @can('delete', $branch)
-                                        <form method="POST" action="{{ route('branches.destroy', $branch) }}" onsubmit="return confirm('Hapus cabang ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-sm font-medium text-red-700 hover:underline dark:text-red-300">Hapus</button>
-                                        </form>
+                                        <x-ui.icon-action icon="trash" tone="danger" label="Hapus cabang {{ $branch->name }}"
+                                                          data-modal-open="hapus-modal"
+                                                          data-hapus="{{ route('branches.destroy', $branch) }}"
+                                                          data-name="{{ $branch->name }}" />
                                     @endcan
                                 </div>
                             </td>
@@ -65,4 +76,20 @@
             @endif
         </x-ui.card>
     </section>
+
+    @php
+        // Modal hapus hanya dirender bila aktor memang boleh menghapus salah satu baris.
+        $adaHapus = $branches->contains(fn ($baris) => auth()->user()->can('delete', $baris));
+    @endphp
+
+    @can('create', App\Models\Branch::class)
+        <x-ui.form-modal id="cabang-modal" title="Tambah Cabang" description="Koordinat dan radius dipakai untuk memvalidasi lokasi presensi staf."
+                         :action="route('branches.store')" :auto-open="$errors->any()">
+            @include('branches._fields', ['branch' => new App\Models\Branch])
+        </x-ui.form-modal>
+    @endcan
+
+    @if ($adaHapus)
+        <x-ui.delete-modal id="hapus-modal" title="Hapus cabang ini?" description="Cabang yang dihapus tidak dapat dikembalikan." />
+    @endif
 @endsection

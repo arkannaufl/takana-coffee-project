@@ -34,6 +34,8 @@ class UserController extends Controller
         return view('users.index', [
             'users' => $users,
             'branches' => Branch::query()->orderBy('name')->get(),
+            'divisions' => Division::cases(),
+            'menus' => StaffMenu::cases(),
             'roles' => $roles,
         ]);
     }

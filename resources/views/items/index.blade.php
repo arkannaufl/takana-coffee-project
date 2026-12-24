@@ -14,7 +14,7 @@
                     <x-ui.btn :href="route('exports.download', 'items')" variant="secondary">Export XLSX</x-ui.btn>
                 @endcan
                 @can('create', App\Models\Item::class)
-                    <x-ui.btn :href="route('items.create')">Tambah Barang</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="barang-modal" data-url="{{ route('items.store') }}" data-title="Tambah Barang">Tambah Barang</x-ui.btn>
                 @endcan
             </div>
         </div>
@@ -46,16 +46,27 @@
                                 <x-ui.badge :tone="$item->is_active ? 'green' : 'gray'">{{ $item->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge>
                             </td>
                             <td class="table-td whitespace-nowrap text-right">
-                                <div class="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
+                                <div class="inline-flex items-center justify-end gap-1">
                                     @can('update', $item)
-                                        <a href="{{ route('items.edit', $item) }}" class="inline-flex min-h-6 items-center text-sm font-medium text-brand-700 hover:underline sm:min-h-0 dark:text-brand-300">Ubah</a>
+                                        <x-ui.icon-action icon="edit" label="Ubah barang {{ $item->name }}"
+                                                          data-modal-open="barang-modal"
+                                                          data-url="{{ route('items.update', $item) }}"
+                                                          data-method="PUT"
+                                                          data-title="Ubah Barang"
+                                                          data-fields="{{ json_encode([
+                                                              'name' => $item->name,
+                                                              'unit' => $item->unit?->value,
+                                                              'package_qty' => (string) $item->package_qty,
+                                                              'package_price' => (string) $item->package_price,
+                                                              'min_stock' => (string) $item->min_stock,
+                                                              'is_active' => (bool) $item->is_active,
+                                                          ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }}" />
                                     @endcan
                                     @can('delete', $item)
-                                        <form method="POST" action="{{ route('items.destroy', $item) }}" onsubmit="return confirm('Hapus barang ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-sm font-medium text-red-700 hover:underline dark:text-red-300">Hapus</button>
-                                        </form>
+                                        <x-ui.icon-action icon="trash" tone="danger" label="Hapus barang {{ $item->name }}"
+                                                          data-modal-open="hapus-modal"
+                                                          data-hapus="{{ route('items.destroy', $item) }}"
+                                                          data-name="{{ $item->name }}" />
                                     @endcan
                                 </div>
                             </td>
@@ -69,4 +80,20 @@
             @endif
         </x-ui.card>
     </section>
+
+    @php
+        // Modal hapus hanya dirender bila aktor memang boleh menghapus salah satu baris.
+        $adaHapus = $items->contains(fn ($baris) => auth()->user()->can('delete', $baris));
+    @endphp
+
+    @can('create', App\Models\Item::class)
+        <x-ui.form-modal id="barang-modal" title="Tambah Barang" description="Harga satuan dihitung otomatis dari harga kemasan dibagi qty kemasan."
+                         :action="route('items.store')" :auto-open="$errors->any()">
+            @include('items._fields', ['item' => new App\Models\Item])
+        </x-ui.form-modal>
+    @endcan
+
+    @if ($adaHapus)
+        <x-ui.delete-modal id="hapus-modal" title="Hapus barang ini?" description="Barang yang dihapus tidak dapat dikembalikan." />
+    @endif
 @endsection

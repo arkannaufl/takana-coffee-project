@@ -25,7 +25,7 @@ test('admin melihat aksi tambah, ubah, hapus, dan export barang', function () {
         ->assertSee('Ubah')
         ->assertSee('Hapus')
         ->assertSee('Export XLSX')
-        ->assertSee('action="'.route('items.destroy', $item).'"', false);
+        ->assertSee('data-hapus="'.route('items.destroy', $item).'"', false);
 });
 
 test('admin tidak melihat tombol hapus untuk akunnya sendiri', function () {
@@ -34,8 +34,8 @@ test('admin tidak melihat tombol hapus untuk akunnya sendiri', function () {
 
     $this->actingAs($admin)->get(route('users.index'))
         ->assertOk()
-        ->assertDontSee('action="'.route('users.destroy', $admin).'"', false)
-        ->assertSee('action="'.route('users.destroy', $manager).'"', false);
+        ->assertDontSee('data-hapus="'.route('users.destroy', $admin).'"', false)
+        ->assertSee('data-hapus="'.route('users.destroy', $manager).'"', false);
 });
 
 test('manager ops melihat tombol hapus untuk staf tapi tidak untuk dirinya', function () {
@@ -45,8 +45,8 @@ test('manager ops melihat tombol hapus untuk staf tapi tidak untuk dirinya', fun
     $response = $this->actingAs($ops)->get(route('users.index'))->assertOk();
 
     // ops penuh atas staf, tapi tombol hapus staf mengikuti policy delete (admin only) → tidak tampil
-    $response->assertDontSee('action="'.route('users.destroy', $staf).'"', false)
-        ->assertDontSee('action="'.route('users.destroy', $ops).'"', false);
+    $response->assertDontSee('data-hapus="'.route('users.destroy', $staf).'"', false)
+        ->assertDontSee('data-hapus="'.route('users.destroy', $ops).'"', false);
 });
 
 test('form pengguna manager ops tidak menampilkan divisi', function () {

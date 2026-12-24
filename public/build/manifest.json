@@ -34,7 +34,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-C9nlhRGo.css",
+    "file": "assets/app-BVYECSRy.css",
     "name": "app",
     "names": [
       "app.css"
@@ -43,7 +43,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-BdA2Prbu.js",
+    "file": "assets/app-3uFI__Qo.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -52,7 +52,7 @@
     ]
   },
   "resources/js/charts.js": {
-    "file": "assets/charts-DSf5xjOe.js",
+    "file": "assets/charts-CvQx1GZm.js",
     "name": "charts",
     "src": "resources/js/charts.js",
     "isDynamicEntry": true,

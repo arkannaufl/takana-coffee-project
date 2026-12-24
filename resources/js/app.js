@@ -229,6 +229,120 @@ document.querySelectorAll('[data-modal-close], [data-modal-backdrop]').forEach((
     });
 });
 
+// Modal generik: tombol apa pun bisa membuka modal lewat data-modal-open="id".
+// Mode ubah mengirim data-action (URL update), data-method="PUT", data-title, dan
+// data-fields (JSON nilai baris) — mode tambah cukup data-action URL store.
+const isiFormModal = (modal, trigger) => {
+    const form = modal.querySelector('[data-form-modal]');
+
+    if (!form) {
+        return;
+    }
+
+    form.reset();
+    form.setAttribute('action', trigger.dataset.url || form.getAttribute('action') || '');
+
+    const methodInput = form.querySelector('[data-modal-method]');
+
+    if (methodInput) {
+        methodInput.value = trigger.dataset.method || '';
+    }
+
+    if (!trigger.dataset.fields) {
+        return;
+    }
+
+    let fields = {};
+
+    try {
+        fields = JSON.parse(trigger.dataset.fields);
+    } catch {
+        return;
+    }
+
+    Object.entries(fields).forEach(([name, value]) => {
+        form.querySelectorAll(`[name="${name}"], [name="${name}[]"]`).forEach((control) => {
+            if (control.name === 'password') {
+                return;
+            }
+
+            if (control.type === 'checkbox') {
+                control.checked = Array.isArray(value)
+                    ? value.map(String).includes(control.value)
+                    : Boolean(value);
+
+                return;
+            }
+
+            if (control.tagName === 'SELECT') {
+                control.value = value ?? '';
+                control.dispatchEvent(new Event('change', { bubbles: true }));
+
+                return;
+            }
+
+            control.value = value ?? '';
+        });
+    });
+};
+
+// Pemilih peran menentukan blok isian yang tampil (divisi vs cabang/menu staf).
+const sinkronBlokPeran = (select) => {
+    const modal = select.closest('[data-modal]');
+
+    if (!modal) {
+        return;
+    }
+
+    modal.querySelectorAll('[data-role-block]').forEach((blok) => {
+        blok.classList.toggle('hidden', blok.dataset.roleBlock !== select.value);
+    });
+};
+
+document.querySelectorAll('[data-role-switch]').forEach((select) => {
+    select.addEventListener('change', () => sinkronBlokPeran(select));
+    sinkronBlokPeran(select);
+});
+
+document.querySelectorAll('[data-modal-open]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+        const modal = document.querySelector(`[data-modal="${trigger.dataset.modalOpen}"]`);
+
+        if (!modal) {
+            return;
+        }
+
+        isiFormModal(modal, trigger);
+
+        const deleteForm = modal.querySelector('[data-delete-form]');
+        const aksiHapus = trigger.dataset.hapus || trigger.dataset.url;
+
+        if (deleteForm && aksiHapus) {
+            deleteForm.setAttribute('action', aksiHapus);
+        }
+
+        const deleteTarget = modal.querySelector('[data-delete-target]');
+
+        if (deleteTarget) {
+            deleteTarget.textContent = trigger.dataset.name || '';
+        }
+
+        const judul = modal.querySelector('[data-modal-title]');
+
+        if (judul && trigger.dataset.title) {
+            judul.textContent = trigger.dataset.title;
+        }
+
+        setModalOpen(modal, true);
+        window.setTimeout(() => {
+            modal.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+        }, 120);
+    });
+});
+
+// Modal yang dibuka ulang otomatis setelah validasi server gagal.
+document.querySelectorAll('[data-modal-auto-open]').forEach((modal) => setModalOpen(modal, true));
+
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
         document.querySelectorAll('[data-modal]:not(.hidden)').forEach((modal) => {
