@@ -2,97 +2,93 @@
 
 @section('title', 'Master Pengguna | Takana Coffee')
 
-@section('content')
-    @include('components.ui.breadcrumb', ['items' => [
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Master Pengguna'],
-    ]])
+@php
+    $roleTone = ['admin' => 'brand', 'manager' => 'amber', 'staf' => 'gray', 'admin_compro' => 'green'];
+    $roleShort = ['admin' => 'Admin', 'manager' => 'Manager', 'staf' => 'Staf', 'admin_compro' => 'Compro'];
+@endphp
 
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Master Pengguna</h3>
-            <div class="flex items-center gap-2">
-                @can('create', App\Models\User::class)
-                    <a href="{{ route('users.create') }}" class="inline-flex items-center rounded-lg bg-brand-500 px-3 py-2 text-sm font-medium text-white hover:bg-brand-600">
-                        <svg class="mr-1 size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                        Tambah Pengguna
-                    </a>
-                @endcan
+@section('content')
+    <section class="space-y-6">
+        <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+                <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Master Pengguna</h1>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Admin membuat manager; manager operasional membuat staf cabang beserta menu stafnya.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
                 @can('viewAny', App\Models\User::class)
-                    <a href="{{ route('exports.download', 'users') }}" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">
-                        Export XLSX
-                    </a>
+                    <x-ui.btn :href="route('exports.download', 'users')" variant="secondary">Export XLSX</x-ui.btn>
+                @endcan
+                @can('create', App\Models\User::class)
+                    <x-ui.btn :href="route('users.create')">Tambah Pengguna</x-ui.btn>
                 @endcan
             </div>
         </div>
 
-        <form method="GET" action="{{ route('users.index') }}" class="mt-4 flex flex-wrap items-end gap-3">
-            <div>
-                <label for="role" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Peran</label>
-                <select id="role" name="role" class="h-11 rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                    <option value="">Semua</option>
-                    @foreach ($roles as $role)
-                        <option value="{{ $role }}" @selected(request('role') === $role)>{{ $role === 'manager' ? 'Manager' : 'Staf' }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="branch_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Cabang</label>
-                <select id="branch_id" name="branch_id" class="h-11 rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                    <option value="">Semua</option>
-                    @foreach ($branches as $branch)
-                        <option value="{{ $branch->id }}" @selected((string) request('branch_id') === (string) $branch->id)>{{ $branch->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <button type="submit" class="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white/80 dark:hover:bg-gray-600">Filter</button>
-        </form>
+        <x-ui.card :padded="false">
+            <form method="GET" action="{{ route('users.index') }}" data-filter="users"
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-4 xl:items-end sm:p-6">
+                <x-ui.select id="role" name="role" label="Peran" :options="['' => 'Semua'] + collect($roles)->mapWithKeys(fn ($role) => [$role => $role === 'manager' ? 'Manager' : 'Staf'])->all()"
+                             :selected="request('role')" />
+                <x-ui.select id="branch_id" name="branch_id" label="Cabang" :options="['' => 'Semua'] + $branches->pluck('name', 'id')->all()"
+                             :selected="request('branch_id')" />
+                <div class="flex items-center gap-4 sm:col-span-2 xl:col-span-2">
+                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
+                    <a href="{{ route('users.index') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                </div>
+            </form>
 
-        @if ($users->isEmpty())
-            <p class="mt-4 text-gray-500">Tidak ada pengguna.</p>
-        @else
-            <div class="mt-4 overflow-x-auto">
-                <table class="w-full table-auto border-collapse">
-                    <thead class="bg-gray-50 dark:bg-gray-800">
-                        <tr>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Nama</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Email</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Peran</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Divisi</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Cabang</th>
-                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200">Aktif</th>
-                            <th class="px-4 py-2 text-right text-sm font-medium text-gray-700 dark:text-gray-200">Aksi</th>
+            @if ($users->isEmpty())
+                <div class="p-5">
+                    <x-ui.empty title="Tidak ada pengguna." description="Ubah filter peran atau cabang." />
+                </div>
+            @else
+                <x-ui.table :headers="['Nama', ['label' => 'Email', 'mobile' => false], 'Peran', ['label' => 'Cabang', 'mobile' => false], ['label' => 'Aksi', 'align' => 'right']]">
+                    @foreach ($users as $user)
+                        <tr data-user-row="{{ $user->id }}">
+                            <td class="table-td">
+                                <span class="block max-w-[110px] truncate sm:max-w-[170px] font-medium text-gray-800 dark:text-white/90" title="{{ $user->name }}">{{ $user->name }}</span>
+                                @if ($user->division)
+                                    <span class="mt-1 block text-xs text-gray-600 dark:text-gray-400">{{ ucfirst($user->division) }}</span>
+                                @endif
+                                <span class="mt-1 flex flex-wrap items-center gap-1.5">
+                                    @if ($user->is_leader)
+                                        <x-ui.badge tone="amber">Leader</x-ui.badge>
+                                    @endif
+                                    @unless ($user->is_active)
+                                        <x-ui.badge tone="gray">Nonaktif</x-ui.badge>
+                                    @endunless
+                                </span>
+                            </td>
+                            <td class="table-td hidden text-sm sm:table-cell">
+                                <span class="block max-w-[150px] truncate" title="{{ $user->email }}">{{ $user->email }}</span>
+                            </td>
+                            <td class="table-td whitespace-nowrap">
+                                <span class="sm:hidden"><x-ui.badge :tone="$roleTone[$user->role] ?? 'gray'">{{ $roleShort[$user->role] ?? $user->roleLabel() }}</x-ui.badge></span>
+                                <span class="hidden sm:inline-flex"><x-ui.badge :tone="$roleTone[$user->role] ?? 'gray'">{{ $user->roleLabel() }}</x-ui.badge></span>
+                            </td>
+                            <td class="table-td hidden text-sm sm:table-cell">{{ $user->branch?->name ?? '—' }}</td>
+                            <td class="table-td whitespace-nowrap text-right">
+                                <div class="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
+                                    @can('update', $user)
+                                        <a href="{{ route('users.edit', $user) }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Ubah</a>
+                                    @endcan
+                                    @can('delete', $user)
+                                        <form method="POST" action="{{ route('users.destroy', $user) }}" onsubmit="return confirm('Hapus akun ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-sm font-medium text-red-700 hover:underline dark:text-red-300">Hapus</button>
+                                        </form>
+                                    @endcan
+                                </div>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-200 bg-white dark:bg-gray-900">
-                        @foreach ($users as $user)
-                            <tr>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $user->name }}{{ $user->is_leader ? ' (Leader)' : '' }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $user->email }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $user->roleLabel() }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $user->division ?? '—' }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $user->branch?->name ?? '—' }}</td>
-                                <td class="px-4 py-2 text-sm text-gray-800 dark:text-gray-200">{{ $user->is_active ? 'Ya' : 'Tidak' }}</td>
-                                <td class="px-4 py-2 text-right">
-                                    <div class="flex items-center justify-end gap-3">
-                                        @can('update', $user)
-                                            <a href="{{ route('users.edit', $user) }}" class="text-sm text-brand-600 hover:underline">Ubah</a>
-                                        @endcan
-                                        @can('delete', $user)
-                                            <form method="POST" action="{{ route('users.destroy', $user) }}" onsubmit="return confirm('Hapus akun ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-sm text-red-600 hover:underline">Hapus</button>
-                                            </form>
-                                        @endcan
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <div class="mt-4">{{ $users->links() }}</div>
-        @endif
-    </div>
+                    @endforeach
+                </x-ui.table>
+
+                <div class="border-t border-coffee-200 p-5 dark:border-gray-800">
+                    <x-ui.pagination :paginator="$users" />
+                </div>
+            @endif
+        </x-ui.card>
+    </section>
 @endsection

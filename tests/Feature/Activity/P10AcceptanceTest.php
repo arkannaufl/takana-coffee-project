@@ -120,8 +120,10 @@ test('alur log aktivitas terbukti utuh dari tulis jejak sampai export', function
 
     // (h) filter tanggal + model + pengguna mempersempit daftar.
     $terfilter = $this->actingAs($admin)->get(route('activity.index', [
-        'from' => '2026-12-23',
-        'to' => '2026-12-23',
+        // created_at diisi DB (bukan Carbon::setTestNow), jadi rentang filter
+        // memakai tanggal log itu sendiri agar tidak bergantung jam mesin.
+        'from' => $logHarga->created_at->toDateString(),
+        'to' => $logHarga->created_at->toDateString(),
         'subject_type' => Item::class,
         'user_id' => $admin->id,
     ]))->assertOk();

@@ -3,47 +3,41 @@
 @section('title', ($item->exists ? 'Ubah' : 'Tambah') . ' Barang | Takana Coffee')
 
 @section('content')
-    @include('components.ui.breadcrumb', ['items' => [
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Master Barang', 'url' => route('items.index')],
-        ['label' => $item->exists ? 'Ubah' : 'Tambah'],
-    ]])
+    <section class="max-w-3xl space-y-6">
+        <div class="rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:p-6">
+            <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ $item->exists ? 'Ubah' : 'Tambah' }} Barang</h1>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Harga satuan dihitung otomatis dari harga kemasan dibagi qty per kemasan.</p>
+        </div>
 
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <h3 class="mb-6 text-lg font-semibold text-gray-800 dark:text-white/90">
-            {{ $item->exists ? 'Ubah' : 'Tambah' }} Barang
-        </h3>
+        @include('partials.flash')
 
-        <form method="POST" action="{{ $item->exists ? route('items.update', $item) : route('items.store') }}" class="space-y-6">
-            @csrf
-            @if ($item->exists)
-                @method('PUT')
-            @endif
+        <x-ui.card>
+            <form method="POST" action="{{ $item->exists ? route('items.update', $item) : route('items.store') }}" class="flex flex-col gap-5">
+                @csrf
+                @if ($item->exists)
+                    @method('PUT')
+                @endif
 
-            <x-ui.form-input id="name" name="name" label="Nama Barang" value="{{ old('name', $item->name) }}" required />
+                <x-ui.form-input id="name" name="name" label="Nama barang" :value="old('name', $item->name)" :required="true" />
 
-            <div>
-                <label for="unit" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Satuan <span class="text-red-500">*</span></label>
-                <select id="unit" name="unit" required class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                    @foreach ($units as $unit)
-                        <option value="{{ $unit->value }}" @selected(old('unit', $item->unit?->value) === $unit->value)>{{ $unit->label() }}</option>
-                    @endforeach
-                </select>
-            </div>
+                <x-ui.select id="unit" name="unit" label="Satuan"
+                             :options="collect($units)->mapWithKeys(fn ($unit) => [$unit->value => $unit->label()])->all()"
+                             :selected="old('unit', $item->unit?->value)" :required="true" placeholder="Pilih satuan" />
 
-            <x-ui.form-input id="package_qty" name="package_qty" label="Qty per Kemasan" type="number" step="0.001" value="{{ old('package_qty', $item->package_qty) }}" required />
-            <x-ui.form-input id="package_price" name="package_price" label="Harga per Kemasan" type="number" step="0.01" value="{{ old('package_price', $item->package_price) }}" required />
-            <x-ui.form-input id="min_stock" name="min_stock" label="Stok Minimal" type="number" step="0.001" value="{{ old('min_stock', $item->min_stock ?? 0) }}" required />
-            <x-ui.form-input id="is_active" name="is_active" label="Aktif" type="checkbox" :checked="old('is_active', $item->is_active ?? true)" />
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <x-ui.form-input id="package_qty" name="package_qty" label="Qty per kemasan" type="number" step="0.001" :value="old('package_qty', $item->package_qty)" :required="true" />
+                    <x-ui.form-input id="package_price" name="package_price" label="Harga per kemasan" type="number" step="0.01" :value="old('package_price', $item->package_price)" :required="true" />
+                </div>
 
-            <p class="text-sm text-gray-500">Harga satuan dihitung otomatis dari harga kemasan dibagi qty per kemasan.</p>
+                <x-ui.form-input id="min_stock" name="min_stock" label="Stok minimal" type="number" step="0.001" :value="old('min_stock', $item->min_stock ?? 0)" :required="true" />
+                <x-ui.form-input id="is_active" name="is_active" label="Aktif" type="checkbox" :checked="old('is_active', $item->is_active ?? true)" />
 
-            <div class="flex items-center gap-4">
-                <button type="submit" class="inline-flex items-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">
-                    Simpan
-                </button>
-                <a href="{{ route('items.index') }}" class="text-sm text-gray-600 hover:underline">Batal</a>
-            </div>
-        </form>
-    </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Simpan</button>
+                    <a href="{{ route('items.index') }}"
+                       class="inline-flex h-11 items-center justify-center rounded-lg border border-coffee-200 px-5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-300">Batal</a>
+                </div>
+            </form>
+        </x-ui.card>
+    </section>
 @endsection

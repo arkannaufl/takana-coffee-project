@@ -18,7 +18,7 @@
             type="checkbox"
             value="1"
             @checked($checked)
-            {{ $attributes->merge(['class' => 'size-5 shrink-0 rounded-md border-gray-300 text-brand-300 focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900']) }}
+            {{ $attributes->merge(['class' => 'size-5 shrink-0 rounded-md border-gray-300 accent-brand-600 focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900']) }}
         >
         {{ $label }} @if ($required)<span class="text-red-500">*</span>@endif
     </label>

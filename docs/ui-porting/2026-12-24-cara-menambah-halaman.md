@@ -36,7 +36,7 @@ Dokumen ini dipakai setelah porting UI U0–U12 selesai. Tujuannya: halaman baru
 | `x-ui.card` | `title`, `description`, `padding`, `tone`, `padded` | `:padded="false"` bila isinya tabel atau form berpadding sendiri |
 | `x-ui.btn` | `href`, `variant` (`primary`/`secondary`), `type` | Tombol aksi utama selalu `primary`, ekspor/pembatalan `secondary` |
 | `x-ui.badge` | `tone` (`amber`/`green`/`red`/`brand`/`gray`) | Teks selalu `whitespace-nowrap`; jangan bikin badge manual |
-| `x-ui.table` | `headers` | Header boleh string atau array `['label' => ..., 'align' => 'right', 'mobile' => false]` |
+| `x-ui.table` | `headers` | Header boleh string atau array `['label' => ..., 'align' => 'right', 'mobile' => false, 'class' => 'w-[28%]']` |
 | `x-ui.empty` | `title`, `description` | Wajib dipakai saat koleksi kosong |
 | `x-ui.pagination` | `paginator` | Bungkus dengan `<div class="border-t border-coffee-200 p-5 dark:border-gray-800">` |
 | `x-ui.modal` | `id`, `title`, `description` | Untuk form pendek; buka lewat `data-*-open`, tutup `data-modal-close="<id>"` |
@@ -49,6 +49,8 @@ Kelas sel tabel: `table-td` (+ `table-num` untuk angka, `tabular-nums` untuk ang
 - Form filter: `<form method="GET" data-filter="<nama>" class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-4 xl:items-end sm:p-6">`.
 - Selalu sediakan tombol **Saring** (`bg-brand-500`, `h-11`) + tautan **Atur ulang** (`route(...)` tanpa query).
 - Kolom yang tidak esensial di layar kecil: sembunyikan pada `<td>` dengan `hidden sm:table-cell` **dan** set `'mobile' => false` pada header pasangannya — keduanya harus sama agar header dan isi tidak bergeser.
+- Ukur dulu: `document.querySelector('table').getBoundingClientRect().width` harus ≤ `parentElement.clientWidth` di 390 **dan** 1280. Bila lebih, pindahkan metadata ke bawah kolom nama (dua baris) atau truncate dengan `max-w-[..] sm:max-w-[..]` + `title`.
+- Target aman: `<td>` maksimal 4 kolom di 390 px (nama, angka utama, status opsional, aksi), dan aksi ditumpuk `flex-col items-end gap-1 sm:flex-row sm:gap-2`.
 - Aksi baris: tautan teks `text-sm font-medium text-brand-700 hover:underline dark:text-brand-300`, dibungkus `<div class="flex items-center justify-end gap-3">`.
 - Tombol yang mengubah data wajib di belakang `@can` (Blade hanya menyembunyikan; wewenang tetap di Policy/gate).
 
