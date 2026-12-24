@@ -398,6 +398,7 @@ Definisi selesai: untuk 24 halaman produk, screenshot 1280 & 390 tidak menunjukk
 | 2026-12-24 | U10-1..U10-4 jadwal, shift, tukar shift, uji 390 px | `ca3b72f` | `ScheduleUiTest` 4; suite Schedule|Shift|Attendance 92 / 343 assertion; tabel 390 px 316 = 316 |
 | 2026-12-24 | U11-1..U11-3 SOP, log aktivitas, profil + sapu `bg-brand-300` | `56b042e` | `ActivityUiTest` 3; suite Activity|Profile|Sop 111; suite penuh 683 (682 pass, 1 skip) |
 | 2026-12-24 | U12-1..U12-3 sapu bersih, paritas 24 halaman, PRD §8.1 + panduan halaman baru | (U12) | `docs/audit/parity/` 48 screenshot, `overflow.json` 0 meluber; `grep bg-brand-300` (non-dark) = 0; `grep localStorage` = 0 |
+| 2026-12-24 | U15 sidebar paritas demo: rel ikon 90px, drawer mobile, animasi grup, tombol toggle | `30dbbbf` + `b9c8d32` + `4ea3397` | `ShellParityTest` 4 + `SidebarActiveTest` 6 hijau; suite penuh 689 (688 pass, 1 skip, 3373 assertion); PINT bersih; CDP 1440: lebar 320 / rel 90, item 279x40 vs 49x40, ikon svg 24 di x=32 sama demo |
 | 2026-12-24 | U14-4 paritas terukur vs demo + kontras | (commit U14-4) | `table-th`/`table-td` disamakan (12/500, tanpa uppercase, gray-500 & gray-700, px-6); hover baris `coffee-50`; placeholder light `gray-500`, dark `white/50`; ukur CDP demo `master-items.html` vs `/admin/items`: th/td/tinggi baris/tombol tambah/ikon aksi/modal tambah/ubah/modal hapus identik |
 | 2026-12-24 | U14-1..U14-3 interaksi CRUD ala demo: tombol aksi ikon, modal tambah/ubah, modal konfirmasi hapus | `a40d9e2` + `886eb85` | `MasterGuardUiTest` + `ModalValidasiTest` + `ModalAksiUiTest` (4) hijau; suite penuh 688 (687 pass, 1 skip); CDP: modal 672 px isian terisi, hapus mengisi action + nama |
 | 2026-12-24 | U13-1..U13-2 sisa master data (pengguna, cabang, barang) belum ter-porting saat U12 — tabel, filter, form, badge, pagination | `529e56e` | `MasterGuardUiTest` 8 + `User|Branch|Item` 41; tabel 852/852 (1280) dan 316/316 (390); 7 tangkapan di `docs/audit/parity/u13-*.png` |
@@ -406,7 +407,8 @@ Catatan deviasi:
 - U0-1 dan U0-2 digabung satu commit karena satu berkas (`app.css`); build asset juga ikut satu commit agar manifest konsisten.
 - `@custom-variant dark` memakai `&:is(.dark *)` sesuai demo (bukan `:where`).
 - Breadcrumb dirender layout untuk semua halaman (bukan menyunting 71 view) — label diambil dari `@section('title')` tanpa akhiran " | Takana …".
-- Sidebar memakai elemen `<details>` untuk grup (bukan Alpine `x-show`) supaya tetap jalan tanpa JS; `nav-group` merotasi panah saat terbuka.
+- Sidebar memakai tombol + panel `.menu-panel` (grid `0fr`→`1fr`, 300 ms) untuk animasi buka-tutup grup, bukan Alpine `x-collapse`; tetap tanpa Alpine dan tanpa localStorage. Status lipat disimpan di cookie `sidebar` agar server merender state awal.
+- Breakpoint sidebar mengikuti demo: `lg` (1024) diganti `xl` (1280) supaya rel ikon baru aktif saat ruang cukup; konten utama tetap satu kolom di bawah 1280.
 - `x-ui.table` menerima header array dengan `mobile => false` agar kolom bisa disembunyikan konsisten antara `thead` dan `tbody` (dipakai jadwal & log aktivitas).
 - Breadcrumb men-decode judul halaman sekali (`html_entity_decode`) karena `yieldContent` sudah ter-escape; tanpa ini teks `SOP & Resep` tampil `&amp;amp;`.
 - Warna teks sekunder dinaikkan `text-gray-500` → `text-gray-600` di 62 view agar kontras AA di atas latar `coffee-100`.
@@ -428,3 +430,14 @@ Angka di bawah diambil dari computed style Chrome (1440x900), demo `master-items
 - Kontras (WCAG 1.4.3) diukur dari teks yang benar-benar dirender: 0 pelanggaran di `/login`, `/admin/branches`, `/admin/users`, `/admin/dashboard`, `/cash`, `/sop`, modal ubah, dan modal hapus. Placeholder diperbaiki: light `gray-400` (2,61:1) menjadi `gray-500` (6,58:1); dark `white/30` (2,69:1) menjadi `white/50` (5,31:1). Ini satu-satunya titik yang sengaja menyimpang dari demo karena demo gagal AA.
 
 - `x-ui.table` menerima `class` per header (mis. `w-[28%]`), dan checkbox `x-ui.form-input` memakai `accent-brand-600` agar tidak biru bawaan Chrome.
+
+### U15 — sidebar paritas demo
+
+Diukur dengan CDP pada Chrome 1440x900 (demo `master-items.html` di :8090 vs aplikasi `/admin/items` di :8899), lalu diulang di 390x844 untuk mobile.
+
+- Lebar: demo 320 px (terbuka) dan 90 px (rel ikon); aplikasi 320 px dan 90 px — sama. Padding samping 20 px, latar `#38251c`, border kanan `brand-900`, transisi `all 300ms` — sama.
+- Butir menu: 279x40 px (terbuka) dan 49x40 px (rel), padding 8/12, gap 12, radius 8, teks 14px/500, ikon SVG 24px di `x=32` — sama di kedua keadaan, jadi ikon tidak bergeser saat dilipat.
+- Header sidebar: tinggi 84 px; saat rel, logo teks disembunyikan, logo ikon tampil, dan header `justify-content: center` — sama. Label "MENU" berganti ikon titik-tiga, persis demo.
+- Mobile: sidebar 320 px `fixed`, `-translate-x-full` saat tutup (x = -320) dan `translate-x-0` saat buka (x = 0); backdrop `bg-gray-900/50` + blur, `opacity 0`→`1` 300 ms, `pointer-events` mengikuti state — sama.
+- Perilaku: satu tombol toggle untuk dua mode (desktop melipat, mobile menggeser drawer), klik backdrop/tombol X/tautan menutup drawer, layar melebar menutup drawer otomatis, dan hanya satu panel grup terbuka pada satu waktu (`aria-expanded` + `aria-controls`).
+- Deviasi sengaja: demo menyimpan status sidebar di localStorage (`$persist`); aplikasi memakai cookie `sidebar` karena UI dilarang memakai localStorage. Tautan dan tombol grup diberi `title`/`aria-label` supaya tetap terbaca saat teks disembunyikan di rel ikon (demo tidak punya).
