@@ -441,3 +441,9 @@ Diukur dengan CDP pada Chrome 1440x900 (demo `master-items.html` di :8090 vs apl
 - Mobile: sidebar 320 px `fixed`, `-translate-x-full` saat tutup (x = -320) dan `translate-x-0` saat buka (x = 0); backdrop `bg-gray-900/50` + blur, `opacity 0`→`1` 300 ms, `pointer-events` mengikuti state — sama.
 - Perilaku: satu tombol toggle untuk dua mode (desktop melipat, mobile menggeser drawer), klik backdrop/tombol X/tautan menutup drawer, layar melebar menutup drawer otomatis, dan hanya satu panel grup terbuka pada satu waktu (`aria-expanded` + `aria-controls`).
 - Deviasi sengaja: demo menyimpan status sidebar di localStorage (`$persist`); aplikasi memakai cookie `sidebar` karena UI dilarang memakai localStorage. Tautan dan tombol grup diberi `title`/`aria-label` supaya tetap terbaca saat teks disembunyikan di rel ikon (demo tidak punya).
+
+#### Revisi U15 (umpan balik pemilik produk)
+
+- Jarak antar butir: sebelumnya tiap daftar memakai `mb-6` (24px) dan judul `mt-4`, sehingga antar grup 24px sementara demo 4px. Sekarang judul tanpa margin atas dan daftar `mb-1`, jadi posisi baris demo dan aplikasi sama: Dashboard y=120, induk grup y=164, anak pertama y=212 (jarak induk→anak 8px), pitch antar butir 44px.
+- Tombol X di header sidebar dihapus (demo tidak punya). Drawer mobile ditutup via backdrop, klik di luar sidebar, tautan, atau saat layar melebar.
+- Semua ikon menu memakai Heroicons outline 24px stroke 1.5 (13 ikon di `config/menu.php`), berlaku untuk semua role; `ShellParityTest` memastikan setiap ikon di config ada di peta sehingga role baru tidak bisa memakai ikon yang belum dipetakan.
