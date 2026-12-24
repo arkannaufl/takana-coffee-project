@@ -85,6 +85,7 @@
                     @if (Route::has($item['route']))
                         <a href="{{ route($item['route']) }}"
                            data-sidebar-item
+                           title="{{ $item['label'] }}"
                            @if ($aktif) aria-current="page" @endif
                            @class(['group menu-item', 'menu-item-active' => $aktif, 'menu-item-inactive' => ! $aktif])>
                             <svg class="size-6 shrink-0 {{ $aktif ? 'menu-item-icon-active' : 'menu-item-icon-inactive' }}"
@@ -118,6 +119,7 @@
                         data-has-active="{{ $itemAktif ? 'true' : 'false' }}"
                         aria-controls="{{ $panelId }}"
                         aria-expanded="{{ $itemAktif ? 'true' : 'false' }}"
+                        aria-label="{{ $group['group'] }}"
                         @class(['group menu-item w-full text-left', 'menu-item-active' => $itemAktif, 'menu-item-inactive' => ! $itemAktif])>
                     <svg class="size-6 shrink-0 {{ $itemAktif ? 'menu-item-icon-active' : 'menu-item-icon-inactive' }}"
                          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
@@ -141,6 +143,7 @@
                                     @if (Route::has($item['route']))
                                         <a href="{{ route($item['route']) }}"
                                            data-sidebar-item
+                                           title="{{ $item['label'] }}"
                                            @if ($aktif) aria-current="page" @endif
                                            @class(['group menu-dropdown-item', 'menu-dropdown-item-active' => $aktif, 'menu-dropdown-item-inactive' => ! $aktif])>
                                             {{ $item['label'] }}
