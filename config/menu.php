@@ -14,6 +14,7 @@ return [
     ],
     [
         'group' => 'Master Data',
+        'icon' => 'circle-stack',
         'items' => [
             ['label' => 'Master Cabang', 'route' => 'branches.index', 'icon' => 'store', 'roles' => ['admin']],
             ['label' => 'Master Pengguna', 'route' => 'users.index', 'icon' => 'users', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
@@ -22,6 +23,7 @@ return [
     ],
     [
         'group' => 'Operasional',
+        'icon' => 'truck',
         'items' => [
             ['label' => 'Jadwal Shift', 'route' => 'shifts.index', 'icon' => 'calendar', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
             ['label' => 'Jadwal Staf', 'route' => 'schedules.index', 'icon' => 'calendar', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
