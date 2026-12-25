@@ -7,6 +7,7 @@ use App\Http\Requests\Staff\EvaluationRequest;
 use App\Models\EmployeeEvaluation;
 use App\Support\EvaluationQuery;
 use App\Support\PerPage;
+use App\Support\Tabel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -82,6 +83,7 @@ class EvaluationController extends Controller
         return view('evaluations.show', [
             'evaluation' => $evaluation,
             'criteria' => EvaluationQuery::criteria(),
+            'skor' => Tabel::dari($evaluation->scores ?? [], 'skor_page'),
         ]);
     }
 

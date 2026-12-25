@@ -125,9 +125,14 @@ class StockTransferController extends Controller
     {
         Gate::authorize('transfers.view', $stockTransfer);
 
-        $stockTransfer->load(['fromBranch', 'toBranch', 'requester', 'decider', 'items.item']);
+        $stockTransfer->load(['fromBranch', 'toBranch', 'requester', 'decider']);
 
-        return view('transfers.show', ['transfer' => $stockTransfer]);
+        return view('transfers.show', [
+            'transfer' => $stockTransfer,
+            'items' => $stockTransfer->items()->with('item')->orderBy('id')
+                ->paginate(PerPage::resolve(), ['*'], 'barang_page')
+                ->withQueryString(),
+        ]);
     }
 
     public function decide(StockTransferDecisionRequest $request, StockTransfer $stockTransfer): RedirectResponse

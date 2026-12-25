@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Cash;
 use App\Http\Controllers\Controller;
 use App\Models\CashAccount;
 use App\Support\AuditQuery;
+use App\Support\Tabel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -30,9 +31,10 @@ class AuditController extends Controller
             'filters' => $filters,
             'window' => $monthly['window'],
             'rows' => $monthly['rows'],
+            'rowsTabel' => Tabel::dari($monthly['rows'], 'bulan_page'),
             'totals' => $monthly['totals'],
-            'byCategory' => AuditQuery::byCategory($request),
-            'byAccount' => AuditQuery::byAccount($request),
+            'byCategory' => Tabel::dari(AuditQuery::byCategory($request), 'kategori_page'),
+            'byAccount' => Tabel::dari(AuditQuery::byAccount($request), 'akun_page'),
             'drafts' => AuditQuery::drafts($request),
             'consistency' => AuditQuery::consistency($request),
             'accounts' => CashAccount::query()->where('is_active', true)->orderBy('name')->get(),

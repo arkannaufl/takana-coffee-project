@@ -20,13 +20,15 @@
 
         <x-ui.card :padded="false" title="Rincian skor">
             <x-ui.table :headers="['Kriteria', 'Skor']">
-                @foreach ($evaluation->scores ?? [] as $criterion => $score)
+                @foreach ($skor as $criterion => $score)
                     <tr>
                         <td class="table-td">{{ $criterion }}</td>
                         <td class="table-td table-num tabular-nums">{{ $score }}</td>
                     </tr>
                 @endforeach
             </x-ui.table>
+
+            <x-ui.pagination :paginator="$skor" />
         </x-ui.card>
 
         <x-ui.card title="Catatan">

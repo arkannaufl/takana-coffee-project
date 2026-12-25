@@ -38,7 +38,7 @@
 
         <x-ui.card :padded="false" title="Rincian barang">
             <x-ui.table :headers="['Barang', 'Qty', 'Harga satuan', 'Subtotal']">
-                @foreach ($usage->items as $row)
+                @foreach ($items as $row)
                     <tr>
                         <td class="table-td">
                             <p class="font-medium text-gray-800 dark:text-white/90">{{ $row->item?->name ?? '—' }}</p>
@@ -50,6 +50,8 @@
                     </tr>
                 @endforeach
             </x-ui.table>
+
+            <x-ui.pagination :paginator="$items" />
 
             <div class="flex items-center justify-between border-t border-coffee-200 p-5 dark:border-gray-800">
                 <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total</p>

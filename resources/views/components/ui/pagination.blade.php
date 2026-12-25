@@ -17,7 +17,11 @@
     $awal = max(1, min($current - (int) floor($window / 2), $last - $window + 1));
     $nomor = collect(range($awal, min($last, $awal + $window - 1)));
 
-    $filter = collect(request()->query())->except(['page', 'per_page'])->all();
+    // Semua penanda halaman dibuang saat ukuran halaman diganti supaya tidak
+    // tersisa nomor halaman lama (termasuk paginator bernama seperti `akun_page`).
+    $filter = collect(request()->query())
+        ->reject(fn ($nilai, $kunci) => $kunci === 'page' || $kunci === 'per_page' || str_ends_with($kunci, '_page'))
+        ->all();
 
     $tombolNav = 'inline-flex size-9 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-coffee-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-800';
     $halamanBiasa = 'inline-flex size-9 items-center justify-center rounded-lg text-sm font-medium text-gray-600 transition-colors hover:bg-coffee-100 dark:text-gray-300 dark:hover:bg-gray-800';

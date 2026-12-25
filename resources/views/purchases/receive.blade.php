@@ -88,7 +88,7 @@
             </form>
         </x-ui.card>
 
-        @if ($drafts->isNotEmpty())
+        @if ($drafts->total() > 0)
             <x-ui.card :padded="false" title="Draft Kas Terkait">
                 <div class="flex justify-end px-5 py-3 sm:px-6">
                     @can('cash.viewAny')
@@ -107,6 +107,8 @@
                         </tr>
                     @endforeach
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$drafts" />
 
                 <p class="border-t border-coffee-200 px-5 py-3 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400 sm:px-6">
                     Draft belum dihitung sebagai kas final; konfirmasi dilakukan manager keuangan.

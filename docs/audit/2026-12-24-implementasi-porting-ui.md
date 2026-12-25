@@ -493,3 +493,16 @@ Sesudah perubahan:
 - Daftar tukar shift staf dan persetujuan manager ikut dipaginasi.
 
 Sengaja tidak dipaginasi: laporan agregat dengan jumlah baris tetap (Audit 12 Bulan = 12 baris, Laba Rugi per kategori), dan tabel anak pada halaman detail (item pembelian, item transfer, item pemakaian, kriteria penilaian, diff log aktivitas) yang jumlahnya terikat satu dokumen induk.
+
+##### U18b cakupan penuh + ukuran halaman bisa dipilih
+
+Permintaan lanjutan: bawaan 10 baris, tapi pengguna bisa memilih 15 lewat dropdown, dan setiap tabel di aplikasi harus punya pagination.
+
+- `PerPage::OPTIONS` kini `[10, 15, 25, 50]` (bawaan 10). Dropdown demo memakai 5/10/20; pilihan diganti karena permintaan eksplisit — markup dan perilakunya tetap sama.
+- `App\Support\Tabel::dari()` memecah kumpulan baris (array/Collection) jadi `LengthAwarePaginator` dengan nama penanda halaman sendiri, dipakai untuk tabel laporan dan tabel anak yang sudah dihitung lebih dulu.
+- Tabel yang sebelumnya satu halaman penuh dan sekarang dipaginasi: rekap bulanan, kategori, dan saldo per akun di Audit 12 Bulan; periode dan kategori di Laba Rugi; rincian log aktivitas; rincian transfer; rincian pemakaian stok; rincian pengajuan pembelian; rincian skor penilaian; draft kas pada halaman penerimaan barang.
+- Halaman yang memuat beberapa tabel memakai penanda halaman berbeda (`bulan_page`, `kategori_page`, `akun_page`, `periode_page`, `kategori_page`, `barang_page`, `skor_page`, `perubahan_page`, `draft_page`) supaya nomor halaman tidak saling menimpa; select `per_page` membuang semua penanda `*_page` agar tidak tersisa halaman lama.
+- Dikecualikan dengan sengaja: tabel grid input penerimaan barang (`items[i][qty_received]`). Memecahnya per halaman membuat baris di halaman lain tidak ikut terkirim saat formulir disimpan.
+- Baris total pada rekap bulanan hanya tampil di halaman terakhir agar tidak terbaca sebagai total per halaman.
+
+Bukti: `PaginationTest` 11 test (batas ukuran halaman, `per_page=15/25/50`, penjaga statis bahwa setiap view bertabel punya footer) dan `PaginationDetailTest` 3 test (transfer 12 baris → 10 + halaman 2, pemakaian 12 baris, pengajuan 12 baris tetap mengirim 24 input formulir). Suite penuh 707 test / 706 lulus / 1 dilewati / 3468 assertion. Diukur lewat CDP: `/admin/items` bawaan 10 baris dengan opsi 10/15/25/50; `/admin/users?per_page=15` menampilkan "Menampilkan 1 - 15 dari 17" dengan dua halaman; footer 1440 tinggi 69 px, 390 tinggi 149 px — sama dengan demo.

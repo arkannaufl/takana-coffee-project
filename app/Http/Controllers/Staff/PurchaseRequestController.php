@@ -130,6 +130,13 @@ class PurchaseRequestController extends Controller
             'cashTransaction.expenseCategory',
         ]);
 
-        return view('purchases.show', ['purchase' => $purchaseRequest]);
+        return view('purchases.show', [
+            'purchase' => $purchaseRequest,
+            // Tabel rincian dipaginasi; daftar penuh tetap dipakai formulir keputusan
+            // supaya semua baris ikut terkirim.
+            'items' => $purchaseRequest->items()->with('item')->orderBy('id')
+                ->paginate(PerPage::resolve(), ['*'], 'barang_page')
+                ->withQueryString(),
+        ]);
     }
 }

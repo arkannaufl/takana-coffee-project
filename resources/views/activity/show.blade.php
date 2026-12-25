@@ -36,9 +36,7 @@
         </x-ui.card>
 
         <x-ui.card :padded="false" title="Perubahan">
-            @php($changes = $log->changes())
-
-            @if ($changes === [])
+            @if ($changes->total() === 0)
                 <p class="p-5 text-sm text-gray-600 dark:text-gray-400">Tidak ada nilai yang tercatat.</p>
             @else
                 <x-ui.table :headers="['Kolom', 'Sebelum', 'Sesudah']">
@@ -50,6 +48,8 @@
                         </tr>
                     @endforeach
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$changes" />
             @endif
         </x-ui.card>
 

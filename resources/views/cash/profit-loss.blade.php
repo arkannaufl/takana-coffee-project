@@ -69,13 +69,13 @@
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <x-ui.card :padded="false" title="Rincian per Periode">
-                @if (empty($report['rows']))
+                @if ($periodeTabel->total() === 0)
                     <div class="px-5 pb-5 sm:px-6">
                         <x-ui.empty title="Belum ada transaksi final pada rentang ini." description="Ubah rentang atau periode lalu saring ulang." />
                     </div>
                 @else
                     <x-ui.table :headers="['Periode', 'Kas masuk', 'Kas keluar', 'Laba bersih']">
-                        @foreach ($report['rows'] as $row)
+                        @foreach ($periodeTabel as $row)
                             <tr>
                                 <td class="table-td whitespace-nowrap">{{ $row['label'] }}</td>
                                 <td class="table-td table-num tabular-nums">Rp {{ number_format((float) $row['masuk'], 0, ',', '.') }}</td>
@@ -84,17 +84,19 @@
                             </tr>
                         @endforeach
                     </x-ui.table>
+
+                    <x-ui.pagination :paginator="$periodeTabel" />
                 @endif
             </x-ui.card>
 
             <x-ui.card :padded="false" title="Pengeluaran per Kategori">
-                @if (empty($report['by_category']))
+                @if ($kategoriTabel->total() === 0)
                     <div class="px-5 pb-5 sm:px-6">
                         <x-ui.empty title="Belum ada pengeluaran final pada rentang ini." description="Kategori muncul setelah ada kas keluar final." />
                     </div>
                 @else
                     <x-ui.table :headers="['Kode', 'Kategori', 'Total']">
-                        @foreach ($report['by_category'] as $category)
+                        @foreach ($kategoriTabel as $category)
                             <tr>
                                 <td class="table-td whitespace-nowrap tabular-nums">{{ $category['code'] }}</td>
                                 <td class="table-td">{{ $category['name'] }}</td>
@@ -102,6 +104,8 @@
                             </tr>
                         @endforeach
                     </x-ui.table>
+
+                    <x-ui.pagination :paginator="$kategoriTabel" />
                 @endif
             </x-ui.card>
         </div>

@@ -109,8 +109,13 @@ class StockUsageController extends Controller
     {
         Gate::authorize('view', $stockUsage);
 
-        $stockUsage->load(['branch', 'submitter', 'items.item']);
+        $stockUsage->load(['branch', 'submitter']);
 
-        return view('stock-usages.show', ['usage' => $stockUsage]);
+        return view('stock-usages.show', [
+            'usage' => $stockUsage,
+            'items' => $stockUsage->items()->with('item')->orderBy('id')
+                ->paginate(PerPage::resolve(), ['*'], 'barang_page')
+                ->withQueryString(),
+        ]);
     }
 }

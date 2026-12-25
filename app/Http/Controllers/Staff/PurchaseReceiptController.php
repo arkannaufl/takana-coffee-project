@@ -16,6 +16,7 @@ use App\Models\ExpenseCategory;
 use App\Models\PurchaseRequest;
 use App\Services\AttachmentService;
 use App\Services\StockService;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -38,7 +39,8 @@ class PurchaseReceiptController extends Controller
                 ->where('source_type', $purchaseRequest->getMorphClass())
                 ->where('source_id', $purchaseRequest->getKey())
                 ->orderByDesc('id')
-                ->get(),
+                ->paginate(PerPage::resolve(), ['*'], 'draft_page')
+                ->withQueryString(),
         ]);
     }
 

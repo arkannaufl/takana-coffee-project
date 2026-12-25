@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Cash;
 
 use App\Http\Controllers\Controller;
 use App\Support\ProfitLossQuery;
+use App\Support\Tabel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -27,6 +28,8 @@ class ProfitLossController extends Controller
         return view('cash.profit-loss', [
             'filters' => $filters,
             'report' => $report,
+            'periodeTabel' => Tabel::dari($report['rows'], 'periode_page'),
+            'kategoriTabel' => Tabel::dari($report['by_category'], 'kategori_page'),
             'categorySeries' => [
                 'labels' => array_map(fn ($row) => $row['name'], $report['by_category']),
                 'values' => array_map(fn ($row) => (float) $row['total'], $report['by_category']),

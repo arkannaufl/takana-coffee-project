@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Support\ActivityQuery;
 use App\Support\PerPage;
+use App\Support\Tabel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -29,8 +30,11 @@ class ActivityLogController extends Controller
     {
         Gate::authorize('activity.view', $activityLog);
 
+        $log = $activityLog->load('user');
+
         return view('activity.show', [
-            'log' => $activityLog->load('user'),
+            'log' => $log,
+            'changes' => Tabel::dari($log->changes(), 'perubahan_page'),
         ]);
     }
 }

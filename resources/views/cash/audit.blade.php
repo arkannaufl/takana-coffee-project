@@ -98,7 +98,7 @@
 
         <x-ui.card :padded="false" title="Rekap Bulanan">
             <x-ui.table :headers="['Bulan', 'Kas masuk', 'Kas keluar', 'Laba bersih', 'Saldo akhir']">
-                @foreach ($rows as $row)
+                @foreach ($rowsTabel as $row)
                     <tr>
                         <td class="table-td whitespace-nowrap">{{ $row['label'] }}</td>
                         <td class="table-td table-num tabular-nums">Rp {{ number_format((float) $row['masuk'], 0, ',', '.') }}</td>
@@ -107,14 +107,18 @@
                         <td class="table-td table-num tabular-nums">Rp {{ number_format((float) $row['saldo_akhir'], 0, ',', '.') }}</td>
                     </tr>
                 @endforeach
-                <tr class="border-t-2 border-coffee-200 bg-coffee-50 dark:border-gray-700 dark:bg-gray-800/60">
-                    <td class="table-td font-semibold">Total</td>
+                @if (! $rowsTabel->hasMorePages())
+                    <tr class="border-t-2 border-coffee-200 bg-coffee-50 dark:border-gray-700 dark:bg-gray-800/60">
+                        <td class="table-td font-semibold">Total</td>
                     <td class="table-td table-num font-semibold tabular-nums">Rp {{ number_format((float) $totals['masuk'], 0, ',', '.') }}</td>
                     <td class="table-td table-num font-semibold tabular-nums">Rp {{ number_format((float) $totals['keluar'], 0, ',', '.') }}</td>
                     <td class="table-td table-num font-semibold tabular-nums">Rp {{ number_format((float) $totals['net'], 0, ',', '.') }}</td>
-                    <td class="table-td table-num font-semibold tabular-nums">Rp {{ number_format((float) $totals['saldo_akhir'], 0, ',', '.') }}</td>
-                </tr>
+                        <td class="table-td table-num font-semibold tabular-nums">Rp {{ number_format((float) $totals['saldo_akhir'], 0, ',', '.') }}</td>
+                    </tr>
+                @endif
             </x-ui.table>
+
+            <x-ui.pagination :paginator="$rowsTabel" />
 
             <p class="mx-5 my-4 rounded-lg px-3 py-2 text-sm sm:mx-6 {{ $cocok ? 'bg-green-50 text-green-800 dark:bg-green-500/10 dark:text-green-300' : 'bg-red-50 text-red-800 dark:bg-red-500/10 dark:text-red-300' }}">
                 {{ $cocok ? 'Cocok dengan Arus Kas dan Laba Rugi untuk periode yang sama.' : 'Tidak cocok dengan Arus Kas atau Laba Rugi — periksa filter dan data.' }}
@@ -123,7 +127,7 @@
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <x-ui.card :padded="false" title="Pengeluaran per Kategori">
-                @if ($byCategory === [])
+                @if ($byCategory->total() === 0)
                     <div class="px-5 pb-5 sm:px-6">
                         <x-ui.empty title="Belum ada pengeluaran final pada periode ini." description="Kategori muncul setelah ada kas keluar final." />
                     </div>
@@ -137,11 +141,13 @@
                             </tr>
                         @endforeach
                     </x-ui.table>
+
+                    <x-ui.pagination :paginator="$byCategory" />
                 @endif
             </x-ui.card>
 
             <x-ui.card :padded="false" title="Saldo per Akun">
-                @if ($byAccount === [])
+                @if ($byAccount->total() === 0)
                     <div class="px-5 pb-5 sm:px-6">
                         <x-ui.empty title="Belum ada akun kas aktif." description="Tambahkan akun kas agar saldo per akun tampil." />
                     </div>
@@ -157,6 +163,8 @@
                             </tr>
                         @endforeach
                     </x-ui.table>
+
+                    <x-ui.pagination :paginator="$byAccount" />
                 @endif
             </x-ui.card>
         </div>
