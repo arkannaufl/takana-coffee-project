@@ -83,9 +83,7 @@
                     </x-ui.table>
                 </div>
 
-                <div class="border-t border-coffee-200 p-5 dark:border-gray-800">
-                    <x-ui.pagination :paginator="$leaveRequests" />
-                </div>
+                <x-ui.pagination :paginator="$leaveRequests" />
             @endif
         </x-ui.card>
     </section>

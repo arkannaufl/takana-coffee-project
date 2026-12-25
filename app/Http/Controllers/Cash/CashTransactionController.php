@@ -8,6 +8,7 @@ use App\Http\Requests\Cash\CashTransactionRequest;
 use App\Models\CashAccount;
 use App\Models\CashTransaction;
 use App\Models\ExpenseCategory;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -44,7 +45,7 @@ class CashTransactionController extends Controller
             'keluar' => (float) (clone $transactions)->where('type', 'keluar')->sum('amount'),
         ];
 
-        $transactions = $transactions->paginate(20)->withQueryString();
+        $transactions = $transactions->paginate(PerPage::resolve())->withQueryString();
         $accounts = CashAccount::query()->orderBy('name')->get();
 
         return view('cash.index', compact('transactions', 'accounts', 'filters', 'totals'));

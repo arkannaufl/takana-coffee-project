@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BranchRequest;
 use App\Models\Branch;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -15,7 +16,7 @@ class BranchController extends Controller
     {
         Gate::authorize('viewAny', Branch::class);
 
-        $branches = Branch::query()->orderBy('name')->paginate(15);
+        $branches = Branch::query()->orderBy('name')->paginate(PerPage::resolve())->withQueryString();
 
         return view('branches.index', compact('branches'));
     }

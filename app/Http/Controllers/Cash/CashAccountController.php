@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Cash\CashAccountRequest;
 use App\Models\CashAccount;
 use App\Support\CashBalance;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -16,7 +17,7 @@ class CashAccountController extends Controller
     {
         Gate::authorize('cashAccount.viewAny');
 
-        $accounts = CashAccount::query()->orderBy('name')->paginate(15);
+        $accounts = CashAccount::query()->orderBy('name')->paginate(PerPage::resolve())->withQueryString();
         $balances = CashBalance::summary();
 
         return view('cash.accounts.index', compact('accounts', 'balances'));

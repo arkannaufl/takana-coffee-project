@@ -8,6 +8,7 @@ use App\Http\Requests\Leave\LeaveRequestStoreRequest;
 use App\Models\LeaveRequest;
 use App\Services\AttachmentService;
 use App\Services\LeaveBalanceService;
+use App\Support\PerPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,7 @@ class LeaveRequestController extends Controller
             ->with('attachment')
             ->where('user_id', auth()->id())
             ->latest('start_date')
-            ->paginate(15);
+            ->paginate(PerPage::resolve())->withQueryString();
 
         return view('leaves.index', [
             'leaveRequests' => $leaveRequests,

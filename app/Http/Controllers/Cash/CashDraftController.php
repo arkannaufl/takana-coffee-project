@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Cash;
 use App\Enums\CashTransactionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\CashTransaction;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -23,7 +24,7 @@ class CashDraftController extends Controller
             ->where('status', CashTransactionStatus::Draft)
             ->orderByDesc('date')
             ->orderByDesc('id')
-            ->paginate(20);
+            ->paginate(PerPage::resolve())->withQueryString();
 
         return view('cash.drafts', compact('drafts'));
     }

@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Cash;
 use App\Http\Controllers\Controller;
 use App\Models\CashAccount;
 use App\Support\CashFlowQuery;
+use App\Support\PerPage;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -34,8 +37,19 @@ class CashFlowController extends Controller
             ])
             ->values();
 
+        // Tabel arus kas bisa memuat ratusan baris (hari x akun), jadi dipecah per halaman.
+        $halaman = Paginator::resolveCurrentPage();
+        $perHalaman = PerPage::resolve();
+        $halamanRows = new LengthAwarePaginator(
+            $rows->forPage($halaman, $perHalaman)->values(),
+            $rows->count(),
+            $perHalaman,
+            $halaman,
+            ['path' => Paginator::resolveCurrentPath(), 'query' => $request->query()],
+        );
+
         return view('cash.flow', [
-            'rows' => $rows,
+            'rows' => $halamanRows,
             'totals' => CashFlowQuery::totals($rows),
             'trend' => $trend,
             'filters' => $filters,

@@ -60,9 +60,7 @@
                     @endforeach
                 </x-ui.table>
 
-                <div class="border-t border-coffee-200 p-5 dark:border-gray-800">
-                    <x-ui.pagination :paginator="$logs" />
-                </div>
+                <x-ui.pagination :paginator="$logs" />
             @endif
         </x-ui.card>
     </section>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\EvaluationRequest;
 use App\Models\EmployeeEvaluation;
 use App\Support\EvaluationQuery;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,8 +23,7 @@ class EvaluationController extends Controller
 
         $evaluations = EvaluationQuery::forLeader($user, $request)
             ->with('subject.branch')
-            ->paginate(15)
-            ->withQueryString();
+            ->paginate(PerPage::resolve())->withQueryString();
 
         return view('evaluations.index', [
             'evaluations' => $evaluations,

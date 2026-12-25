@@ -11,6 +11,7 @@ use App\Models\Branch;
 use App\Models\Item;
 use App\Models\StockTransfer;
 use App\Services\StockService;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,8 +36,7 @@ class StockTransferController extends Controller
             ->withCount('items')
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->orderByDesc('id')
-            ->paginate(15)
-            ->withQueryString();
+            ->paginate(PerPage::resolve())->withQueryString();
 
         // Metrik mengikuti cakupan cabang, tanpa filter status, agar tab dan
         // kartu menampilkan angka yang konsisten.

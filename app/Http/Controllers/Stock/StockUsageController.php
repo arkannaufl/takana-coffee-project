@@ -9,6 +9,7 @@ use App\Models\Branch;
 use App\Models\Item;
 use App\Models\StockUsage;
 use App\Services\StockService;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,8 +33,7 @@ class StockUsageController extends Controller
             ->when($request->filled('to'), fn ($query) => $query->whereDate('usage_date', '<=', $request->string('to')->toString()))
             ->orderByDesc('usage_date')
             ->orderByDesc('id')
-            ->paginate(15)
-            ->withQueryString();
+            ->paginate(PerPage::resolve())->withQueryString();
 
         return view('stock-usages.index', [
             'usages' => $usages,

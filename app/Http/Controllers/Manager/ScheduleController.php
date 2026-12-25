@@ -8,6 +8,7 @@ use App\Models\Branch;
 use App\Models\Shift;
 use App\Models\ShiftSchedule;
 use App\Models\User;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -25,8 +26,7 @@ class ScheduleController extends Controller
             ->when($request->filled('branch_id'), fn ($query) => $query->where('branch_id', $request->integer('branch_id')))
             ->when(auth()->user()->role === 'manager', fn ($query) => $query->where('branch_id', auth()->user()->branch_id))
             ->orderBy('work_date')
-            ->paginate(15)
-            ->withQueryString();
+            ->paginate(PerPage::resolve())->withQueryString();
 
         // Modal tambah/ubah di halaman index butuh opsi select yang sama dengan form penuh.
         return view('schedules.index', [

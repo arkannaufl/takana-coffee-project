@@ -9,6 +9,7 @@ use App\Models\BranchItemStock;
 use App\Models\Item;
 use App\Models\StockMovement;
 use App\Services\StockService;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -48,8 +49,7 @@ class StockController extends Controller
             ->when($request->boolean('low'), fn ($query) => $query->whereRaw('totals.qty < COALESCE(overrides.min_stock, items.min_stock)'))
             ->orderBy('branches.name')
             ->orderBy('items.name')
-            ->paginate(20)
-            ->withQueryString();
+            ->paginate(PerPage::resolve())->withQueryString();
 
         $branches = Branch::query()->orderBy('name')->get();
 
@@ -90,8 +90,7 @@ class StockController extends Controller
             ->when($request->filled('to'), fn ($query) => $query->whereDate('created_at', '<=', $request->string('to')->toString()))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate(25)
-            ->withQueryString();
+            ->paginate(PerPage::resolve())->withQueryString();
 
         $branches = Branch::query()->orderBy('name')->get();
         $items = Item::query()->orderBy('name')->get();

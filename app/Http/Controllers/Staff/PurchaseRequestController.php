@@ -7,6 +7,7 @@ use App\Http\Requests\Staff\PurchaseRequestStoreRequest;
 use App\Models\Branch;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,8 +32,7 @@ class PurchaseRequestController extends Controller
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->orderByDesc('submitted_at')
             ->orderByDesc('id')
-            ->paginate(15)
-            ->withQueryString();
+            ->paginate(PerPage::resolve())->withQueryString();
 
         // Metrik memakai cakupan yang sama (pemohon/cabang), tanpa filter status,
         // supaya angka kartu tidak berubah saat tab status dipilih.

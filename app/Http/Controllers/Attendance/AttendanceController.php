@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\AttachmentService;
 use App\Services\LeaveBalanceService;
 use App\Support\AttendanceReportQuery;
+use App\Support\PerPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class AttendanceController extends Controller
     public function report(Request $request): View
     {
         Gate::authorize('attendance.report');
-        $attendances = AttendanceReportQuery::build($request)->paginate(15)->withQueryString();
+        $attendances = AttendanceReportQuery::build($request)->paginate(PerPage::resolve())->withQueryString();
         $summary = AttendanceReportQuery::summary($request);
         $branches = Branch::query()->orderBy('name')->get();
 

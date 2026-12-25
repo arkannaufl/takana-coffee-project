@@ -9,6 +9,7 @@ use App\Models\Branch;
 use App\Models\LeaveRequest;
 use App\Models\ShiftSchedule;
 use App\Services\LeaveBalanceService;
+use App\Support\PerPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,8 +30,7 @@ class LeaveApprovalController extends Controller
             ->when($request->filled('type'), fn ($query) => $query->where('type', $request->string('type')))
             ->when($request->filled('branch_id'), fn ($query) => $query->whereHas('user', fn ($q) => $q->where('branch_id', $request->integer('branch_id'))))
             ->orderBy('start_date')
-            ->paginate(20)
-            ->withQueryString();
+            ->paginate(PerPage::resolve())->withQueryString();
 
         return view('leaves.approvals', [
             'leaveRequests' => $leaveRequests,

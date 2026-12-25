@@ -99,9 +99,7 @@
                     @endforeach
                 </x-ui.table>
 
-                <div class="border-t border-coffee-200 p-5 dark:border-gray-800">
-                    <x-ui.pagination :paginator="$users" />
-                </div>
+                <x-ui.pagination :paginator="$users" />
             @endif
         </x-ui.card>
     </section>

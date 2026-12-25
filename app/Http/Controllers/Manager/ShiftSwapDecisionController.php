@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LoginNotification;
 use App\Models\ShiftSchedule;
 use App\Models\ShiftSwapRequest;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -16,7 +17,12 @@ class ShiftSwapDecisionController extends Controller
     public function index(): View
     {
         Gate::authorize('shift-swap.decide');
-        $requests = ShiftSwapRequest::query()->with(['requesterSchedule.user', 'targetSchedule.user'])->where('status', 'menunggu')->latest()->get();
+        $requests = ShiftSwapRequest::query()
+            ->with(['requesterSchedule.user', 'targetSchedule.user'])
+            ->where('status', 'menunggu')
+            ->latest()
+            ->paginate(PerPage::resolve())
+            ->withQueryString();
 
         return view('shift-swaps.manager-index', compact('requests'));
     }

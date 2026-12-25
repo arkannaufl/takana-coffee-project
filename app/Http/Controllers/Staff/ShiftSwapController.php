@@ -8,6 +8,7 @@ use App\Models\LoginNotification;
 use App\Models\ShiftSchedule;
 use App\Models\ShiftSwapRequest;
 use App\Models\User;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -19,7 +20,8 @@ class ShiftSwapController extends Controller
             ->with(['requesterSchedule.user', 'targetSchedule.user'])
             ->whereHas('requesterSchedule', fn ($query) => $query->where('user_id', auth()->id()))
             ->latest()
-            ->get();
+            ->paginate(PerPage::resolve())
+            ->withQueryString();
 
         return view('shift-swaps.index', compact('requests'));
     }

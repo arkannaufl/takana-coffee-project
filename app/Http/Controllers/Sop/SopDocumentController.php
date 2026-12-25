@@ -6,6 +6,7 @@ use App\Enums\SopCategory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Sop\SopDocumentRequest;
 use App\Models\SopDocument;
+use App\Support\PerPage;
 use App\Support\SopQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class SopDocumentController extends Controller
         Gate::authorize('viewAny', SopDocument::class);
 
         return view('sop.index', [
-            'documents' => SopQuery::build($request)->paginate(15)->withQueryString(),
+            'documents' => SopQuery::build($request)->paginate(PerPage::resolve())->withQueryString(),
             'filters' => [
                 'q' => (string) $request->input('q', ''),
                 'category' => (string) $request->input('category', ''),

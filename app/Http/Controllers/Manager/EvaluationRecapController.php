@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use App\Models\User;
 use App\Support\EvaluationQuery;
+use App\Support\PerPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -17,8 +18,7 @@ class EvaluationRecapController extends Controller
         Gate::authorize('evaluation.report');
 
         $rows = EvaluationQuery::recap($request)
-            ->paginate(20)
-            ->withQueryString();
+            ->paginate(PerPage::resolve())->withQueryString();
 
         $collection = $rows->getCollection();
 

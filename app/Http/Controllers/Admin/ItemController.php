@@ -6,6 +6,7 @@ use App\Enums\ItemUnit;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ItemRequest;
 use App\Models\Item;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -16,7 +17,7 @@ class ItemController extends Controller
     {
         Gate::authorize('viewAny', Item::class);
 
-        $items = Item::query()->orderBy('name')->paginate(15);
+        $items = Item::query()->orderBy('name')->paginate(PerPage::resolve())->withQueryString();
 
         return view('items.index', [
             'items' => $items,

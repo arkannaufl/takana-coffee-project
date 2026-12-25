@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Cash\ExpenseCategoryRequest;
 use App\Models\CashTransaction;
 use App\Models\ExpenseCategory;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -16,7 +17,7 @@ class ExpenseCategoryController extends Controller
     {
         Gate::authorize('expenseCategory.viewAny');
 
-        $categories = ExpenseCategory::query()->orderBy('code')->paginate(15);
+        $categories = ExpenseCategory::query()->orderBy('code')->paginate(PerPage::resolve())->withQueryString();
 
         return view('cash.categories.index', compact('categories'));
     }

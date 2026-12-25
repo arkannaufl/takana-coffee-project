@@ -41,6 +41,8 @@
                         </tr>
                     @endforeach
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$requests" />
             @endif
         </x-ui.card>
     </section>

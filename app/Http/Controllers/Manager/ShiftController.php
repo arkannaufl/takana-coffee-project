@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Manager;
 
 use App\Http\Requests\Admin\ShiftRequest;
 use App\Models\Shift;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -13,7 +14,7 @@ class ShiftController
     public function index(): View
     {
         Gate::authorize('viewAny', Shift::class);
-        $shifts = Shift::orderBy('name')->paginate(15);
+        $shifts = Shift::orderBy('name')->paginate(PerPage::resolve())->withQueryString();
 
         return view('shifts.index', compact('shifts'));
     }
