@@ -62,10 +62,12 @@
                 <p class="text-sm text-gray-600 dark:text-gray-400">Disetujui sebagian</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-brand-700 dark:text-brand-300" data-metric="partially-approved">{{ $metrics['partially_approved'] }}</p>
             </x-ui.card>
-            <x-ui.card>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Ditolak</p>
-                <p class="mt-3 text-title-sm font-semibold tabular-nums text-red-700 dark:text-red-300" data-metric="rejected">{{ $metrics['rejected'] }}</p>
-            </x-ui.card>
+            <div class="sm:col-span-2 xl:col-span-1">
+                <x-ui.card>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Ditolak</p>
+                    <p class="mt-3 text-title-sm font-semibold tabular-nums text-red-700 dark:text-red-300" data-metric="rejected">{{ $metrics['rejected'] }}</p>
+                </x-ui.card>
+            </div>
         </div>
 
         <x-ui.card :padded="false">
@@ -101,7 +103,7 @@
                                 @endforeach
                             </select>
                         </label>
-                        <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-4 sm:justify-end">
                             <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                             <a href="{{ $forStaff ? route('staff.purchase-requests.index') : route('purchases.index') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
                         </div>

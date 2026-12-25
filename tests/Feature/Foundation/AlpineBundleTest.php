@@ -17,10 +17,10 @@ test('alpinejs terdaftar dan dimuat oleh bundle aplikasi', function () {
 
 test('view dinamis memakai alpine dan bundle build tersedia', function () {
     $views = [
-        'purchases/form.blade.php',
+        'purchases/index.blade.php',
         'stock/index.blade.php',
-        'stock-usages/form.blade.php',
-        'transfers/form.blade.php',
+        'stock-usages/index.blade.php',
+        'transfers/index.blade.php',
     ];
 
     // Isian form bisa pindah ke partial (_fields) yang di-include halaman,

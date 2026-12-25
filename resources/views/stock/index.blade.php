@@ -71,11 +71,11 @@
                     </a>
                 </div>
 
-                <form method="GET" class="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:items-end">
+                <form method="GET" class="flex flex-wrap items-end gap-3">
                     @if (request('low'))
                         <input type="hidden" name="low" value="1">
                     @endif
-                    <label class="flex flex-col gap-1.5">
+                    <label class="flex min-w-40 flex-1 flex-col gap-1.5">
                         <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
                         <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                             <option value="">Semua cabang</option>
@@ -84,7 +84,7 @@
                             @endforeach
                         </select>
                     </label>
-                    <label class="flex flex-col gap-1.5 sm:col-span-2">
+                    <label class="flex min-w-56 flex-[2] flex-col gap-1.5">
                         <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cari barang</span>
                         <input name="q" type="text" value="{{ request('q') }}" placeholder="Nama barang"
                                class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
