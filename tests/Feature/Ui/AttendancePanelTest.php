@@ -6,8 +6,19 @@ use App\Models\Shift;
 use App\Models\ShiftSchedule;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 
 uses(RefreshDatabase::class);
+
+// Jam dibekukan supaya fixture shift tidak bergeser ke hari berikutnya saat suite
+// dijalankan lewat tengah malam (dulu bikin tes jendela check-in gagal).
+beforeEach(function () {
+    $this->travelTo(Carbon::create(2026, 1, 5, 10, 0, 0));
+});
+
+afterEach(function () {
+    $this->travelBack();
+});
 
 // Panel presensi staf: data shift, badge status, kamera, dan jendela check-in.
 
