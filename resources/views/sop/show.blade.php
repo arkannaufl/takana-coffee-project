@@ -29,7 +29,7 @@
             @endif
 
             @can('sop.update', $document)
-                <x-ui.btn :href="route('sop.edit', $document)">Ubah</x-ui.btn>
+                <x-ui.btn type="button" data-modal-open="ubah-sop-modal" data-url="{{ route('sop.update', $document) }}" data-method="PUT" data-title="Ubah Dokumen">Ubah</x-ui.btn>
             @endcan
 
             @can('sop.delete', $document)
@@ -48,5 +48,12 @@
         <x-ui.delete-modal id="hapus-modal" title="Nonaktifkan dokumen ini?"
                            description="Dokumen tidak dihapus permanen, hanya dinonaktifkan dari daftar SOP."
                            confirm-label="Nonaktifkan" />
+    @endcan
+    @can('sop.update', $document)
+        <x-ui.form-modal id="ubah-sop-modal" title="Ubah Dokumen" max-width="max-w-3xl" submit-label="Simpan"
+                         description="Isi teks atau unggah PDF; keduanya boleh berdiri sendiri. Maksimal satu PDF 10 MB."
+                         :action="route('sop.update', $document)" method="PUT" :auto-open="$errors->any()">
+            @include('sop._fields')
+        </x-ui.form-modal>
     @endcan
 @endsection

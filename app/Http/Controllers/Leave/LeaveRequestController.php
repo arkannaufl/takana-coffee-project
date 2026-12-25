@@ -33,15 +33,6 @@ class LeaveRequestController extends Controller
         ]);
     }
 
-    public function create(LeaveBalanceService $balances): View
-    {
-        Gate::authorize('leave.create');
-
-        return view('leaves.form', [
-            'balance' => $balances->forUser(auth()->user(), now()->year),
-        ]);
-    }
-
     public function store(LeaveRequestStoreRequest $request, AttachmentService $attachments, LeaveBalanceService $balances): RedirectResponse
     {
         $data = $request->validated();

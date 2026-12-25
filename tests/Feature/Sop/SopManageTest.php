@@ -24,19 +24,24 @@ function sopManagePayload(array $overrides = []): array
     ], $overrides);
 }
 
-test('manager operasional bisa membuka form tambah', function () {
+test('manager operasional melihat modal tambah di daftar sop', function () {
     $this->actingAs(sopPageOps())
-        ->get(route('sop.create'))
+        ->get(route('sop.index'))
         ->assertOk()
         ->assertSee('Tambah Dokumen')
+        ->assertSee('data-modal="sop-modal"', false)
         ->assertSee('Aktif');
 });
 
-test('staf dan admin ditolak saat membuka form tambah', function () {
-    $this->actingAs(sopPageStaf())->get(route('sop.create'))->assertForbidden();
+test('staf dan admin tidak melihat modal tambah', function () {
+    $this->actingAs(sopPageStaf())->get(route('sop.index'))
+        ->assertOk()
+        ->assertDontSee('data-modal-open="sop-modal"', false);
+
     $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]))
-        ->get(route('sop.create'))
-        ->assertForbidden();
+        ->get(route('sop.index'))
+        ->assertOk()
+        ->assertDontSee('data-modal-open="sop-modal"', false);
 });
 
 test('manager operasional bisa menyimpan dokumen teks saja', function () {
@@ -120,9 +125,10 @@ test('manager operasional bisa mengubah judul dan isi', function () {
     $document = sopPageDoc(['uploaded_by' => $ops->id]);
 
     $this->actingAs($ops)
-        ->get(route('sop.edit', $document))
+        ->get(route('sop.show', $document))
         ->assertOk()
-        ->assertSee('Standar Espresso');
+        ->assertSee('Standar Espresso')
+        ->assertSee('data-modal="ubah-sop-modal"', false);
 
     $this->actingAs($ops)
         ->put(route('sop.update', $document), sopManagePayload([
@@ -228,13 +234,13 @@ test('tombol kelola hanya dirender untuk manager operasional', function () {
 
     $this->actingAs($ops)->get(route('sop.index'))->assertSee('Tambah Dokumen');
     $this->actingAs($ops)->get(route('sop.show', $document))
-        ->assertSee(route('sop.edit', $document), false)
+        ->assertSee('data-modal-open="ubah-sop-modal"', false)
         ->assertSee('Nonaktifkan');
 
     foreach ([sopPageStaf(), User::factory()->create(['role' => 'admin', 'is_active' => true])] as $denied) {
         $this->actingAs($denied)->get(route('sop.index'))->assertDontSee('Tambah Dokumen');
         $this->actingAs($denied)->get(route('sop.show', $document))
-            ->assertDontSee(route('sop.edit', $document), false)
+            ->assertDontSee('data-modal-open="ubah-sop-modal"', false)
             ->assertDontSee('Nonaktifkan');
     }
 });

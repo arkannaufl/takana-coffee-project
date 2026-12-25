@@ -26,29 +26,19 @@ class EvaluationController extends Controller
             ->with('subject.branch')
             ->paginate(PerPage::resolve())->withQueryString();
 
+        // Modal isi penilaian memakai periode yang sedang difilter sebagai acuan daftar staf.
+        $period = EvaluationQuery::period($request->input('period'));
+
         return view('evaluations.index', [
             'evaluations' => $evaluations,
+            'period' => $period,
+            'subjects' => EvaluationQuery::subjectsFor($user, $period),
             'periods' => EvaluationQuery::periods(),
             'criteria' => EvaluationQuery::criteria(),
             'filters' => [
                 'period' => $request->input('period'),
                 'subject_id' => $request->input('subject_id'),
             ],
-        ]);
-    }
-
-    public function create(Request $request): View
-    {
-        Gate::authorize('viewAny', EmployeeEvaluation::class);
-
-        $period = EvaluationQuery::period($request->input('period'));
-
-        return view('evaluations.form', [
-            'evaluation' => null,
-            'period' => $period,
-            'periods' => EvaluationQuery::periods(),
-            'criteria' => EvaluationQuery::criteria(),
-            'subjects' => EvaluationQuery::subjectsFor($request->user(), $period),
         ]);
     }
 
@@ -84,19 +74,6 @@ class EvaluationController extends Controller
             'evaluation' => $evaluation,
             'criteria' => EvaluationQuery::criteria(),
             'skor' => Tabel::dari($evaluation->scores ?? [], 'skor_page'),
-        ]);
-    }
-
-    public function edit(EmployeeEvaluation $evaluation): View
-    {
-        Gate::authorize('update', $evaluation);
-
-        return view('evaluations.form', [
-            'evaluation' => $evaluation->load('subject.branch'),
-            'period' => $evaluation->period,
-            'periods' => EvaluationQuery::periods(),
-            'criteria' => EvaluationQuery::criteria(),
-            'subjects' => EvaluationQuery::subjectsFor(request()->user(), $evaluation->period),
         ]);
     }
 

@@ -19,7 +19,7 @@
                     <x-ui.btn :href="route('cash.accounts.index')" variant="secondary">Akun Kas</x-ui.btn>
                 @endcan
                 @can('cash.create')
-                    <x-ui.btn :href="route('cash.transactions.create')">Catat Transaksi</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="kas-modal" data-url="{{ route('cash.transactions.store') }}" data-title="Catat Transaksi Kas">Catat Transaksi</x-ui.btn>
                 @endcan
                 @can('cash.viewAny')
                     <x-ui.export-excel :href="route('exports.download', array_merge(['subject' => 'cash_transactions'], array_filter($filters, fn ($v) => $v !== '')))" variant="secondary" />
@@ -117,7 +117,18 @@
                                     @can('cash.update')
                                         @if ($transaction->source_type === null)
                                             <x-ui.icon-action icon="edit" label="Ubah transaksi {{ $transaction->date?->format('d/m/Y') }}"
-                                                              :href="route('cash.transactions.edit', $transaction)" />
+                                                              data-modal-open="kas-modal"
+                                                              data-url="{{ route('cash.transactions.update', $transaction) }}"
+                                                              data-method="PUT"
+                                                              data-title="Ubah Transaksi Kas"
+                                                              data-fields="{{ json_encode([
+                                                                  'date' => $transaction->date?->format('Y-m-d'),
+                                                                  'type' => $transaction->type?->value,
+                                                                  'cash_account_id' => (string) $transaction->cash_account_id,
+                                                                  'expense_category_id' => (string) $transaction->expense_category_id,
+                                                                  'amount' => (string) $transaction->amount,
+                                                                  'note' => $transaction->note,
+                                                              ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }}" />
                                         @endif
                                     @endcan
                                 </div>
@@ -130,4 +141,10 @@
             @endif
         </x-ui.card>
     </section>
+
+    <x-ui.form-modal id="kas-modal" title="Catat Transaksi Kas" max-width="max-w-2xl" submit-label="Simpan"
+                     description="Transaksi manual tersimpan final. Kas keluar wajib punya kategori pengeluaran."
+                     :action="route('cash.transactions.store')" :auto-open="$errors->any()">
+        @include('cash._fields', ['transaction' => new App\Models\CashTransaction, 'accounts' => $activeAccounts])
+    </x-ui.form-modal>
 @endsection

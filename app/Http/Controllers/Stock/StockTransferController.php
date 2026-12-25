@@ -65,16 +65,6 @@ class StockTransferController extends Controller
         ]);
     }
 
-    public function create(): View
-    {
-        Gate::authorize('transfers.create');
-
-        return view('transfers.form', [
-            'items' => Item::query()->where('is_active', true)->orderBy('name')->get(),
-            'branches' => Branch::query()->orderBy('name')->get(),
-        ]);
-    }
-
     public function store(StockTransferRequest $request, StockService $stock): RedirectResponse
     {
         Gate::authorize('transfers.create');

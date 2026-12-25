@@ -26,26 +26,12 @@ class ShiftController
         return view('shifts.index', compact('shifts'));
     }
 
-    public function create(): View
-    {
-        Gate::authorize('create', Shift::class);
-
-        return view('shifts.form', ['shift' => new Shift]);
-    }
-
     public function store(ShiftRequest $request): RedirectResponse
     {
         Gate::authorize('create', Shift::class);
         Shift::create($request->validated());
 
         return redirect()->route('shifts.index')->with('status', 'Shift berhasil disimpan.');
-    }
-
-    public function edit(Shift $shift): View
-    {
-        Gate::authorize('update', $shift);
-
-        return view('shifts.form', compact('shift'));
     }
 
     public function update(ShiftRequest $request, Shift $shift): RedirectResponse

@@ -34,16 +34,6 @@ class ItemController extends Controller
         ]);
     }
 
-    public function create(): View
-    {
-        Gate::authorize('create', Item::class);
-
-        return view('items.form', [
-            'item' => new Item,
-            'units' => ItemUnit::cases(),
-        ]);
-    }
-
     public function store(ItemRequest $request): RedirectResponse
     {
         Gate::authorize('create', Item::class);
@@ -54,16 +44,6 @@ class ItemController extends Controller
         Item::create($data);
 
         return redirect()->route('items.index')->with('status', 'Barang berhasil dibuat.');
-    }
-
-    public function edit(Item $item): View
-    {
-        Gate::authorize('update', $item);
-
-        return view('items.form', [
-            'item' => $item,
-            'units' => ItemUnit::cases(),
-        ]);
     }
 
     public function update(ItemRequest $request, Item $item): RedirectResponse

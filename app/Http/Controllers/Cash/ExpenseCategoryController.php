@@ -22,13 +22,6 @@ class ExpenseCategoryController extends Controller
         return view('cash.categories.index', compact('categories'));
     }
 
-    public function create(): View
-    {
-        Gate::authorize('expenseCategory.manage');
-
-        return view('cash.categories.form', ['category' => new ExpenseCategory]);
-    }
-
     public function store(ExpenseCategoryRequest $request): RedirectResponse
     {
         Gate::authorize('expenseCategory.manage');
@@ -36,13 +29,6 @@ class ExpenseCategoryController extends Controller
         ExpenseCategory::query()->create($this->payload($request));
 
         return redirect()->route('cash.categories.index')->with('status', 'Kategori pengeluaran berhasil dibuat.');
-    }
-
-    public function edit(ExpenseCategory $expenseCategory): View
-    {
-        Gate::authorize('expenseCategory.manage');
-
-        return view('cash.categories.form', ['category' => $expenseCategory]);
     }
 
     public function update(ExpenseCategoryRequest $request, ExpenseCategory $expenseCategory): RedirectResponse

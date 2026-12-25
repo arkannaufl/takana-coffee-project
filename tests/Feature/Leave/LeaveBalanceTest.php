@@ -111,18 +111,14 @@ test('pengajuan melampaui saldo tetap tersimpan dengan penanda beyond balance', 
     expect(LeaveRequest::query()->sole()->is_beyond_balance)->toBeTrue();
 });
 
-test('halaman daftar dan form menampilkan saldo tahun berjalan', function () {
+test('daftar dan modal pengajuan menampilkan saldo tahun berjalan', function () {
     $user = balanceUser();
 
+    // Daftar memuat saldo di kartu ringkasan sekaligus di dalam modal pengajuan.
     $this->actingAs($user)
         ->get(route('leaves.index'))
         ->assertOk()
         ->assertSee('Saldo tahun berjalan', false)
-        ->assertSee('12 hari', false);
-
-    $this->actingAs($user)
-        ->get(route('leaves.create'))
-        ->assertOk()
-        ->assertSee('Saldo tahun berjalan', false)
-        ->assertSee('12 hari', false);
+        ->assertSee('12 hari', false)
+        ->assertSee('data-modal="cuti-modal"', false);
 });

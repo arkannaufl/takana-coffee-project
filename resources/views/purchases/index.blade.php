@@ -37,7 +37,7 @@
                     {{ $metrics['pending'] }} menunggu tinjauan
                 </span>
                 @can('purchase.create')
-                    <x-ui.btn :href="route('staff.purchase-requests.create')">Buat pengajuan</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="beli-modal" data-url="{{ route('staff.purchase-requests.store') }}" data-title="Buat Pengajuan Pembelian">Buat pengajuan</x-ui.btn>
                 @endcan
                 @can('purchase.report')
                     <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'purchase_requests', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary" />
@@ -153,4 +153,14 @@
             @endif
         </x-ui.card>
     </section>
+
+    @can('purchase.create')
+        <x-ui.form-modal id="beli-modal" title="Buat Pengajuan Pembelian" max-width="max-w-3xl" submit-label="Kirim pengajuan"
+                         description="Pengajuan dikirim ke manager purchasing untuk diputuskan per baris barang."
+                         :action="route('staff.purchase-requests.store')" :auto-open="$errors->any()">
+            <div x-data="{ rows: [{ item_id: '', qty_requested: '' }] }" x-on:modal-open.window="rows = [{ item_id: '', qty_requested: '' }]" class="flex flex-col gap-5">
+                @include('purchases._fields')
+            </div>
+        </x-ui.form-modal>
+    @endcan
 @endsection

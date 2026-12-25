@@ -24,16 +24,12 @@ it('membuka form transfer sebagai modal di daftar transfer', function () {
         ->toContain('Kirim transfer')
         ->toContain(route('transfers.store'))
         ->toContain('Biji Arabika')
-        ->toContain($cabang->name)
-        ->not->toContain('href="'.route('transfers.create').'"');
+        ->toContain($cabang->name);
 });
 
-it('tetap menyediakan halaman penuh buat transfer untuk tautan langsung', function () {
+it('halaman penuh transfer sudah tidak ada', function () {
     Branch::factory()->count(2)->create();
     Item::factory()->create(['name' => 'Cup 12oz']);
 
-    $this->actingAs(adminTransfer())->get(route('transfers.create'))
-        ->assertOk()
-        ->assertSee('Buat Transfer Stok')
-        ->assertSee('Cup 12oz');
+    $this->actingAs(adminTransfer())->get('/transfers/create')->assertNotFound();
 });

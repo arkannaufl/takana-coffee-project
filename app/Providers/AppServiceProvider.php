@@ -97,6 +97,7 @@ class AppServiceProvider extends ServiceProvider
         // Penilaian karyawan
         Gate::define('evaluation.viewAny', [EmployeeEvaluationPolicy::class, 'viewAny']);
         Gate::define('evaluation.create', [EmployeeEvaluationPolicy::class, 'create']);
+        Gate::define('evaluation.createAny', [EmployeeEvaluationPolicy::class, 'createAny']);
         Gate::define('evaluation.view', [EmployeeEvaluationPolicy::class, 'view']);
         Gate::define('evaluation.update', [EmployeeEvaluationPolicy::class, 'update']);
         Gate::define('evaluation.report', [EmployeeEvaluationPolicy::class, 'report']);

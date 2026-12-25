@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Sop;
 
-use App\Enums\SopCategory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Sop\SopDocumentRequest;
 use App\Models\SopDocument;
@@ -32,16 +31,6 @@ class SopDocumentController extends Controller
         ]);
     }
 
-    public function create(): View
-    {
-        Gate::authorize('create', SopDocument::class);
-
-        return view('sop.form', [
-            'document' => new SopDocument(['is_active' => true]),
-            'categories' => SopCategory::cases(),
-        ]);
-    }
-
     public function store(SopDocumentRequest $request): RedirectResponse
     {
         Gate::authorize('create', SopDocument::class);
@@ -56,16 +45,6 @@ class SopDocumentController extends Controller
         ]);
 
         return redirect()->route('sop.show', $document)->with('status', 'Dokumen tersimpan.');
-    }
-
-    public function edit(SopDocument $sopDocument): View
-    {
-        Gate::authorize('update', $sopDocument);
-
-        return view('sop.form', [
-            'document' => $sopDocument,
-            'categories' => SopCategory::cases(),
-        ]);
     }
 
     public function update(SopDocumentRequest $request, SopDocument $sopDocument): RedirectResponse

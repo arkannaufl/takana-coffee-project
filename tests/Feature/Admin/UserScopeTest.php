@@ -57,13 +57,17 @@ test('manager ops tidak bisa membuka form edit manager', function () {
     $ops = User::factory()->create(['role' => 'manager', 'division' => 'operasional']);
     $managerLain = User::factory()->create(['role' => 'manager', 'division' => 'keuangan']);
 
-    $this->actingAs($ops)->get(route('users.edit', $managerLain))->assertForbidden();
+    // Form ubah sudah jadi modal di daftar; penjagaannya lewat aksi simpan.
+    $this->actingAs($ops)->put(route('users.update', $managerLain), [
+        'name' => 'Coba Ubah',
+        'email' => $managerLain->email,
+    ])->assertForbidden();
 });
 
 test('form pengguna manager ops hanya menawarkan role staf', function () {
     $ops = User::factory()->create(['role' => 'manager', 'division' => 'operasional']);
 
-    $this->actingAs($ops)->get(route('users.create'))
+    $this->actingAs($ops)->get(route('users.index'))
         ->assertOk()
         ->assertSee('value="staf"', false)
         ->assertDontSee('value="manager"', false);
@@ -72,7 +76,7 @@ test('form pengguna manager ops hanya menawarkan role staf', function () {
 test('form pengguna admin menawarkan role manager', function () {
     $admin = User::factory()->create(['role' => 'admin']);
 
-    $this->actingAs($admin)->get(route('users.create'))
+    $this->actingAs($admin)->get(route('users.index'))
         ->assertOk()
         ->assertSee('value="manager"', false)
         ->assertDontSee('value="staf"', false);

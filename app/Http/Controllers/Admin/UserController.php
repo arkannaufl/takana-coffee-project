@@ -44,37 +44,11 @@ class UserController extends Controller
         ]);
     }
 
-    public function create(): View
-    {
-        Gate::authorize('create', User::class);
-
-        return view('users.form', [
-            'user' => new User,
-            'branches' => Branch::query()->orderBy('name')->get(),
-            'divisions' => Division::cases(),
-            'menus' => StaffMenu::cases(),
-            'roles' => $this->creatableRoles(auth()->user()),
-        ]);
-    }
-
     public function store(UserRequest $request): RedirectResponse
     {
         User::create($this->payload($request));
 
         return redirect()->route('users.index')->with('status', 'Pengguna berhasil dibuat.');
-    }
-
-    public function edit(User $user): View
-    {
-        Gate::authorize('update', $user);
-
-        return view('users.form', [
-            'user' => $user,
-            'branches' => Branch::query()->orderBy('name')->get(),
-            'divisions' => Division::cases(),
-            'menus' => StaffMenu::cases(),
-            'roles' => $this->creatableRoles(auth()->user()),
-        ]);
     }
 
     public function update(UserRequest $request, User $user): RedirectResponse

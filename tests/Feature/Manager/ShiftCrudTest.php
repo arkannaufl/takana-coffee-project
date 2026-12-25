@@ -15,8 +15,8 @@ test('manager operasional bisa membuka daftar shift', function () {
 test('admin hanya bisa melihat daftar shift', function () {
     $admin = User::factory()->create(['role' => 'admin', 'division' => null]);
 
-    $this->actingAs($admin)->get('/manager/shifts')->assertOk();
-    $this->actingAs($admin)->get('/manager/shifts/create')->assertForbidden();
+    $this->actingAs($admin)->get('/manager/shifts')->assertOk()
+        ->assertDontSee('data-modal-open="shift-modal"', false);
 });
 
 test('manager operasional bisa membuat shift', function () {
@@ -83,7 +83,8 @@ test('manager operasional bisa mengubah dan menghapus shift', function () {
     $manager = shiftManager();
     $shift = Shift::create(['name' => 'Pagi', 'start_time' => '07:00', 'end_time' => '16:00', 'crosses_midnight' => false]);
 
-    $this->actingAs($manager)->get("/manager/shifts/{$shift->id}/edit")->assertOk();
+    $this->actingAs($manager)->get('/manager/shifts')->assertOk()
+        ->assertSee(route('shifts.update', $shift), false);
 
     $this->actingAs($manager)->put("/manager/shifts/{$shift->id}", [
         'name' => 'Pagi Baru',

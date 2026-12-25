@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Staff;
 
+use App\Enums\CashTransactionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\PurchaseRequestStoreRequest;
 use App\Models\Branch;
+use App\Models\CashAccount;
+use App\Models\CashTransaction;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Support\PerPage;
@@ -60,18 +63,12 @@ class PurchaseRequestController extends Controller
         return view('purchases.index', [
             'purchases' => $purchases,
             'branches' => Branch::query()->orderBy('name')->get(),
+            // Modal buat pengajuan butuh daftar barang aktif.
+            'items' => $user->can('purchase.create')
+                ? Item::query()->where('is_active', true)->orderBy('name')->get()
+                : collect(),
             'forStaff' => $user->role === 'staf',
             'metrics' => $metrics,
-        ]);
-    }
-
-    public function create(): View
-    {
-        Gate::authorize('purchase.create');
-
-        return view('purchases.form', [
-            'items' => Item::query()->where('is_active', true)->orderBy('name')->get(),
-            'branches' => Branch::query()->orderBy('name')->get(),
         ]);
     }
 
@@ -141,6 +138,20 @@ class PurchaseRequestController extends Controller
             'items' => $purchaseRequest->items()->with('item')->orderBy('id')
                 ->paginate(PerPage::resolve(), ['*'], 'barang_page')
                 ->withQueryString(),
+            // Modal terima barang butuh daftar akun kas aktif.
+            'accounts' => Gate::allows('receive', $purchaseRequest)
+                ? CashAccount::query()->where('is_active', true)->orderBy('name')->get()
+                : collect(),
+            // Draft kas dari penerimaan pengajuan ini; dulu tampil di halaman penerimaan.
+            'drafts' => Gate::allows('receive', $purchaseRequest)
+                ? CashTransaction::query()
+                    ->where('source_type', $purchaseRequest->getMorphClass())
+                    ->where('source_id', $purchaseRequest->id)
+                    ->where('status', CashTransactionStatus::Draft)
+                    ->with('account')
+                    ->orderByDesc('date')
+                    ->get()
+                : collect(),
         ]);
     }
 }

@@ -38,7 +38,7 @@ function evaluationUiLeader(): User
 it('menampilkan form penilaian dengan lima tombol skor per kriteria', function () {
     $leader = evaluationUiLeader();
 
-    $html = $this->actingAs($leader)->get(route('staff.evaluations.create'))->assertOk()->getContent();
+    $html = $this->actingAs($leader)->get(route('staff.evaluations.index'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('data-card="evaluation-scores"')

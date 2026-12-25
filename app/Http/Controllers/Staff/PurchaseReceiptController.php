@@ -10,40 +10,18 @@ use App\Enums\StockMovementType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PurchaseReceiptRequest;
 use App\Models\ActivityLog;
-use App\Models\CashAccount;
 use App\Models\CashTransaction;
 use App\Models\ExpenseCategory;
 use App\Models\PurchaseRequest;
 use App\Services\AttachmentService;
 use App\Services\StockService;
-use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class PurchaseReceiptController extends Controller
 {
-    public function create(PurchaseRequest $purchaseRequest): View
-    {
-        Gate::authorize('receive', $purchaseRequest);
-
-        $purchaseRequest->load(['branch', 'requester', 'items.item']);
-
-        return view('purchases.receive', [
-            'purchase' => $purchaseRequest,
-            'accounts' => CashAccount::query()->where('is_active', true)->orderBy('name')->get(),
-            'drafts' => CashTransaction::query()
-                ->with(['account', 'expenseCategory'])
-                ->where('source_type', $purchaseRequest->getMorphClass())
-                ->where('source_id', $purchaseRequest->getKey())
-                ->orderByDesc('id')
-                ->paginate(PerPage::resolve(), ['*'], 'draft_page')
-                ->withQueryString(),
-        ]);
-    }
-
     public function store(
         PurchaseReceiptRequest $request,
         PurchaseRequest $purchaseRequest,

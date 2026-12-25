@@ -173,12 +173,14 @@ test('staf hanya melihat pengajuannya sendiri sedangkan purchasing melihat semua
     $this->actingAs(prPurchasing())->get(route('purchases.show', $theirs))->assertOk();
 });
 
-test('halaman form pengajuan dapat dirender', function () {
+test('modal pengajuan dapat dirender di daftar', function () {
     $branch = prBranch();
     prItem('Susu UHT', 20000);
     $staff = prStaff($branch);
 
-    $this->actingAs($staff)->get(route('staff.purchase-requests.create'))->assertOk();
+    $this->actingAs($staff)->get(route('staff.purchase-requests.index'))->assertOk()
+        ->assertSee('data-modal="beli-modal"', false)
+        ->assertSee('Susu UHT');
 });
 
 test('export pengajuan pembelian memuat kode dan total', function () {

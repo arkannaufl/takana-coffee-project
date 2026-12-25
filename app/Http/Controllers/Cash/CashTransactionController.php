@@ -48,17 +48,14 @@ class CashTransactionController extends Controller
         $transactions = $transactions->paginate(PerPage::resolve())->withQueryString();
         $accounts = CashAccount::query()->orderBy('name')->get();
 
-        return view('cash.index', compact('transactions', 'accounts', 'filters', 'totals'));
-    }
-
-    public function create(): View
-    {
-        Gate::authorize('cash.create');
-
-        return view('cash.form', [
-            'transaction' => new CashTransaction,
-            'accounts' => CashAccount::query()->where('is_active', true)->orderBy('name')->get(),
+        return view('cash.index', [
+            'transactions' => $transactions,
+            'accounts' => $accounts,
+            // Modal catat/ubah transaksi butuh daftar akun aktif dan kategori aktif.
+            'activeAccounts' => CashAccount::query()->where('is_active', true)->orderBy('name')->get(),
             'categories' => ExpenseCategory::query()->where('is_active', true)->orderBy('code')->get(),
+            'filters' => $filters,
+            'totals' => $totals,
         ]);
     }
 
@@ -84,17 +81,9 @@ class CashTransactionController extends Controller
 
         $cashTransaction->load(['account', 'expenseCategory', 'creator', 'confirmer', 'source']);
 
-        return view('cash.show', ['transaction' => $cashTransaction]);
-    }
-
-    public function edit(CashTransaction $cashTransaction): View
-    {
-        Gate::authorize('cash.update');
-
-        $this->ensureManual($cashTransaction);
-
-        return view('cash.form', [
+        return view('cash.show', [
             'transaction' => $cashTransaction,
+            // Modal ubah butuh daftar akun & kategori aktif.
             'accounts' => CashAccount::query()->where('is_active', true)->orderBy('name')->get(),
             'categories' => ExpenseCategory::query()->where('is_active', true)->orderBy('code')->get(),
         ]);

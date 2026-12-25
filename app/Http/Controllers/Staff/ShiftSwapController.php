@@ -29,14 +29,6 @@ class ShiftSwapController extends Controller
         return view('shift-swaps.index', compact('requests', 'schedules', 'targets'));
     }
 
-    public function create(): View
-    {
-        $schedules = ShiftSchedule::query()->with(['shift', 'branch'])->upcoming()->where('user_id', auth()->id())->get();
-        $targets = ShiftSchedule::query()->with(['user', 'shift', 'branch'])->upcoming()->where('user_id', '!=', auth()->id())->get();
-
-        return view('shift-swaps.form', compact('schedules', 'targets'));
-    }
-
     public function store(ShiftSwapFormRequest $request): RedirectResponse
     {
         $swap = ShiftSwapRequest::create($request->validated());

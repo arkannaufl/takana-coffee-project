@@ -208,7 +208,14 @@ test('transaksi dari penerimaan barang tidak bisa diubah maupun dihapus', functi
         'created_by' => $manager->id,
     ]);
 
-    $this->actingAs($manager)->get(route('cash.transactions.edit', $transaction))->assertForbidden();
+    // Form ubah kini modal di daftar; penjagaannya diuji lewat aksi simpan.
+    $this->actingAs($manager)->put(route('cash.transactions.update', $transaction), [
+        'date' => '2026-12-19',
+        'type' => 'keluar',
+        'cash_account_id' => $account->id,
+        'expense_category_id' => $category->id,
+        'amount' => 250000,
+    ])->assertForbidden();
     $this->actingAs($manager)->delete(route('cash.transactions.destroy', $transaction))->assertForbidden();
 
     expect(CashTransaction::query()->whereKey($transaction->id)->exists())->toBeTrue();

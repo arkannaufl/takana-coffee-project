@@ -142,15 +142,14 @@ test('user lain tidak dapat membatalkan pengajuan', function () {
 test('user aktif dapat melihat form dan daftar pengajuan', function () {
     $user = submissionUser();
 
-    $this->actingAs($user)->get(route('leaves.index'))->assertOk();
-    $this->actingAs($user)->get(route('leaves.create'))->assertOk();
+    $this->actingAs($user)->get(route('leaves.index'))->assertOk()
+        ->assertSee('data-modal="cuti-modal"', false);
 });
 
 test('role di luar manager dan staf ditolak dari route cuti', function () {
     $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
     $this->actingAs($admin)->get(route('leaves.index'))->assertForbidden();
-    $this->actingAs($admin)->get(route('leaves.create'))->assertForbidden();
 });
 
 test('daftar pengajuan memakai signed URL untuk surat dokter', function () {

@@ -20,7 +20,7 @@
                 <x-ui.badge :tone="$typeTone[$transaction->type->value] ?? 'gray'">{{ $transaction->type->label() }}</x-ui.badge>
                 @can('cash.update')
                     @if ($transaction->source_type === null)
-                        <x-ui.btn :href="route('cash.transactions.edit', $transaction)">Ubah</x-ui.btn>
+                        <x-ui.btn type="button" data-modal-open="ubah-kas-modal" data-url="{{ route('cash.transactions.update', $transaction) }}" data-method="PUT" data-title="Ubah Transaksi Kas">Ubah</x-ui.btn>
                     @endif
                 @endcan
                 @can('cash.delete')
@@ -99,6 +99,16 @@
     @can('cash.delete')
         @if ($transaction->source_type === null)
             <x-ui.delete-modal id="hapus-modal" title="Hapus transaksi ini?" description="Transaksi yang dihapus tidak dapat dikembalikan dan saldo akun ikut menyesuaikan." />
+        @endif
+    @endcan
+
+    @can('cash.update')
+        @if ($transaction->source_type === null)
+            <x-ui.form-modal id="ubah-kas-modal" title="Ubah Transaksi Kas" max-width="max-w-2xl" submit-label="Simpan"
+                             description="Transaksi manual tersimpan final. Kas keluar wajib punya kategori pengeluaran."
+                             :action="route('cash.transactions.update', $transaction)" method="PUT" :auto-open="$errors->any()">
+                @include('cash._fields')
+            </x-ui.form-modal>
         @endif
     @endcan
 @endsection

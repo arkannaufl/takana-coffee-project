@@ -231,7 +231,8 @@ test('halaman form dan detail pemakaian dapat dirender', function () {
     $staff = usageStaff($branch);
     seedStock($branch, $item, 10);
 
-    $this->actingAs($staff)->get(route('staff.stock-usage.create'))->assertOk();
+    $this->actingAs($staff)->get(route('staff.stock-usage.index'))->assertOk()
+        ->assertSee('data-modal="pemakaian-modal"', false);
 
     $this->actingAs($staff)->post(route('staff.stock-usage.store'), [
         'usage_date' => now()->toDateString(),

@@ -41,13 +41,6 @@ class ScheduleController extends Controller
         ]);
     }
 
-    public function create(): View
-    {
-        Gate::authorize('schedule.create');
-
-        return view('schedules.form', $this->formData(new ShiftSchedule));
-    }
-
     public function store(ScheduleRequest $request): RedirectResponse
     {
         $target = User::findOrFail($request->integer('user_id'));
@@ -59,13 +52,6 @@ class ScheduleController extends Controller
         ]);
 
         return redirect()->route('schedules.index')->with('status', 'Jadwal berhasil disimpan.');
-    }
-
-    public function edit(ShiftSchedule $schedule): View
-    {
-        Gate::authorize('schedule.update', $schedule);
-
-        return view('schedules.form', $this->formData($schedule));
     }
 
     public function update(ScheduleRequest $request, ShiftSchedule $schedule): RedirectResponse

@@ -95,9 +95,23 @@
         @if (in_array($purchase->status->value, ['disetujui', 'disetujui_sebagian'], true))
             @can('receive', $purchase)
                 <div class="flex justify-end">
-                    <x-ui.btn :href="route('purchases.receive.create', $purchase)">Terima barang</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="terima-modal" data-url="{{ route('purchases.receive', $purchase) }}" data-title="Terima Barang">Terima barang</x-ui.btn>
                 </div>
             @endcan
+        @endif
+
+        @if ($drafts->isNotEmpty())
+            <x-ui.card title="Draft Kas Terkait">
+                <p class="text-sm text-gray-600 dark:text-gray-400">Draft dari penerimaan barang ini menunggu konfirmasi manager keuangan.</p>
+                <ul class="mt-4 divide-y divide-coffee-200 dark:divide-gray-800">
+                    @foreach ($drafts as $draft)
+                        <li class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                            <span class="font-medium text-gray-800 dark:text-white/90">{{ $draft->account?->name ?? '—' }}</span>
+                            <span class="tabular-nums text-gray-700 dark:text-gray-300">Rp {{ number_format((float) $draft->amount, 0, ',', '.') }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </x-ui.card>
         @endif
 
         @can('cash.viewAny')
@@ -219,4 +233,12 @@
             </div>
         @endif
     </section>
+
+    @if (in_array($purchase->status->value, ['disetujui', 'disetujui_sebagian'], true) && Gate::allows('receive', $purchase))
+        <x-ui.form-modal id="terima-modal" title="Terima Barang" max-width="max-w-4xl" submit-label="Simpan penerimaan"
+                         description="Qty diterima boleh kurang dari yang disetujui. Bukti foto atau nota wajib dilampirkan."
+                         :action="route('purchases.receive', $purchase)" :auto-open="$errors->any()">
+            @include('purchases._receive-fields')
+        </x-ui.form-modal>
+    @endif
 @endsection

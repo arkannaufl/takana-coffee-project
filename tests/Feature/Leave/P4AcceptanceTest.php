@@ -227,7 +227,7 @@ test('semua halaman P4 dapat dirender role berwenang', function () {
     $leave = acceptanceSubmit($data);
 
     $this->actingAs($data['staff'])->get(route('leaves.index'))->assertOk();
-    $this->actingAs($data['staff'])->get(route('leaves.create'))->assertOk();
+    $this->actingAs($data['staff'])->get(route('leaves.index'))->assertOk();
     $this->actingAs($data['staff'])->get(route('leaves.show', $leave))->assertOk();
     $this->actingAs($data['ops'])->get(route('leaves.show', $leave))->assertOk();
     $this->actingAs($data['ops'])->get(route('leaves.balance'))->assertOk();

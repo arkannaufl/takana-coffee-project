@@ -44,14 +44,14 @@ test('staf yang sama tidak boleh dijadwalkan dua kali pada tanggal sama', functi
     ])->assertRedirect(route('schedules.index'));
 
     $this->actingAs($this->ops)
-        ->from(route('schedules.create'))
+        ->from(route('schedules.index'))
         ->post(route('schedules.store'), [
             'user_id' => $this->staff->id,
             'shift_id' => $this->shift->id,
             'branch_id' => $this->branch->id,
             'work_date' => now()->addDay()->toDateString(),
         ])
-        ->assertRedirect(route('schedules.create'))
+        ->assertRedirect(route('schedules.index'))
         ->assertSessionHasErrors('user_id');
 
     expect(ShiftSchedule::where('user_id', $this->staff->id)->count())->toBe(1);

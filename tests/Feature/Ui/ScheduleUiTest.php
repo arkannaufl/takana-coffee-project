@@ -65,7 +65,7 @@ it('menampilkan jadwal dengan filter tanggal dan cabang', function () {
 it('menampilkan form jadwal dengan pilihan staf, shift, cabang, tanggal', function () {
     $data = scheduleUiFixtures();
 
-    $html = $this->actingAs($data['manager'])->get(route('schedules.create'))->assertOk()->getContent();
+    $html = $this->actingAs($data['manager'])->get(route('schedules.index'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('name="user_id"')

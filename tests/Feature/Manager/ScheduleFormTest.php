@@ -17,10 +17,11 @@ beforeEach(function () {
     ]);
 });
 
-test('form jadwal menampilkan pilihan cabang sejak awal', function () {
+test('modal jadwal di daftar menampilkan pilihan cabang sejak awal', function () {
     $this->actingAs($this->ops)
-        ->get(route('schedules.create'))
+        ->get(route('schedules.index'))
         ->assertOk()
+        ->assertSee('data-modal="jadwal-modal"', false)
         ->assertSee('name="branch_id"', false)
         ->assertSee('Cabang');
 });
@@ -41,16 +42,16 @@ test('manager operasional membuat jadwal staf tanpa gagal validasi cabang', func
 
 test('jadwal staf tanpa cabang ditolak dengan pesan jelas', function () {
     $this->actingAs($this->ops)
-        ->from(route('schedules.create'))
+        ->from(route('schedules.index'))
         ->post(route('schedules.store'), [
             'user_id' => $this->staff->id,
             'shift_id' => $this->shift->id,
             'branch_id' => '',
             'work_date' => now()->addDay()->toDateString(),
         ])
-        ->assertRedirect(route('schedules.create'));
+        ->assertRedirect(route('schedules.index'));
 
     $this->actingAs($this->ops)
-        ->get(route('schedules.create'))
+        ->get(route('schedules.index'))
         ->assertSee('Cabang wajib dipilih untuk staf.');
 });

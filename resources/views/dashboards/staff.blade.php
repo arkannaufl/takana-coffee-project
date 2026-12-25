@@ -92,7 +92,7 @@
                         <svg class="size-4 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.167 13.333 10 7.5 15.833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
                     </a>
                 @endcan
-                <a href="{{ route('leaves.create') }}" class="flex items-center justify-between gap-3 rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-coffee-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 sm:min-w-56">
+                <a href="{{ route('leaves.index') }}" class="flex items-center justify-between gap-3 rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-coffee-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 sm:min-w-56">
                     Ajukan cuti
                     <svg class="size-4 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.167 13.333 10 7.5 15.833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 </a>

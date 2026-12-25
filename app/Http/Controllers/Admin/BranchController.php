@@ -30,13 +30,6 @@ class BranchController extends Controller
         return view('branches.index', compact('branches'));
     }
 
-    public function create(): View
-    {
-        Gate::authorize('create', Branch::class);
-
-        return view('branches.form', ['branch' => new Branch]);
-    }
-
     public function store(BranchRequest $request): RedirectResponse
     {
         Gate::authorize('create', Branch::class);
@@ -44,13 +37,6 @@ class BranchController extends Controller
         Branch::create($this->payload($request));
 
         return redirect()->route('branches.index')->with('status', 'Cabang berhasil dibuat.');
-    }
-
-    public function edit(Branch $branch): View
-    {
-        Gate::authorize('update', $branch);
-
-        return view('branches.form', compact('branch'));
     }
 
     public function update(BranchRequest $request, Branch $branch): RedirectResponse

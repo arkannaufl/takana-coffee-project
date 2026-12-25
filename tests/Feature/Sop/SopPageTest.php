@@ -71,7 +71,7 @@ test('staf non-leader tanpa checklist bisa membaca daftar dan detail tanpa tombo
         ->assertOk()
         ->assertSee('Giling 18 gram.')
         ->assertDontSee('Nonaktifkan')
-        ->assertDontSee('/sop/'.$teks->id.'/edit', false);
+        ->assertDontSee('data-modal-open="ubah-sop-modal"', false);
 });
 
 test('staf bisa mengunduh pdf dokumen', function () {

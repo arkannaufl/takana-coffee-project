@@ -52,13 +52,13 @@ it('menampilkan daftar pemakaian stok dengan kartu ringkasan dan tabel', functio
         ->toContain('data-usage-row="'.$data['usage']->id.'"');
 });
 
-it('menampilkan form pemakaian dengan baris barang dinamis', function () {
+it('menampilkan modal pemakaian dengan baris barang dinamis', function () {
     $data = stockUsageUiFixtures();
 
-    $html = $this->actingAs($data['staff'])->get(route('staff.stock-usage.create'))->assertOk()->getContent();
+    $html = $this->actingAs($data['staff'])->get(route('staff.stock-usage.index'))->assertOk()->getContent();
 
     expect($html)
-        ->toContain('Pengajuan pemakaian')  // judul kartu
+        ->toContain('Catat Pemakaian Stok')  // judul modal
         ->toContain('name="usage_date"')
         ->toContain('name="note"')
         ->toContain('x-data')

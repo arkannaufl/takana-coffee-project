@@ -73,10 +73,10 @@ it('menampilkan detail transfer dengan rute asal-tujuan dan panel keputusan', fu
         ->toContain('name="decision"');
 });
 
-it('menampilkan form transfer dengan asal, tujuan, dan baris barang', function () {
+it('menampilkan modal transfer dengan asal, tujuan, dan baris barang', function () {
     $data = transferUiFixtures();
 
-    $html = $this->actingAs($data['purchasing'])->get(route('transfers.create'))->assertOk()->getContent();
+    $html = $this->actingAs($data['purchasing'])->get(route('transfers.index'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('name="from_branch_id"')

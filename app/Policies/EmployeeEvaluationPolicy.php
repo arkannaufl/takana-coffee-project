@@ -13,6 +13,15 @@ class EmployeeEvaluationPolicy
         return $user->role === 'admin' || $this->isOpsManager($user) || $this->canEvaluate($user);
     }
 
+    /**
+     * Boleh membuka form penilaian sama sekali? Dipakai tombol modal di daftar,
+     * sebelum subjek penilaian dipilih.
+     */
+    public function createAny(User $user): bool
+    {
+        return $this->canEvaluate($user);
+    }
+
     public function create(User $user, User $subject): bool
     {
         return $this->canEvaluate($user)

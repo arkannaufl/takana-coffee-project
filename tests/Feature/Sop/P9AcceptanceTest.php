@@ -97,7 +97,8 @@ test('alur FR-13 utuh lintas role', function () {
     // (d) Admin hanya membaca.
     $this->actingAs($admin)->get(route('sop.index'))->assertOk();
     $this->actingAs($admin)->get(route('sop.show', $sop))->assertOk();
-    $this->actingAs($admin)->get(route('sop.create'))->assertForbidden();
+    $this->actingAs($admin)->get(route('sop.index'))->assertOk()
+        ->assertDontSee('data-modal-open="sop-modal"', false);
     $this->actingAs($admin)->post(route('sop.store'), ['title' => 'X', 'category' => 'sop', 'body' => 'Y'])->assertForbidden();
     $this->actingAs($admin)->put(route('sop.update', $sop), ['title' => 'X', 'category' => 'sop', 'body' => 'Y'])->assertForbidden();
     $this->actingAs($admin)->delete(route('sop.destroy', $sop))->assertForbidden();

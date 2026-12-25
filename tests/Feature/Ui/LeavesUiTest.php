@@ -62,10 +62,10 @@ it('menampilkan kartu saldo dan tabel pengajuan pada halaman cuti', function () 
         ->toContain(route('leaves.cancel', $data['cuti']));
 });
 
-it('memakai form satu kolom dengan area unggah surat dokter', function () {
+it('modal pengajuan memakai satu kolom dengan area unggah surat dokter', function () {
     $data = leaveUiFixtures();
 
-    $html = $this->actingAs($data['staff'])->get(route('leaves.create'))->assertOk()->getContent();
+    $html = $this->actingAs($data['staff'])->get(route('leaves.index'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('data-dropzone="doctor-letter"')

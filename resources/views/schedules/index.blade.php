@@ -11,10 +11,10 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$schedules->total()" label="jadwal tersusun" icon="calendar" />
-                @can('create', App\Models\ShiftSchedule::class)
+                @can('schedule.create')
                     <x-ui.btn type="button" data-modal-open="jadwal-modal" data-url="{{ route('schedules.store') }}" data-title="Tambah Jadwal">Tambah Jadwal</x-ui.btn>
                 @endcan
-                @can('viewAny', App\Models\ShiftSchedule::class)
+                @can('schedule.viewAny')
                     <x-ui.export-excel :href="route('exports.download', 'schedules')" variant="secondary" />
                 @endcan
                 <x-ui.btn :href="route('shift-swaps.index')" variant="secondary">Tukar Shift</x-ui.btn>
@@ -98,7 +98,7 @@
         $adaHapus = $schedules->contains(fn ($baris) => auth()->user()->can('schedule.delete', $baris));
     @endphp
 
-    @can('create', App\Models\ShiftSchedule::class)
+    @can('schedule.create')
         <x-ui.form-modal id="jadwal-modal" title="Tambah Jadwal" description="Satu staf satu shift per tanggal; bentrok ditolak sistem."
                          :action="route('schedules.store')" :auto-open="$errors->any()">
             @include('schedules._fields', ['schedule' => new App\Models\ShiftSchedule])

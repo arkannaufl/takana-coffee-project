@@ -37,11 +37,19 @@
 
         <div class="flex flex-wrap items-center gap-3">
             @can('update', $evaluation)
-                <x-ui.btn :href="route('staff.evaluations.edit', $evaluation)">Perbaiki</x-ui.btn>
+                <x-ui.btn type="button" data-modal-open="perbaiki-nilai-modal" data-url="{{ route('staff.evaluations.update', $evaluation) }}" data-method="PUT" data-title="Perbaiki Penilaian">Perbaiki</x-ui.btn>
             @endcan
             @if (auth()->user()->role === 'staf')
                 <x-ui.btn :href="route('staff.evaluations.index')" variant="secondary">Kembali</x-ui.btn>
             @endif
         </div>
     </section>
+
+    @can('update', $evaluation)
+        <x-ui.form-modal id="perbaiki-nilai-modal" title="Perbaiki Penilaian" max-width="max-w-3xl" submit-label="Simpan"
+                         description="Skor 1 (kurang) sampai 5 (sangat baik) per kriteria. Rata-rata dihitung dua desimal."
+                         :action="route('staff.evaluations.update', $evaluation)" method="PUT" :auto-open="$errors->any()">
+            @include('evaluations._fields', ['evaluation' => $evaluation, 'subjects' => collect(), 'period' => $evaluation->period])
+        </x-ui.form-modal>
+    @endcan
 @endsection

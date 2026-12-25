@@ -44,18 +44,6 @@ class StockUsageController extends Controller
         ]);
     }
 
-    public function create(): View
-    {
-        Gate::authorize('create', StockUsage::class);
-
-        $items = Item::query()
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
-
-        return view('stock-usages.form', compact('items'));
-    }
-
     public function store(StockUsageRequest $request, StockService $stock): RedirectResponse
     {
         $user = $request->user();

@@ -63,7 +63,7 @@ test('leader melihat daftar penilaian yang ia tulis saja', function () {
         ->assertSee('Penilaian Karyawan');
 });
 
-test('form memuat kriteria aktif dan hanya staf cabang sendiri', function () {
+test('modal isi memuat kriteria aktif dan hanya staf cabang sendiri', function () {
     $branchA = formBranch('Cabang A');
     $branchB = formBranch('Cabang B');
     $leader = formLeader($branchA, ['name' => 'Leader Andi']);
@@ -71,7 +71,7 @@ test('form memuat kriteria aktif dan hanya staf cabang sendiri', function () {
     User::factory()->create(['role' => 'staf', 'branch_id' => $branchB->id, 'name' => 'Staf Seberang', 'is_active' => true]);
     User::factory()->create(['role' => 'manager', 'division' => 'operasional', 'name' => 'Manager Ops', 'is_active' => true]);
 
-    $response = $this->actingAs($leader)->get('/staff/evaluations/create')->assertOk();
+    $response = $this->actingAs($leader)->get('/staff/evaluations')->assertOk();
 
     $response->assertSee('Staf Sekantor')
         ->assertSee('Kedisiplinan')
@@ -140,7 +140,8 @@ test('leader memperbaiki skor tanpa bisa mengubah subjek dan periode', function 
         'total_score' => 3.0,
     ]);
 
-    $this->actingAs($leader)->get(route('staff.evaluations.edit', $evaluation))->assertOk();
+    $this->actingAs($leader)->get(route('staff.evaluations.show', $evaluation))->assertOk()
+        ->assertSee('data-modal="perbaiki-nilai-modal"', false);
 
     $this->actingAs($leader)->put(route('staff.evaluations.update', $evaluation), [
         'subject_id' => $lain->id,
@@ -195,10 +196,10 @@ test('role di luar staf ditolak dari halaman pengisian tetapi admin dan manager 
         $this->actingAs($user)->get(route('staff.evaluations.show', $evaluation))->assertForbidden();
     }
 
-    $this->actingAs($admin)->get('/staff/evaluations/create')->assertForbidden();
+    $this->actingAs($admin)->get('/staff/evaluations')->assertForbidden();
     $this->actingAs($admin)->get(route('staff.evaluations.show', $evaluation))->assertOk();
 
-    $this->actingAs($ops)->get('/staff/evaluations/create')->assertForbidden();
+    $this->actingAs($ops)->get('/staff/evaluations')->assertForbidden();
     $this->actingAs($ops)->get(route('staff.evaluations.show', $evaluation))->assertOk();
 });
 
@@ -274,7 +275,7 @@ test('daftar penilaian default ke bulan berjalan dan urut periode lalu nama', fu
     expect($lampau->viewData('evaluations')->pluck('period')->all())->toBe(['2026-08']);
 });
 
-test('form isi memuat ulang daftar staf saat periode diganti', function () {
+test('modal isi memuat ulang daftar staf saat periode diganti', function () {
     $branch = formBranch('Cabang A');
     $leader = formLeader($branch);
     $subject = User::factory()->create(['role' => 'staf', 'branch_id' => $branch->id, 'name' => 'Staf Satu', 'is_active' => true]);
@@ -287,11 +288,11 @@ test('form isi memuat ulang daftar staf saat periode diganti', function () {
         'total_score' => 4.0,
     ]);
 
-    $november = $this->actingAs($leader)->get('/staff/evaluations/create?period=2026-11')->assertOk();
+    $november = $this->actingAs($leader)->get('/staff/evaluations?period=2026-11')->assertOk();
     expect($november->viewData('period'))->toBe('2026-11')
         ->and($november->viewData('subjects')->firstWhere('id', $subject->id)->evaluated)->toBeTrue();
 
-    $desember = $this->actingAs($leader)->get('/staff/evaluations/create?period=2026-12')->assertOk();
+    $desember = $this->actingAs($leader)->get('/staff/evaluations?period=2026-12')->assertOk();
     expect($desember->viewData('period'))->toBe('2026-12')
         ->and($desember->viewData('subjects')->firstWhere('id', $subject->id)->evaluated)->toBeFalse();
 });

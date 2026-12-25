@@ -10,7 +10,7 @@
 ])
 
 <x-ui.modal :id="$id" :title="$title" :description="$description" :max-width="$maxWidth" :auto-open="$autoOpen">
-    <form method="POST" action="{{ $action }}" data-form-modal class="mt-5 flex flex-col gap-5">
+    <form method="POST" action="{{ $action }}" data-form-modal enctype="multipart/form-data" class="mt-5 flex flex-col gap-5">
         @csrf
         {{-- Nilai diisi JS: PUT saat tombol ubah, kosong (=POST) saat tambah. --}}
         <input type="hidden" name="_method" value="{{ $method === 'POST' ? '' : $method }}" data-modal-method>

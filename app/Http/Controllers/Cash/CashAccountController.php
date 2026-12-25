@@ -23,13 +23,6 @@ class CashAccountController extends Controller
         return view('cash.accounts.index', compact('accounts', 'balances'));
     }
 
-    public function create(): View
-    {
-        Gate::authorize('cashAccount.manage');
-
-        return view('cash.accounts.form', ['account' => new CashAccount]);
-    }
-
     public function store(CashAccountRequest $request): RedirectResponse
     {
         Gate::authorize('cashAccount.manage');
@@ -37,13 +30,6 @@ class CashAccountController extends Controller
         CashAccount::query()->create($this->payload($request));
 
         return redirect()->route('cash.accounts.index')->with('status', 'Akun kas berhasil dibuat.');
-    }
-
-    public function edit(CashAccount $cashAccount): View
-    {
-        Gate::authorize('cashAccount.manage');
-
-        return view('cash.accounts.form', ['account' => $cashAccount]);
     }
 
     public function update(CashAccountRequest $request, CashAccount $cashAccount): RedirectResponse

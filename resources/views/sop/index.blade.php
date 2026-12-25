@@ -15,7 +15,7 @@
                     <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'sop'] + $filters, fn ($value) => $value !== ''))" variant="secondary" />
                 @endcan
                 @can('sop.create')
-                    <x-ui.btn :href="route('sop.create')">Tambah Dokumen</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="sop-modal" data-url="{{ route('sop.store') }}" data-title="Tambah Dokumen">Tambah Dokumen</x-ui.btn>
                 @endcan
             </div>
         </div>
@@ -62,4 +62,12 @@
             @endif
         </x-ui.card>
     </section>
+
+    @can('sop.create')
+        <x-ui.form-modal id="sop-modal" title="Tambah Dokumen" max-width="max-w-3xl" submit-label="Simpan"
+                         description="Isi teks atau unggah PDF; keduanya boleh berdiri sendiri. Maksimal satu PDF 10 MB."
+                         :action="route('sop.store')" :auto-open="$errors->any()">
+            @include('sop._fields', ['document' => new App\Models\SopDocument(['is_active' => true])])
+        </x-ui.form-modal>
+    @endcan
 @endsection

@@ -216,15 +216,16 @@ test('peran selain manager purchasing tidak boleh menerima barang', function () 
     expect(StockMovement::query()->count())->toBe(0);
 });
 
-test('form penerimaan menampilkan ringkasan total diterima', function () {
+test('modal penerimaan tampil di detail pengajuan', function () {
     $branch = prRecBranch();
     $item = prRecItem(100000);
     $purchase = prRecApproved($branch, $item, 2);
 
-    $response = $this->actingAs(prRecPurchasing())->get(route('purchases.receive.create', $purchase));
+    $response = $this->actingAs(prRecPurchasing())->get(route('purchases.show', $purchase));
 
     $response->assertOk();
-    $response->assertSee('Terima Barang');
+    $response->assertSee('data-modal="terima-modal"', false)
+        ->assertSee('Terima barang');
 });
 
 test('halaman penerimaan menampilkan daftar draft kas terkait', function () {
@@ -242,13 +243,13 @@ test('halaman penerimaan menampilkan daftar draft kas terkait', function () {
 
     $draft = CashTransaction::query()->sole();
 
-    $response = $this->actingAs(prRecPurchasing())->get(route('purchases.receive.create', $purchase));
+    $response = $this->actingAs(prRecPurchasing())->get(route('purchases.show', $purchase));
 
     $response->assertOk();
     // Draft hanya bisa diexport oleh admin / manager keuangan, jadi penerima tidak melihat tombolnya.
     $response->assertSee('Draft Kas Terkait');
     $response->assertSee($draft->account->name);
-    $response->assertDontSee('Excel');
+    $response->assertDontSee('Export Excel');
 });
 
 test('admin melihat ringkasan draft kas dan tombol export pada detail pengajuan', function () {

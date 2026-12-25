@@ -71,9 +71,7 @@ Route::middleware('auth')->group(function (): void {
     });
 
     Route::middleware(['role:manager', 'staff-menu:shift'])->group(function () {
-        Route::get('manager/shifts/create', [ShiftController::class, 'create'])->name('shifts.create');
         Route::post('manager/shifts', [ShiftController::class, 'store'])->name('shifts.store');
-        Route::get('manager/shifts/{shift}/edit', [ShiftController::class, 'edit'])->name('shifts.edit');
         Route::put('manager/shifts/{shift}', [ShiftController::class, 'update'])->name('shifts.update');
         Route::delete('manager/shifts/{shift}', [ShiftController::class, 'destroy'])->name('shifts.destroy');
     });
@@ -90,7 +88,6 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware(['role:staf', 'staff-menu:tukar_shift'])->group(function (): void {
         Route::get('staff/shift-swaps', [ShiftSwapController::class, 'index'])->name('shift-swaps.index');
-        Route::get('staff/shift-swaps/create', [ShiftSwapController::class, 'create'])->name('shift-swaps.create');
         Route::post('staff/shift-swaps', [ShiftSwapController::class, 'store'])->name('shift-swaps.store');
         Route::delete('staff/shift-swaps/{shiftSwap}', [ShiftSwapController::class, 'destroy'])->name('shift-swaps.destroy');
     });
@@ -99,9 +96,7 @@ Route::middleware('auth')->group(function (): void {
     // Rute statis `create` wajib di atas wildcard `{evaluation}`.
     Route::middleware(['role:staf', 'staff-menu:penilaian_karyawan'])->group(function (): void {
         Route::get('staff/evaluations', [EvaluationController::class, 'index'])->name('staff.evaluations.index');
-        Route::get('staff/evaluations/create', [EvaluationController::class, 'create'])->name('staff.evaluations.create');
         Route::post('staff/evaluations', [EvaluationController::class, 'store'])->name('staff.evaluations.store');
-        Route::get('staff/evaluations/{evaluation}/edit', [EvaluationController::class, 'edit'])->name('staff.evaluations.edit');
         Route::put('staff/evaluations/{evaluation}', [EvaluationController::class, 'update'])->name('staff.evaluations.update');
     });
 
@@ -119,9 +114,7 @@ Route::middleware('auth')->group(function (): void {
     // Rute statis `create` wajib di atas wildcard `{sopDocument}`.
     Route::middleware('role:admin,manager,staf')->group(function (): void {
         Route::get('sop', [SopDocumentController::class, 'index'])->name('sop.index');
-        Route::get('sop/create', [SopDocumentController::class, 'create'])->name('sop.create');
         Route::post('sop', [SopDocumentController::class, 'store'])->name('sop.store');
-        Route::get('sop/{sopDocument}/edit', [SopDocumentController::class, 'edit'])->name('sop.edit');
         Route::put('sop/{sopDocument}', [SopDocumentController::class, 'update'])->name('sop.update');
         Route::delete('sop/{sopDocument}', [SopDocumentController::class, 'destroy'])->name('sop.destroy');
         Route::get('sop/{sopDocument}', [SopDocumentController::class, 'show'])->name('sop.show');
@@ -135,9 +128,7 @@ Route::middleware('auth')->group(function (): void {
     });
     Route::middleware(['role:admin,manager'])->group(function (): void {
         Route::get('manager/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
-        Route::get('manager/schedules/create', [ScheduleController::class, 'create'])->name('schedules.create');
         Route::post('manager/schedules', [ScheduleController::class, 'store'])->name('schedules.store');
-        Route::get('manager/schedules/{schedule}/edit', [ScheduleController::class, 'edit'])->name('schedules.edit');
         Route::put('manager/schedules/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
         Route::delete('manager/schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
     });
@@ -148,7 +139,6 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware(['role:manager,staf'])->group(function (): void {
         Route::get('leaves', [LeaveRequestController::class, 'index'])->name('leaves.index');
-        Route::get('leaves/create', [LeaveRequestController::class, 'create'])->name('leaves.create');
         Route::post('leaves', [LeaveRequestController::class, 'store'])->name('leaves.store');
         Route::delete('leaves/{leaveRequest}/cancel', [LeaveRequestController::class, 'cancel'])->name('leaves.cancel');
     });
@@ -193,15 +183,11 @@ Route::middleware('auth')->group(function (): void {
     // Kas: master akun kas + kategori pengeluaran + transaksi (P6 Task 1-2)
     Route::middleware('role:admin,manager')->group(function (): void {
         Route::get('cash/accounts', [CashAccountController::class, 'index'])->name('cash.accounts.index');
-        Route::get('cash/accounts/create', [CashAccountController::class, 'create'])->name('cash.accounts.create');
         Route::post('cash/accounts', [CashAccountController::class, 'store'])->name('cash.accounts.store');
-        Route::get('cash/accounts/{cashAccount}/edit', [CashAccountController::class, 'edit'])->name('cash.accounts.edit');
         Route::put('cash/accounts/{cashAccount}', [CashAccountController::class, 'update'])->name('cash.accounts.update');
 
         Route::get('cash/categories', [ExpenseCategoryController::class, 'index'])->name('cash.categories.index');
-        Route::get('cash/categories/create', [ExpenseCategoryController::class, 'create'])->name('cash.categories.create');
         Route::post('cash/categories', [ExpenseCategoryController::class, 'store'])->name('cash.categories.store');
-        Route::get('cash/categories/{expenseCategory}/edit', [ExpenseCategoryController::class, 'edit'])->name('cash.categories.edit');
         Route::put('cash/categories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])->name('cash.categories.update');
         Route::delete('cash/categories/{expenseCategory}', [ExpenseCategoryController::class, 'destroy'])->name('cash.categories.destroy');
 
@@ -215,10 +201,8 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('cash/drafts/{cashTransaction}', [CashDraftController::class, 'destroy'])->name('cash.drafts.destroy');
 
         Route::get('cash', [CashTransactionController::class, 'index'])->name('manager.cash.index');
-        Route::get('cash/create', [CashTransactionController::class, 'create'])->name('cash.transactions.create');
         Route::post('cash', [CashTransactionController::class, 'store'])->name('cash.transactions.store');
         Route::get('cash/{cashTransaction}', [CashTransactionController::class, 'show'])->name('cash.transactions.show');
-        Route::get('cash/{cashTransaction}/edit', [CashTransactionController::class, 'edit'])->name('cash.transactions.edit');
         Route::put('cash/{cashTransaction}', [CashTransactionController::class, 'update'])->name('cash.transactions.update');
         Route::delete('cash/{cashTransaction}', [CashTransactionController::class, 'destroy'])->name('cash.transactions.destroy');
     });
@@ -235,14 +219,12 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware(['role:staf,manager', 'staff-menu:pemakaian_stok'])->group(function (): void {
         Route::get('staff/stock-usages', [StockUsageController::class, 'index'])->name('staff.stock-usage.index');
-        Route::get('staff/stock-usages/create', [StockUsageController::class, 'create'])->name('staff.stock-usage.create');
         Route::post('staff/stock-usages', [StockUsageController::class, 'store'])->name('staff.stock-usage.store');
         Route::get('staff/stock-usages/{stockUsage}', [StockUsageController::class, 'show'])->name('staff.stock-usage.show');
     });
 
     Route::middleware(['role:staf,manager', 'staff-menu:pengajuan_pembelian'])->group(function (): void {
         Route::get('staff/purchase-requests', [PurchaseRequestController::class, 'index'])->name('staff.purchase-requests.index');
-        Route::get('staff/purchase-requests/create', [PurchaseRequestController::class, 'create'])->name('staff.purchase-requests.create');
         Route::post('staff/purchase-requests', [PurchaseRequestController::class, 'store'])->name('staff.purchase-requests.store');
         Route::get('staff/purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('staff.purchase-requests.show');
     });
@@ -254,13 +236,11 @@ Route::middleware('auth')->group(function (): void {
     });
 
     Route::middleware(['role:manager'])->group(function (): void {
-        Route::get('purchases/{purchaseRequest}/receive', [PurchaseReceiptController::class, 'create'])->name('purchases.receive.create');
         Route::post('purchases/{purchaseRequest}/receive', [PurchaseReceiptController::class, 'store'])->name('purchases.receive');
     });
 
     Route::middleware(['role:admin,manager'])->group(function (): void {
         Route::get('transfers', [StockTransferController::class, 'index'])->name('transfers.index');
-        Route::get('transfers/create', [StockTransferController::class, 'create'])->name('transfers.create');
         Route::post('transfers', [StockTransferController::class, 'store'])->name('transfers.store');
         Route::get('transfers/{stockTransfer}', [StockTransferController::class, 'show'])->name('transfers.show');
         Route::post('transfers/{stockTransfer}/decide', [StockTransferController::class, 'decide'])->name('transfers.decide');
@@ -287,27 +267,21 @@ Route::middleware('auth')->group(function (): void {
 
     // Master cabang
     Route::get('admin/branches', [BranchController::class, 'index'])->name('branches.index');
-    Route::get('admin/branches/create', [BranchController::class, 'create'])->name('branches.create');
     Route::post('admin/branches', [BranchController::class, 'store'])->name('branches.store');
-    Route::get('admin/branches/{branch}/edit', [BranchController::class, 'edit'])->name('branches.edit');
     Route::put('admin/branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
     Route::delete('admin/branches/bulk', [BranchController::class, 'bulkDestroy'])->name('branches.bulk-destroy');
     Route::delete('admin/branches/{branch}', [BranchController::class, 'destroy'])->name('branches.destroy');
 
     // Master pengguna
     Route::get('admin/users', [UserController::class, 'index'])->name('users.index');
-    Route::get('admin/users/create', [UserController::class, 'create'])->name('users.create');
     Route::post('admin/users', [UserController::class, 'store'])->name('users.store');
-    Route::get('admin/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
     Route::put('admin/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::delete('admin/users/bulk', [UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
     Route::delete('admin/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
     // Master barang
     Route::get('admin/items', [ItemController::class, 'index'])->name('items.index');
-    Route::get('admin/items/create', [ItemController::class, 'create'])->name('items.create');
     Route::post('admin/items', [ItemController::class, 'store'])->name('items.store');
-    Route::get('admin/items/{item}/edit', [ItemController::class, 'edit'])->name('items.edit');
     Route::put('admin/items/{item}', [ItemController::class, 'update'])->name('items.update');
     Route::delete('admin/items/bulk', [ItemController::class, 'bulkDestroy'])->name('items.bulk-destroy');
     Route::delete('admin/items/{item}', [ItemController::class, 'destroy'])->name('items.destroy');

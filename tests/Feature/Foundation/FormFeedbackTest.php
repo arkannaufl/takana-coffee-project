@@ -6,7 +6,7 @@ use App\Models\User;
 test('checkbox dirender dengan value 1 dan status checked', function () {
     $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
-    $html = $this->actingAs($admin)->get('/admin/items/create')->assertOk()->getContent();
+    $html = $this->actingAs($admin)->get('/admin/items')->assertOk()->getContent();
 
     expect($html)->toMatch('/name="is_active"[\s\S]{0,400}?value="1"/')
         ->and($html)->not->toMatch('/name="is_active"[\s\S]{0,200}?value=""/')
@@ -24,26 +24,29 @@ test('checkbox yang tidak dicentang tidak membawa atribut checked', function () 
         'is_active' => false,
     ]);
 
-    $html = $this->actingAs($admin)->get('/admin/items/'.$item->id.'/edit')->assertOk()->getContent();
-    $snippet = substr($html, strpos($html, 'name="is_active"'), 400);
+    // Halaman daftar tidak lagi punya form per baris: keadaan awal ubah dikirim
+    // lewat data-fields pada tombol ubah, jadi yang diuji nilai JSON-nya.
+    $html = $this->actingAs($admin)->get('/admin/items')->assertOk()->getContent();
+    $awalan = strpos($html, route('items.update', $item).'"');
+    expect($awalan)->not->toBeFalse();
 
-    // Kelas Tailwind memakai varian checked:, jadi yang dicek adalah atribut checked itu sendiri.
-    expect($snippet)->toContain('value="1"')
-        ->and($snippet)->not->toMatch('/\schecked(?=[\s>])/');
+    $snippet = substr($html, (int) $awalan, 900);
+    expect($snippet)->toContain('&quot;is_active&quot;:false');
 });
 
 test('kesalahan validasi tampil di halaman form', function () {
     $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
     $this->actingAs($admin)
-        ->from('/admin/items/create')
+        ->from('/admin/items')
         ->post('/admin/items', ['name' => '', 'unit' => 'kg', 'package_qty' => 1, 'package_price' => 1000, 'min_stock' => 0])
-        ->assertRedirect('/admin/items/create');
+        ->assertRedirect('/admin/items');
 
-    // assertSee sekaligus membuktikan error bag sampai ke halaman form.
+    // Modal di halaman daftar ikut terbuka otomatis saat ada error.
     $this->actingAs($admin)
-        ->get('/admin/items/create')
+        ->get('/admin/items')
         ->assertOk()
+        ->assertSee('data-modal-auto-open', false)
         ->assertSee('Periksa kembali isian berikut:')
         ->assertSee('Nama barang wajib diisi.');
 });

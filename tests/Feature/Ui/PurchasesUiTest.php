@@ -74,7 +74,7 @@ function purchaseUiFixtures(): array
 it('menampilkan kartu metrik dan tab status pada daftar pengajuan', function () {
     $data = purchaseUiFixtures();
 
-    $html = $this->actingAs($data['purchasing'])->get(route('purchases.index'))->assertOk()->getContent();
+    $html = $this->actingAs($data['purchasing'])->get(route('staff.purchase-requests.index'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('data-card="purchase-metrics"')
@@ -128,10 +128,10 @@ it('menyembunyikan panel keputusan bagi staf pemohon', function () {
     expect($html)->toContain('PR-UJI-001')->not->toContain('data-decision-panel');
 });
 
-it('menampilkan form pengajuan dengan baris barang dinamis', function () {
+it('menampilkan modal pengajuan dengan baris barang dinamis', function () {
     $data = purchaseUiFixtures();
 
-    $html = $this->actingAs($data['staff'])->get(route('staff.purchase-requests.create'))->assertOk()->getContent();
+    $html = $this->actingAs($data['staff'])->get(route('staff.purchase-requests.index'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('name="branch_id"')

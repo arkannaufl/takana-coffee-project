@@ -11,7 +11,9 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$evaluations->total()" label="penilaian tercatat" icon="star" />
-                <x-ui.btn :href="route('staff.evaluations.create', array_filter(['period' => $filters['period']]))">Isi Penilaian</x-ui.btn>
+                @can('evaluation.createAny')
+                    <x-ui.btn type="button" data-modal-open="nilai-modal" data-url="{{ route('staff.evaluations.store') }}" data-title="Isi Penilaian">Isi Penilaian</x-ui.btn>
+                @endcan
             </div>
         </div>
 
@@ -55,4 +57,12 @@
             @endif
         </x-ui.card>
     </section>
+
+    @can('evaluation.createAny')
+        <x-ui.form-modal id="nilai-modal" title="Isi Penilaian" max-width="max-w-3xl" submit-label="Simpan"
+                         description="Skor 1 (kurang) sampai 5 (sangat baik) per kriteria. Rata-rata dihitung dua desimal."
+                         :action="route('staff.evaluations.store')" :auto-open="$errors->any()">
+            @include('evaluations._fields', ['evaluation' => null])
+        </x-ui.form-modal>
+    @endcan
 @endsection

@@ -72,6 +72,6 @@ it('menampilkan pintasan presensi dan cuti', function () {
 
     expect($html)
         ->toContain(route('attendance.index'))
-        ->toContain(route('leaves.create'))
+        ->toContain(route('leaves.index'))
         ->toContain('data-shortcuts="staf"');
 });

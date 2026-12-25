@@ -25,7 +25,7 @@
     ];
 
     // Menu aktif bila route saat ini persis, atau (untuk halaman .index) berada
-    // di bawah prefix yang sama: branches.index juga menyorot branches.edit.
+    // di bawah prefix yang sama: branches.index juga menyorot branches.show.
     $menuAktif = function (string $nama): bool {
         if (! Route::has($nama)) {
             return false;

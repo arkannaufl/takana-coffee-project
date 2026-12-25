@@ -12,7 +12,7 @@ test('manager purchasing tidak melihat aksi tambah dan hapus barang', function (
         ->assertOk()
         ->assertDontSee('Tambah Barang')
         ->assertDontSee('Hapus')
-        ->assertDontSee(route('items.create'), false);
+        ->assertDontSee('data-modal-open="barang-modal"', false);
 });
 
 test('admin melihat aksi tambah, ubah, hapus, dan export barang', function () {
@@ -49,51 +49,56 @@ test('manager ops melihat tombol hapus untuk staf tapi tidak untuk dirinya', fun
         ->assertDontSee('data-hapus="'.route('users.destroy', $ops).'"', false);
 });
 
-test('form pengguna manager ops tidak menampilkan divisi', function () {
+test('modal pengguna manager ops tidak menampilkan divisi', function () {
     $ops = User::factory()->create(['role' => 'manager', 'division' => 'operasional']);
 
-    $this->actingAs($ops)->get(route('users.create'))
-        ->assertOk()
-        ->assertDontSee('Divisi')
-        ->assertSee('Menu Staf')
-        ->assertSee('Cabang');
+    $html = $this->actingAs($ops)->get(route('users.index'))->assertOk()->getContent();
+    $modal = substr($html, (int) strpos($html, 'data-modal="pengguna-modal"'));
+
+    expect($modal)->not->toContain('Divisi')
+        ->toContain('Menu Staf')
+        ->toContain('Cabang');
 });
 
-test('form pengguna admin tidak menampilkan cabang dan menu staf', function () {
+test('modal pengguna admin tidak menampilkan cabang dan menu staf', function () {
     $admin = User::factory()->create(['role' => 'admin']);
 
-    $this->actingAs($admin)->get(route('users.create'))
-        ->assertOk()
-        ->assertSee('Divisi')
-        ->assertDontSee('Menu Staf')
-        ->assertDontSee('Leader cabang');
+    $html = $this->actingAs($admin)->get(route('users.index'))->assertOk()->getContent();
+    $modal = substr($html, (int) strpos($html, 'data-modal="pengguna-modal"'));
+
+    expect($modal)->toContain('Divisi')
+        ->not->toContain('Menu Staf')
+        ->not->toContain('Leader cabang');
 });
 
-test('form pengguna memakai select peran hanya bila peran bisa dipilih', function () {
+test('modal pengguna memakai select peran hanya bila peran bisa dipilih', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $ops = User::factory()->create(['role' => 'manager', 'division' => 'operasional']);
+
+    $modalDari = function ($user) {
+        $html = $this->actingAs($user)->get(route('users.index'))->assertOk()->getContent();
+
+        return substr($html, (int) strpos($html, 'data-modal="pengguna-modal"'));
+    };
 
     // satu peran yang boleh dibuat → hidden input, bukan select
-    $this->actingAs($admin)->get(route('users.create'))
-        ->assertOk()
-        ->assertSee('name="role"', false)
-        ->assertSee('value="manager"', false)
-        ->assertDontSee('id="role"', false);
+    $modalAdmin = $modalDari($admin);
+    expect($modalAdmin)->toContain('name="role"', 'value="manager"')
+        ->not->toContain('id="role"');
 
-    $this->actingAs($ops)->get(route('users.create'))
-        ->assertOk()
-        ->assertSee('name="role"', false)
-        ->assertSee('value="staf"', false)
-        ->assertDontSee('id="role"', false);
+    $modalOps = $modalDari($ops);
+    expect($modalOps)->toContain('name="role"', 'value="staf"')
+        ->not->toContain('id="role"');
 });
 
 test('admin mengubah akunnya sendiri tanpa mengirim peran dan peran tetap', function () {
     $admin = User::factory()->create(['role' => 'admin', 'name' => 'Admin Lama']);
 
-    $this->actingAs($admin)->get(route('users.edit', $admin))
+    // Modal ubah dipakai bersama, tetapi peran akun sendiri tidak boleh berubah
+    // walau isian peran tidak dikirim.
+    $this->actingAs($admin)->get(route('users.index'))
         ->assertOk()
-        ->assertDontSee('name="role"', false)
-        ->assertSee('Administrator');
+        ->assertSee(route('users.update', $admin), false);
 
     $this->actingAs($admin)->put(route('users.update', $admin), [
         'name' => 'Admin Baru',

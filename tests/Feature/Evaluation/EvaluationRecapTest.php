@@ -146,7 +146,7 @@ test('rekap tidak menampilkan tombol isi penilaian', function () {
     $this->actingAs($admin)->get('/evaluations')
         ->assertOk()
         ->assertDontSee('Isi Penilaian')
-        ->assertDontSee(route('staff.evaluations.create'), false);
+        ->assertDontSee('data-modal-open="nilai-modal"', false);
 });
 
 test('ringkasan rata-rata sama dengan rata-rata baris di halaman', function () {
