@@ -33,7 +33,7 @@
                 @php
                     $bisaHapus = $items->isNotEmpty() && auth()->user()?->can('delete', $items->first());
                 @endphp
-                <x-ui.table :selectable="$bisaHapus" :headers="['Nama', ['label' => 'Satuan', 'mobile' => false], ['label' => 'Stok minimum', 'align' => 'right', 'mobile' => false], ['label' => 'Harga beli', 'align' => 'right'], ['label' => 'Status', 'align' => 'center', 'mobile' => false], ['label' => 'Aksi', 'align' => 'right']]">
+                <x-ui.table :selectable="$bisaHapus" :headers="['Nama', ['label' => 'Satuan', 'mobile' => false], ['label' => 'Stok minimum', 'align' => 'right', 'mobile' => false], ['label' => 'Harga beli', 'align' => 'right', 'mobile' => false], ['label' => 'Status', 'align' => 'center', 'mobile' => false], ['label' => 'Aksi', 'align' => 'right']]">
                     @foreach ($items as $item)
                         <tr data-item-row="{{ $item->id }}">
                             <td class="table-td w-10 pr-0">
@@ -55,7 +55,7 @@
                             </td>
                             <td class="table-td hidden whitespace-nowrap sm:table-cell">{{ $item->unit->label() }}</td>
                             <td class="table-td table-num hidden whitespace-nowrap tabular-nums sm:table-cell">{{ rtrim(rtrim(number_format((float) $item->min_stock, 3, ',', '.'), '0'), ',') }}</td>
-                            <td class="table-td table-num whitespace-nowrap tabular-nums">Rp {{ number_format((float) $item->unit_price, 0, ',', '.') }}</td>
+                            <td class="table-td table-num hidden whitespace-nowrap tabular-nums sm:table-cell">Rp {{ number_format((float) $item->unit_price, 0, ',', '.') }}</td>
                             <td class="table-td hidden whitespace-nowrap text-center sm:table-cell">
                                 <x-ui.badge :tone="$item->is_active ? 'green' : 'gray'">{{ $item->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge>
                             </td>
