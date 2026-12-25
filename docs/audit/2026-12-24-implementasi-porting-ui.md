@@ -460,3 +460,22 @@ Diukur dengan CDP pada Chrome 1440x900 (demo `master-items.html` di :8090 vs apl
 - Tombol pengguna: avatar 44 px `rounded-lg` (demo `rounded-lg`, sebelumnya aplikasi `rounded-full`), nama satu baris `text-sm/500` lalu panah 20 px yang berputar saat menu terbuka; dropdown `w-65` (260 px) dengan header nama+email, pemisah, "Edit profil", "Keluar" — sama strukturnya.
 - Di bawah 1280 px blok kanan pindah ke baris kedua yang tersembunyi, dibuka lewat tombol titik-tiga di baris pertama (`hidden` → `flex`, `shadow-theme-md`, tinggi 76 px) — sama demo. Tidak ada tombol X.
 - Perbedaan yang tersisa dan disengaja: tema default aplikasi gelap sementara demo terang; avatar aplikasi memakai inisial bila pengguna belum unggah foto. Keduanya soal data, bukan geometri.
+
+#### U16 lanjutan: posisi dropdown header lintas breakpoint
+
+Sebelum diperbaiki, panel notifikasi memakai `absolute right-0` sehingga menempel pada pemicunya di baris kedua header. Pemicu ada di kiri baris itu, jadi panel melebar keluar layar: terukur `x = -230` pada 390x844, `x = -241` pada 768x1024, dan `x = -241` pada 1024x768 (demo: `x = 32`, `76`, `76`). Di desktop 1280 dan 1440 posisi sudah benar.
+
+Perbaikan mengikuti mekanisme demo (`@floating-ui/dom` di `dropdown.js`): panel `fixed`, jarak 8 px, rata kanan pemicu; bila melewati tepi kiri pindah rata kiri pemicu, lalu dijepit 8 px di dalam layar. Posisi dihitung ulang saat `resize` dan `scroll`.
+
+Hasil ukur setelah perbaikan (panel, px):
+
+- 390x844: demo 32/133/350x519, aplikasi 32/133/350x519 — sama.
+- 600x900: demo 76/133/350x519, aplikasi 76/133/350x519 — sama.
+- 768x1024: demo 76/133/361x519, aplikasi 76/133/361x519 — sama.
+- 1024x768: demo 76/137/361x519, aplikasi 76/137/361x519 — sama.
+- 1280x800: demo 637/68, aplikasi 742/68 — selisih 105 px karena lebar chip pengguna berbeda (demo "Musharof Chowdhury", aplikasi "Admin"); panel tetap rata kanan pemicunya masing-masing.
+- 1440x900: demo 797/68, aplikasi 902/68 — sebab sama.
+
+Menu pengguna juga identik di semua breakpoint (390: 110/133/260x206; 1024x500: 734/137/260x206; 1440x600: 1146/68/260x206).
+
+Deviasi sengaja, layar pendek: demo membiarkan panel meluber ke bawah (390x480 meluber 172 px, 1024x500 meluber 27 px, 320x568 meluber 84 px). Aplikasi memendekkan panel ke tinggi layar dikurangi 16 px dan mengizinkan gulir, jadi tidak ada isi terpotong: 390x480 jadi 350x464 di `y=8`, 1024x500 jadi 361x484 di `y=8`, 320x568 tetap 304x519 di `y=41` (masih muat).
