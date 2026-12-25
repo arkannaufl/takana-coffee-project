@@ -28,7 +28,7 @@ it('menampilkan log aktivitas dengan filter dan badge aksi', function () {
         ->toContain('Uji log aktivitas');
 });
 
-it('menampilkan detail log dengan tabel perubahan sebelum dan sesudah', function () {
+it('menampilkan detail log sebagai modal dengan tabel perubahan sebelum dan sesudah', function () {
     $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
     $log = ActivityLog::query()->create([
@@ -42,14 +42,18 @@ it('menampilkan detail log dengan tabel perubahan sebelum dan sesudah', function
         'ip' => '127.0.0.1',
     ]);
 
-    $html = $this->actingAs($admin)->get(route('activity.show', $log))->assertOk()->getContent();
+    $html = $this->actingAs($admin)->get(route('activity.index'))->assertOk()->getContent();
 
     expect($html)
-        ->toContain('Metadata')
+        ->toContain('data-modal="activity-detail"')
+        ->toContain('data-detail-field="pengguna"')
         ->toContain('Sebelum')
         ->toContain('Sesudah')
         ->toContain('Lama')
         ->toContain('Baru');
+
+    // Halaman detail terpisah sudah tidak ada.
+    expect(Route::has('activity.show'))->toBeFalse();
 });
 
 it('menampilkan daftar SOP dengan filter dan badge status', function () {

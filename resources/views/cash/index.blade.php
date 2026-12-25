@@ -14,6 +14,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Transaksi manual langsung final. Draft dari penerimaan barang dikonfirmasi di halaman pengajuan.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <x-ui.stat-inline :count="$transactions->total()" label="transaksi tercatat" icon="cash" />
                 @can('cashAccount.viewAny')
                     <x-ui.btn :href="route('cash.accounts.index')" variant="secondary">Akun Kas</x-ui.btn>
                 @endcan

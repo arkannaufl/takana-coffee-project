@@ -9,11 +9,14 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Pergerakan Stok</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Riwayat penerimaan, pemakaian, transfer, dan penyesuaian stok.</p>
             </div>
-            @can('stock.report')
-                <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'stock_movements', 'branch_id' => request('branch_id'), 'type' => request('type'), 'from' => request('from'), 'to' => request('to')]))" variant="secondary">
-                    Export XLSX
-                </x-ui.btn>
-            @endcan
+            <div class="flex flex-wrap items-center gap-2">
+                <x-ui.stat-inline :count="$movements->total()" label="pergerakan tercatat" icon="item" />
+                @can('stock.report')
+                    <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'stock_movements', 'branch_id' => request('branch_id'), 'type' => request('type'), 'from' => request('from'), 'to' => request('to')]))" variant="secondary">
+                        Export XLSX
+                    </x-ui.btn>
+                @endcan
+            </div>
         </div>
 
         <x-ui.card :padded="false">

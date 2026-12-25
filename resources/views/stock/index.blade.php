@@ -10,6 +10,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Saldo stok per cabang dari seluruh pergerakan yang tercatat.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <x-ui.stat-inline :count="$rows->total()" label="baris stok tercatat" icon="item" />
                 @can('stock.report')
                     <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'stocks', 'branch_id' => request('branch_id'), 'low' => request('low'), 'q' => request('q')]))" variant="secondary">
                         Export XLSX

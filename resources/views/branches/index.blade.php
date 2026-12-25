@@ -10,6 +10,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Radius dan koordinat dipakai sebagai geofence presensi staf.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <x-ui.stat-inline :count="$branches->total()" label="cabang terdaftar" icon="branch" />
                 @can('viewAny', App\Models\Branch::class)
                     <x-ui.btn :href="route('exports.download', 'branches')" variant="secondary">Export XLSX</x-ui.btn>
                 @endcan

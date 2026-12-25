@@ -3,9 +3,9 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-test('route log aktivitas terdaftar tanpa route kelola', function () {
+test('route log aktivitas terdaftar tanpa route kelola maupun halaman detail', function () {
     expect(Route::has('activity.index'))->toBeTrue()
-        ->and(Route::has('activity.show'))->toBeTrue()
+        ->and(Route::has('activity.show'))->toBeFalse()
         ->and(Route::has('activity.create'))->toBeFalse()
         ->and(Route::has('activity.update'))->toBeFalse()
         ->and(Route::has('activity.destroy'))->toBeFalse();

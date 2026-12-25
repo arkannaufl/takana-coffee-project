@@ -543,6 +543,53 @@ document.querySelectorAll('[data-role-switch]').forEach((select) => {
     sinkronBlokPeran(select);
 });
 
+// Modal detail: mengisi bidang dari data-detail (JSON) tanpa halaman baru.
+const isiDetailModal = (modal, mentah) => {
+    let detail = {};
+
+    try {
+        detail = JSON.parse(mentah);
+    } catch {
+        return;
+    }
+
+    modal.querySelectorAll('[data-detail-field]').forEach((target) => {
+        const nilai = detail[target.dataset.detailField];
+        target.textContent = nilai === undefined || nilai === null || nilai === '' ? '-' : String(nilai);
+    });
+
+    const body = modal.querySelector('[data-detail-changes]');
+    const kosong = modal.querySelector('[data-detail-empty]');
+
+    if (body) {
+        body.replaceChildren();
+
+        const baris = Array.isArray(detail.changes) ? detail.changes : [];
+
+        baris.forEach((ubah) => {
+            const tr = document.createElement('tr');
+            const sel = (teks, kelas) => {
+                const td = document.createElement('td');
+                td.className = kelas;
+                td.textContent = teks === null || teks === undefined || teks === '' ? '—' : String(teks);
+
+                return td;
+            };
+
+            tr.append(
+                sel(ubah.field, 'table-td font-medium'),
+                sel(ubah.before, 'table-td text-sm text-gray-600 dark:text-gray-400'),
+                sel(ubah.after, 'table-td text-sm'),
+            );
+            body.append(tr);
+        });
+
+        const ada = baris.length > 0;
+        body.closest('table')?.classList.toggle('hidden', !ada);
+        kosong?.classList.toggle('hidden', ada);
+    }
+};
+
 document.querySelectorAll('[data-modal-open]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
         const modal = document.querySelector(`[data-modal="${trigger.dataset.modalOpen}"]`);
@@ -552,6 +599,10 @@ document.querySelectorAll('[data-modal-open]').forEach((trigger) => {
         }
 
         isiFormModal(modal, trigger);
+
+        if (trigger.dataset.detail) {
+            isiDetailModal(modal, trigger.dataset.detail);
+        }
 
         const deleteForm = modal.querySelector('[data-delete-form]');
         const aksiHapus = trigger.dataset.hapus || trigger.dataset.url;

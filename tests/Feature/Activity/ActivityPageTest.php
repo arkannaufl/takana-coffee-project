@@ -51,7 +51,10 @@ test('admin melihat baris semua pengguna di daftar log', function () {
         ->assertSee($admin->name)
         ->assertSee($staf->name)
         ->assertSee('Semua pengguna')
-        ->assertSee(route('activity.show', $logAdmin));
+        // Detail kini modal di daftar, bukan halaman sendiri.
+        ->assertSee('data-modal-open="activity-detail"', false)
+        ->assertSee('data-detail=', false)
+        ->assertDontSee('/activity/'.$logAdmin->id);
 });
 
 test('manager hanya melihat barisnya sendiri dan tanpa filter pengguna', function () {
@@ -124,16 +127,16 @@ test('filter tanggal dan model mempersempit daftar admin', function () {
         ->and($model->viewData('logs')->pluck('description')->all())->toBe(['Log akhir', 'Log awal']);
 });
 
-test('detail menampilkan diff lama ke baru dan menjaga batas role', function () {
+test('modal detail memuat diff lama ke baru dan batas role tetap dijaga', function () {
     $admin = activityPageActor('admin');
     $manager = activityPageActor('manager', ['division' => 'operasional']);
     $staf = activityPageStaf();
 
-    $logStaf = activityPageLog($staf, ['description' => 'Harga naik']);
-    $logManager = activityPageLog($manager, ['description' => 'Jejak manager']);
+    activityPageLog($staf, ['description' => 'Harga naik']);
+    activityPageLog($manager, ['description' => 'Jejak manager']);
 
     $this->actingAs($admin)
-        ->get(route('activity.show', $logStaf))
+        ->get(route('activity.index'))
         ->assertOk()
         ->assertSee('Sebelum')
         ->assertSee('Sesudah')
@@ -142,14 +145,17 @@ test('detail menampilkan diff lama ke baru dan menjaga batas role', function () 
         ->assertSee('180000')
         ->assertSee($staf->name);
 
-    $this->actingAs($manager)->get(route('activity.show', $logStaf))->assertForbidden();
-
+    // Manager tidak melihat baris staf pada daftar, jadi detailnya pun tidak ada.
     $this->actingAs($manager)
-        ->get(route('activity.show', $logManager))
+        ->get(route('activity.index'))
         ->assertOk()
-        ->assertSee('Jejak manager');
+        ->assertSee('Jejak manager')
+        ->assertDontSee('Harga naik');
 
-    $this->actingAs($staf)->get(route('activity.show', $logManager))->assertForbidden();
+    $this->actingAs($staf)
+        ->get(route('activity.index'))
+        ->assertOk()
+        ->assertDontSee('Jejak manager');
 });
 
 test('detail membuat dan menghapus hanya menampilkan satu sisi', function () {
@@ -172,17 +178,17 @@ test('detail membuat dan menghapus hanya menampilkan satu sisi', function () {
     ]);
 
     $this->actingAs($admin)
-        ->get(route('activity.show', $create))
+        ->get(route('activity.index'))
         ->assertOk()
         ->assertSee('Biji Kopi')
-        ->assertSee('—')
-        ->assertSee('Dibuat');
-
-    $this->actingAs($admin)
-        ->get(route('activity.show', $delete))
-        ->assertOk()
         ->assertSee('Biji Lama')
+        ->assertSee('—')
+        ->assertSee('Dibuat')
         ->assertSee('Dihapus');
+
+    // Sisi kosong tetap tampil sebagai em dash pada muatan modal.
+    expect($create->changes()[0])->toMatchArray(['field' => 'Nama', 'before' => '—'])
+        ->and($delete->changes()[0])->toMatchArray(['field' => 'Nama', 'after' => '—']);
 });
 
 test('daftar kosong menampilkan pesan tanpa aktivitas', function () {

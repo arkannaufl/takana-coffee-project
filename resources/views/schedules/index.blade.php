@@ -10,6 +10,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Satu staf satu shift per tanggal. Bentrok jadwal ditolak sistem.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <x-ui.stat-inline :count="$schedules->total()" label="jadwal tersusun" icon="calendar" />
                 @can('create', App\Models\ShiftSchedule::class)
                     <x-ui.btn type="button" data-modal-open="jadwal-modal" data-url="{{ route('schedules.store') }}" data-title="Tambah Jadwal">Tambah Jadwal</x-ui.btn>
                 @endcan

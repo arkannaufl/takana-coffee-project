@@ -10,6 +10,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Shift dipakai sebagai pilihan jadwal staf dan acuan presensi.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <x-ui.stat-inline :count="$shifts->total()" label="shift terdaftar" icon="calendar" />
                 @can('create', App\Models\Shift::class)
                     <x-ui.btn type="button" data-modal-open="shift-modal" data-url="{{ route('shifts.store') }}" data-title="Tambah Shift">Tambah Shift</x-ui.btn>
                 @endcan

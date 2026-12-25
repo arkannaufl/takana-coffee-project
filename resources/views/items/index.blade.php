@@ -10,6 +10,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Harga satuan dihitung dari harga kemasan dibagi qty kemasan.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <x-ui.stat-inline :count="$items->total()" label="barang dalam katalog" icon="item" />
                 @can('viewAny', App\Models\Item::class)
                     <x-ui.btn :href="route('exports.download', 'items')" variant="secondary">Export XLSX</x-ui.btn>
                 @endcan

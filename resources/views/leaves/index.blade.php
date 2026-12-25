@@ -15,9 +15,12 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Cuti & Izin</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Ajukan cuti, izin, atau sakit dan pantau status persetujuannya.</p>
             </div>
-            @can('leave.create')
-                <x-ui.btn :href="route('leaves.create')">Ajukan cuti</x-ui.btn>
-            @endcan
+            <div class="flex flex-wrap items-center gap-2">
+                <x-ui.stat-inline :count="$leaveRequests->total()" label="pengajuan cuti" icon="calendar" />
+                @can('leave.create')
+                    <x-ui.btn :href="route('leaves.create')">Ajukan cuti</x-ui.btn>
+                @endcan
+            </div>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">

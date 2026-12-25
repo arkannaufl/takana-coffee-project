@@ -31,6 +31,7 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
+                <x-ui.stat-inline :count="$purchases->total()" label="pengajuan tercatat" icon="document" />
                 <span class="inline-flex w-fit items-center gap-2 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-700 ring-1 ring-amber-600/10 dark:bg-amber-500/10 dark:text-amber-300">
                     <span class="size-2 rounded-full bg-amber-500" aria-hidden="true"></span>
                     {{ $metrics['pending'] }} menunggu tinjauan

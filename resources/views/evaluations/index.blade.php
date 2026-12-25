@@ -9,7 +9,10 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Penilaian Karyawan</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Nilai staf di cabang Anda per periode. Hasil hanya dapat dilihat admin dan manager operasional.</p>
             </div>
-            <x-ui.btn :href="route('staff.evaluations.create', array_filter(['period' => $filters['period']]))">Isi Penilaian</x-ui.btn>
+            <div class="flex flex-wrap items-center gap-2">
+                <x-ui.stat-inline :count="$evaluations->total()" label="penilaian tercatat" icon="star" />
+                <x-ui.btn :href="route('staff.evaluations.create', array_filter(['period' => $filters['period']]))">Isi Penilaian</x-ui.btn>
+            </div>
         </div>
 
         <x-ui.card :padded="false">

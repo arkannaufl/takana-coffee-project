@@ -132,7 +132,6 @@ Route::middleware('auth')->group(function (): void {
     // (Ruling 1), cakupan baris ditegakkan `ActivityQuery` + `ActivityLogPolicy`.
     Route::middleware(['role:admin,manager,staf', 'staff-menu:log_aktivitas'])->group(function (): void {
         Route::get('activity', [ActivityLogController::class, 'index'])->name('activity.index');
-        Route::get('activity/{activityLog}', [ActivityLogController::class, 'show'])->name('activity.show');
     });
     Route::middleware(['role:admin,manager'])->group(function (): void {
         Route::get('manager/schedules', [ScheduleController::class, 'index'])->name('schedules.index');

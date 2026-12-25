@@ -15,6 +15,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Admin membuat manager; manager operasional membuat staf cabang beserta menu stafnya.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <x-ui.stat-inline :count="$users->total()" label="pengguna terdaftar" icon="user" />
                 @can('viewAny', App\Models\User::class)
                     <x-ui.btn :href="route('exports.download', 'users')" variant="secondary">Export XLSX</x-ui.btn>
                 @endcan

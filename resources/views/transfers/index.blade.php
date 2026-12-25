@@ -20,6 +20,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Pemindahan stok antar cabang beserta keputusan dan penerimaannya.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <x-ui.stat-inline :count="$transfers->total()" label="transfer tercatat" icon="item" />
                 @can('transfers.create')
                     <x-ui.btn :href="route('transfers.create')">Buat transfer</x-ui.btn>
                 @endcan

@@ -110,9 +110,10 @@ test('alur log aktivitas terbukti utuh dari tulis jejak sampai export', function
     $this->actingAs($stafB)->get(route('activity.index'))->assertForbidden();
     $this->actingAs($compro)->get(route('activity.index'))->assertForbidden();
 
-    // (g) admin membuka detail log harga → kolom Harga Kemasan dengan nilai lama & baru.
+    // (g) admin membuka detail log harga lewat modal di daftar → kolom Harga Kemasan
+    // dengan nilai lama & baru.
     $this->actingAs($admin)
-        ->get(route('activity.show', $logHarga))
+        ->get(route('activity.index'))
         ->assertOk()
         ->assertSee('Harga Kemasan')
         ->assertSee('20000')
@@ -143,7 +144,7 @@ test('alur log aktivitas terbukti utuh dari tulis jejak sampai export', function
 
     $this->actingAs($manager)->get(route('exports.download', ['subject' => 'activity']))->assertForbidden();
 
-    // (j) hapus barang → log delete menyimpan snapshot di sisi "Sebelum" dan detailnya terbuka.
+    // (j) hapus barang → log delete menyimpan snapshot di sisi "Sebelum" dan modal detailnya terisi.
     $barangHapus = Item::factory()->create(['name' => 'Barang Hapus', 'package_price' => 5000, 'is_active' => true]);
     $barangHapus->delete();
 
@@ -157,7 +158,7 @@ test('alur log aktivitas terbukti utuh dari tulis jejak sampai export', function
         ->and($logHapus->old_values['name'])->toBe('Barang Hapus');
 
     $this->actingAs($admin)
-        ->get(route('activity.show', $logHapus))
+        ->get(route('activity.index'))
         ->assertOk()
         ->assertSee('Barang Hapus')
         ->assertSee('Dihapus')
