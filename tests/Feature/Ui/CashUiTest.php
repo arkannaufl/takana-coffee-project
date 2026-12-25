@@ -76,3 +76,15 @@ it('menampilkan daftar akun kas dengan kolom saldo berjalan', function () {
         ->toContain('Saldo berjalan')
         ->toContain('BCA');
 });
+
+it('membuka modal ubah transaksi dari detail kas', function () {
+    $data = cashUiFixtures();
+    $transaksi = CashTransaction::query()->firstOrFail();
+
+    $html = $this->actingAs($data['manager'])->get(route('cash.transactions.show', $transaksi))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('data-modal-open="ubah-kas-modal"')
+        ->toContain('data-modal="ubah-kas-modal"')
+        ->toContain('Ubah Transaksi Kas');
+});
