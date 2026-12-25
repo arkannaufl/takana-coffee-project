@@ -574,9 +574,8 @@
     background-color: var(--color-gray-800);
 }
 
-/* Di mode gelap tepi kotak diberi border lebih terang supaya tidak menyatu dengan latar. */
 :where(.dark, .dark *) .form-checkbox:checked,
 :where(.dark, .dark *) .form-checkbox:indeterminate {
-    border-color: var(--color-brand-400);
+    border-color: var(--color-brand-500);
     background-color: var(--color-brand-500);
 }

@@ -24,7 +24,7 @@
 <div class="w-full overflow-x-auto">
     <table {{ $attributes->merge(['class' => 'w-full min-w-full text-left']) }}>
         @if ($columns->isNotEmpty())
-            <thead class="border-y border-coffee-200 bg-coffee-50 dark:border-gray-800 dark:bg-gray-800/60">
+            <thead class="border-y border-coffee-200 bg-coffee-50 dark:border-gray-800 dark:bg-gray-900">
                 <tr>
                     @if ($selectable)
                         <th scope="col" class="table-th w-12">
