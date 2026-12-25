@@ -34,12 +34,12 @@ test('admin melihat menu master data, staf tidak', function () {
         ->assertSee('Master Pengguna');
 });
 
-test('judul grup menu memakai ikon circle-stack dan truck', function () {
+test('judul grup menu memakai ikon circle-stack dan cube', function () {
     $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
     $html = $this->actingAs($admin)->get('/admin/dashboard')->assertOk()->getContent();
 
-    // circle-stack (Master Data) dan truck (Operasional) dari heroicons outline 24.
+    // circle-stack (Master Data) dan cube (Operasional) dari heroicons outline 24.
     expect($html)->toContain('M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375')
-        ->toContain('M8.25 18.75a1.5 1.5 0 0 1-3 0');
+        ->toContain('m21 7.5-9-5.25L3 7.5m18 0-9 5.25');
 });

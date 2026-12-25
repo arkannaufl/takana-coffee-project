@@ -23,7 +23,7 @@ return [
     ],
     [
         'group' => 'Operasional',
-        'icon' => 'truck',
+        'icon' => 'cube',
         'items' => [
             ['label' => 'Jadwal Shift', 'route' => 'shifts.index', 'icon' => 'calendar', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
             ['label' => 'Jadwal Staf', 'route' => 'schedules.index', 'icon' => 'calendar', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
