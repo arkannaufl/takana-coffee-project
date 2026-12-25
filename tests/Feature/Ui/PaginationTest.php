@@ -120,8 +120,9 @@ it('memasang pagination pada semua tabel termasuk halaman detail dan laporan', f
     // dipecah per halaman, baris di halaman lain tidak ikut terkirim.
     $tanpa = $bertabel
         ->except(['purchases/receive.blade.php'])
-        ->filter(fn ($isi) => str_contains($isi, '<x-ui.table'))
-        ->reject(fn ($isi) => substr_count($isi, '<x-ui.pagination') >= substr_count($isi, '<x-ui.table'))
+        ->filter(fn ($isi) => preg_match('/<x-ui\.table[\s>]/', $isi) === 1)
+        // <x-ui.table-toolbar> bukan tabel; hitung hanya tag tabel yang sebenarnya.
+        ->reject(fn ($isi) => substr_count($isi, '<x-ui.pagination') >= preg_match_all('/<x-ui\.table[\s>]/', $isi))
         ->keys();
 
     expect($tanpa->all())->toBe([]);

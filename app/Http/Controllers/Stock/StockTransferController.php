@@ -35,6 +35,10 @@ class StockTransferController extends Controller
             ->with(['fromBranch', 'toBranch', 'requester'])
             ->withCount('items')
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
+            ->when(trim((string) $request->input('q', '')) !== '', function ($query) use ($request): void {
+                $cari = '%'.trim((string) $request->input('q')).'%';
+                $query->where(fn ($sub) => $sub->where('code', 'like', $cari)->orWhere('note', 'like', $cari));
+            })
             ->orderByDesc('id')
             ->paginate(PerPage::resolve())->withQueryString();
 

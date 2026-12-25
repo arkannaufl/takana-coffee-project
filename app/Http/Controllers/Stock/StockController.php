@@ -65,6 +65,8 @@ class StockController extends Controller
             ->selectRaw('SUM(CASE WHEN totals.qty < COALESCE(overrides.min_stock, items.min_stock) THEN 1 ELSE 0 END) as menipis')
             ->selectRaw('SUM(CASE WHEN totals.qty >= COALESCE(overrides.min_stock, items.min_stock) THEN 1 ELSE 0 END) as aman')
             ->selectRaw('COUNT(*) as total')
+            ->selectRaw('COUNT(DISTINCT items.id) as barang')
+            ->selectRaw('SUM(totals.qty * items.unit_price) as nilai')
             ->when($request->filled('q'), fn ($query) => $query->where('items.name', 'like', '%'.$request->string('q')->toString().'%'))
             ->first();
 
@@ -72,6 +74,8 @@ class StockController extends Controller
             'total' => (int) ($summaryRows->total ?? 0),
             'aman' => (int) ($summaryRows->aman ?? 0),
             'menipis' => (int) ($summaryRows->menipis ?? 0),
+            'barang' => (int) ($summaryRows->barang ?? 0),
+            'nilai' => (float) ($summaryRows->nilai ?? 0),
         ];
 
         return view('stock.index', compact('rows', 'branches', 'summary'));

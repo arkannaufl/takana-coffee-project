@@ -24,6 +24,12 @@ class ScheduleController extends Controller
             ->with(['user', 'shift', 'branch'])
             ->when($request->filled('work_date'), fn ($query) => $query->whereDate('work_date', $request->string('work_date')->toString()))
             ->when($request->filled('branch_id'), fn ($query) => $query->where('branch_id', $request->integer('branch_id')))
+            ->when(trim((string) $request->input('q', '')) !== '', function ($query) use ($request): void {
+                $cari = '%'.trim((string) $request->input('q')).'%';
+                $query->where(fn ($sub) => $sub
+                    ->whereHas('user', fn ($u) => $u->where('name', 'like', $cari))
+                    ->orWhereHas('shift', fn ($s) => $s->where('name', 'like', $cari)));
+            })
             ->when(auth()->user()->role === 'manager', fn ($query) => $query->where('branch_id', auth()->user()->branch_id))
             ->orderBy('work_date')
             ->paginate(PerPage::resolve())->withQueryString();

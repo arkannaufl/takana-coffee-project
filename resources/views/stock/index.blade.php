@@ -10,7 +10,6 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Saldo stok per cabang dari seluruh pergerakan yang tercatat.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <x-ui.stat-inline :count="$rows->total()" label="baris stok tercatat" icon="item" />
                 @can('stock.report')
                     <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'stocks', 'branch_id' => request('branch_id'), 'low' => request('low'), 'q' => request('q')]))" variant="secondary">
                         Export XLSX
@@ -35,7 +34,7 @@
             </div>
         @endif
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <x-ui.card>
                 <div data-card="stock-summary">
                     <p class="text-sm text-gray-600 dark:text-gray-400">Baris stok</p>
@@ -44,14 +43,20 @@
                 </div>
             </x-ui.card>
             <x-ui.card>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Stok aman</p>
-                <p class="mt-3 text-title-sm font-semibold tabular-nums text-green-700 dark:text-green-300" data-summary="aman">{{ $summary['aman'] }}</p>
-                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Qty di atas batas minimal</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Barang</p>
+                <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90" data-summary="barang">{{ $summary['barang'] }}</p>
+                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Jenis barang bersaldo</p>
             </x-ui.card>
             <x-ui.card>
                 <p class="text-sm text-gray-600 dark:text-gray-400">Stok menipis</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-red-700 dark:text-red-300" data-summary="menipis">{{ $summary['menipis'] }}</p>
                 <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Perlu pengadaan atau transfer</p>
+            </x-ui.card>
+            <x-ui.card>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Nilai stok</p>
+                <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90" data-summary="nilai">Rp {{ number_format($summary['nilai'], 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Qty × harga beli</p>
+                <p class="sr-only" data-summary="aman">{{ $summary['aman'] }}</p>
             </x-ui.card>
         </div>
 

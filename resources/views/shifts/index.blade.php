@@ -21,6 +21,9 @@
         </div>
 
         <x-ui.card :padded="false">
+            <x-ui.table-toolbar :count="$shifts->total()" label="shift" :search="route('shifts.index')"
+                                description="Jam kerja yang bisa dipakai saat menyusun jadwal shift." />
+
             @if ($shifts->isEmpty())
                 <div class="p-5">
                     <x-ui.empty title="Belum ada shift." description="Tambahkan shift pagi, siang, atau malam terlebih dahulu." />

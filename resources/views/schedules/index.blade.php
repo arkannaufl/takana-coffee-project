@@ -23,7 +23,8 @@
 
         <x-ui.card :padded="false">
             <form method="GET" data-filter="schedules"
-                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-4 xl:items-end sm:p-6">
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-5 xl:items-end sm:p-6">
+                <x-ui.form-input id="q" name="q" label="Cari" :value="request('q')" placeholder="Nama staf atau shift" />
                 <x-ui.form-input id="work_date" name="work_date" type="date" label="Tanggal" :value="request('work_date')" />
                 <label class="flex flex-col gap-1.5">
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-400">Cabang</span>

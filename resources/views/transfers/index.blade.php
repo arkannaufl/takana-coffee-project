@@ -56,6 +56,11 @@
                     </div>
                     <form method="GET" data-filter="stock-transfers" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:items-end">
                         <label class="flex flex-col gap-1.5">
+                            <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cari</span>
+                            <input type="search" name="q" value="{{ request('q') }}" placeholder="Kode atau catatan"
+                                   class="h-11 w-full rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 xl:w-56">
+                        </label>
+                        <label class="flex flex-col gap-1.5">
                             <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
                             <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 xl:w-44">
                                 <option value="">Semua cabang</option>

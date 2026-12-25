@@ -21,14 +21,24 @@
         </div>
 
         <x-ui.card :padded="false">
+            <x-ui.table-toolbar :count="$branches->total()" label="cabang" :search="route('branches.index')"
+                                description="Daftar cabang Takana Coffee beserta alamat dan kontaknya." />
+
             @if ($branches->isEmpty())
                 <div class="p-5">
                     <x-ui.empty title="Tidak ada cabang." description="Tambahkan cabang agar presensi dan jadwal punya titik acuan." />
                 </div>
             @else
-                <x-ui.table :headers="['Nama', ['label' => 'Alamat', 'mobile' => false], ['label' => 'Koordinat', 'mobile' => false], 'Status', ['label' => 'Aksi', 'align' => 'right']]">
+                @php
+                    $bisaHapus = $branches->isNotEmpty() && auth()->user()?->can('delete', $branches->first());
+                @endphp
+                <x-ui.table :selectable="$bisaHapus" :headers="['Nama', ['label' => 'Alamat', 'mobile' => false], ['label' => 'Koordinat', 'mobile' => false], 'Status', ['label' => 'Aksi', 'align' => 'right']]">
                     @foreach ($branches as $branch)
                         <tr data-branch-row="{{ $branch->id }}">
+                            <td class="table-td w-10 pr-0">
+                                <input type="checkbox" name="ids[]" value="{{ $branch->id }}" form="bulk-hapus-branches" data-bulk-item aria-label="Pilih baris"
+                                       class="size-4 rounded border-coffee-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-900">
+                            </td>
                             <td class="table-td">
                                 <span class="block max-w-[150px] truncate font-medium text-gray-800 dark:text-white/90 sm:max-w-[170px]" title="{{ $branch->name }}">{{ $branch->name }}</span>
                             </td>
@@ -70,6 +80,17 @@
                         </tr>
                     @endforeach
                 </x-ui.table>
+                @if ($bisaHapus)
+<div class="flex items-center justify-end gap-2 border-t border-coffee-200 px-5 py-3 dark:border-gray-800">
+                    <x-ui.btn type="submit" form="bulk-hapus-branches" data-bulk-submit disabled variant="secondary">
+                        Hapus terpilih (<span data-bulk-count>0</span>)
+                    </x-ui.btn>
+                </div>
+                <form id="bulk-hapus-branches" method="POST" action="{{ route('branches.bulk-destroy') }}" class="hidden">
+                    @csrf
+                    @method('DELETE')
+                </form>
+                @endif
 
                 <x-ui.pagination :paginator="$branches" />
             @endif

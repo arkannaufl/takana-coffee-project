@@ -27,7 +27,8 @@
 
         <x-ui.card :padded="false">
             <form method="GET" action="{{ route('users.index') }}" data-filter="users"
-                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-4 xl:items-end sm:p-6">
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-6 xl:items-end sm:p-6">
+                <x-ui.form-input id="q" name="q" label="Cari" :value="request('q')" placeholder="Nama atau email" />
                 <x-ui.select id="role" name="role" label="Peran" :options="['' => 'Semua'] + collect($roles)->mapWithKeys(fn ($role) => [$role => $role === 'manager' ? 'Manager' : 'Staf'])->all()"
                              :selected="request('role')" />
                 <x-ui.select id="branch_id" name="branch_id" label="Cabang" :options="['' => 'Semua'] + $branches->pluck('name', 'id')->all()"
@@ -43,9 +44,16 @@
                     <x-ui.empty title="Tidak ada pengguna." description="Ubah filter peran atau cabang." />
                 </div>
             @else
-                <x-ui.table :headers="['Nama', ['label' => 'Email', 'mobile' => false], 'Peran', ['label' => 'Cabang', 'mobile' => false], ['label' => 'Aksi', 'align' => 'right']]">
+                @php
+                    $bisaHapus = $users->isNotEmpty() && auth()->user()?->can('delete', $users->first());
+                @endphp
+                <x-ui.table :selectable="$bisaHapus" :headers="['Nama', ['label' => 'Email', 'mobile' => false], 'Peran', ['label' => 'Cabang', 'mobile' => false], ['label' => 'Aksi', 'align' => 'right']]">
                     @foreach ($users as $user)
                         <tr data-user-row="{{ $user->id }}">
+                            <td class="table-td w-10 pr-0">
+                                <input type="checkbox" name="ids[]" value="{{ $user->id }}" form="bulk-hapus-users" data-bulk-item aria-label="Pilih baris"
+                                       class="size-4 rounded border-coffee-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-900">
+                            </td>
                             <td class="table-td">
                                 <span class="block max-w-[110px] truncate sm:max-w-[170px] font-medium text-gray-800 dark:text-white/90" title="{{ $user->name }}">{{ $user->name }}</span>
                                 @if ($user->division)
@@ -99,6 +107,17 @@
                         </tr>
                     @endforeach
                 </x-ui.table>
+                @if ($bisaHapus)
+<div class="flex items-center justify-end gap-2 border-t border-coffee-200 px-5 py-3 dark:border-gray-800">
+                    <x-ui.btn type="submit" form="bulk-hapus-users" data-bulk-submit disabled variant="secondary">
+                        Hapus terpilih (<span data-bulk-count>0</span>)
+                    </x-ui.btn>
+                </div>
+                <form id="bulk-hapus-users" method="POST" action="{{ route('users.bulk-destroy') }}" class="hidden">
+                    @csrf
+                    @method('DELETE')
+                </form>
+                @endif
 
                 <x-ui.pagination :paginator="$users" />
             @endif

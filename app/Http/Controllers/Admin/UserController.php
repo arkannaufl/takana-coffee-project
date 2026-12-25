@@ -28,6 +28,10 @@ class UserController extends Controller
             ->when($actor->role === 'manager', fn ($q) => $q->where('role', 'staf'))
             ->when($request->filled('role') && in_array((string) $request->string('role'), $roles, true), fn ($q) => $q->where('role', $request->string('role')))
             ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->integer('branch_id')))
+            ->when(trim((string) $request->input('q', '')) !== '', function ($q) use ($request): void {
+                $cari = '%'.trim((string) $request->input('q')).'%';
+                $q->where(fn ($sub) => $sub->where('name', 'like', $cari)->orWhere('email', 'like', $cari));
+            })
             ->orderBy('name')
             ->paginate(PerPage::resolve())->withQueryString();
 
@@ -93,6 +97,43 @@ class UserController extends Controller
         $user->delete();
 
         return redirect()->route('users.index')->with('status', 'Pengguna berhasil dihapus.');
+    }
+
+    /**
+     * Hapus beberapa pengguna sekaligus. Akun sendiri dan akun yang masih
+     * terhubung data transaksi dilewati.
+     */
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $users = User::query()->whereIn('id', $data['ids'])->get();
+
+        // Akun sendiri tidak pernah ikut dihapus; saring dulu supaya policy tidak menolak seluruh aksi.
+        $dilewati = $users->filter(fn (User $user) => $request->user()?->is($user))->count();
+        $users = $users->reject(fn (User $user) => $request->user()?->is($user));
+
+        foreach ($users as $user) {
+            Gate::authorize('delete', $user);
+        }
+
+        $terhapus = 0;
+
+        foreach ($users as $user) {
+            try {
+                $user->delete();
+                $terhapus++;
+            } catch (\Throwable) {
+                $dilewati++;
+            }
+        }
+
+        return redirect()->route('users.index')
+            ->with('status', $terhapus.' pengguna dihapus.')
+            ->with('bulk_dilewati', $dilewati ? $dilewati.' pengguna dilewati (akun sendiri atau masih terhubung data).' : null);
     }
 
     /**

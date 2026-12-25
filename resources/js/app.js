@@ -736,6 +736,53 @@ if (document.querySelector('[data-cash-chart]')) {
     import('./charts').then(({ initCashCharts }) => initCashCharts());
 }
 
+// Aksi massal pada tabel: checkbox pilih semua + tombol hapus terpilih.
+document.querySelectorAll('[data-bulk-all]').forEach((semua) => {
+    const wadah = semua.closest('section') ?? document;
+    const tombol = wadah.querySelector('[data-bulk-submit]');
+    const hitungan = wadah.querySelector('[data-bulk-count]');
+    const baris = () => Array.from(wadah.querySelectorAll('[data-bulk-item]'));
+
+    const segarkan = () => {
+        const terpilih = baris().filter((k) => k.checked).length;
+
+        if (hitungan) {
+            hitungan.textContent = String(terpilih);
+        }
+
+        if (tombol) {
+            tombol.disabled = terpilih === 0;
+            tombol.setAttribute('aria-disabled', terpilih === 0 ? 'true' : 'false');
+        }
+
+        semua.checked = terpilih > 0 && terpilih === baris().length;
+        semua.indeterminate = terpilih > 0 && terpilih < baris().length;
+    };
+
+    semua.addEventListener('change', () => {
+        baris().forEach((k) => { k.checked = semua.checked; });
+        segarkan();
+    });
+
+    baris().forEach((k) => k.addEventListener('change', segarkan));
+
+    tombol?.addEventListener('click', (e) => {
+        const terpilih = baris().filter((k) => k.checked).length;
+
+        if (terpilih === 0) {
+            e.preventDefault();
+
+            return;
+        }
+
+        if (! window.confirm(`Hapus ${terpilih} data terpilih? Tindakan ini tidak bisa dibatalkan.`)) {
+            e.preventDefault();
+        }
+    });
+
+    segarkan();
+});
+
 // Tampilkan nama file terpilih pada label Indonesia (input file native
 // memakai teks Inggris "No file chosen" yang tidak bisa dilokalisasi).
 document.querySelectorAll('[data-file-name]').forEach((target) => {

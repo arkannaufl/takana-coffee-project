@@ -291,6 +291,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('admin/branches', [BranchController::class, 'store'])->name('branches.store');
     Route::get('admin/branches/{branch}/edit', [BranchController::class, 'edit'])->name('branches.edit');
     Route::put('admin/branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
+    Route::delete('admin/branches/bulk', [BranchController::class, 'bulkDestroy'])->name('branches.bulk-destroy');
     Route::delete('admin/branches/{branch}', [BranchController::class, 'destroy'])->name('branches.destroy');
 
     // Master pengguna
@@ -299,6 +300,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('admin/users', [UserController::class, 'store'])->name('users.store');
     Route::get('admin/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
     Route::put('admin/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('admin/users/bulk', [UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
     Route::delete('admin/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
     // Master barang
@@ -307,6 +309,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('admin/items', [ItemController::class, 'store'])->name('items.store');
     Route::get('admin/items/{item}/edit', [ItemController::class, 'edit'])->name('items.edit');
     Route::put('admin/items/{item}', [ItemController::class, 'update'])->name('items.update');
+    Route::delete('admin/items/bulk', [ItemController::class, 'bulkDestroy'])->name('items.bulk-destroy');
     Route::delete('admin/items/{item}', [ItemController::class, 'destroy'])->name('items.destroy');
 
     Route::get('/exports/{subject}', [ExportController::class, 'download'])->name('exports.download');
