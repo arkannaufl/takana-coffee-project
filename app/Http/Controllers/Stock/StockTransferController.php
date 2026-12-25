@@ -60,6 +60,7 @@ class StockTransferController extends Controller
         return view('transfers.index', [
             'transfers' => $transfers,
             'branches' => Branch::query()->orderBy('name')->get(),
+            'items' => Item::query()->orderBy('name')->get(['id', 'name']),
             'metrics' => $metrics,
         ]);
     }

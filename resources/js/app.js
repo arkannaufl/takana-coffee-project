@@ -437,6 +437,8 @@ const setModalOpen = (modal, open) => {
             backdrop?.classList.add('modal-backdrop-enter');
             dialog?.classList.add('modal-dialog-enter');
         });
+        // Komponen Alpine di dalam modal bisa menyetel ulang isian saat dibuka.
+        modal.dispatchEvent(new CustomEvent('modal-open', { bubbles: true }));
     } else {
         backdrop?.classList.remove('modal-backdrop-enter');
         dialog?.classList.remove('modal-dialog-enter');

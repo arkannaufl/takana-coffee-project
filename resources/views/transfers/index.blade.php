@@ -22,7 +22,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$transfers->total()" label="transfer tercatat" icon="item" />
                 @can('transfers.create')
-                    <x-ui.btn :href="route('transfers.create')">Buat transfer</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="transfer-modal" data-url="{{ route('transfers.store') }}" data-title="Buat Transfer Stok">Buat transfer</x-ui.btn>
                 @endcan
                 @can('transfers.report')
                     <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_transfers', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary" />
@@ -128,4 +128,12 @@
             @endif
         </x-ui.card>
     </section>
+
+    @can('transfers.create')
+        <x-ui.form-modal id="transfer-modal" title="Buat Transfer Stok" max-width="max-w-3xl" submit-label="Kirim transfer"
+                         description="Stok berpindah setelah transfer disetujui dan diterima cabang tujuan."
+                         :action="route('transfers.store')" :auto-open="$errors->any()">
+            @include('transfers._fields')
+        </x-ui.form-modal>
+    @endcan
 @endsection
