@@ -172,6 +172,65 @@ menuGroups.forEach((button) => {
 const dropdownAnimations = new WeakMap();
 const dropdownTimers = new WeakMap();
 
+// Panel melayang gaya demo (@floating-ui): fixed, jarak 8px dari pemicu,
+// membalik ke atas bila bawah tidak muat, dan selalu 8px di dalam layar.
+const posisikanMengambang = (pemicu, panel, jarak = 8, tepi = 8) => {
+    if (!pemicu || !panel || panel.classList.contains('hidden')) {
+        return;
+    }
+
+    const r = pemicu.getBoundingClientRect();
+    const lebar = panel.offsetWidth;
+    const tinggi = panel.offsetHeight;
+    const layarL = window.innerWidth;
+    const layarT = window.innerHeight;
+
+    const muatBawah = layarT - r.bottom - jarak - tepi;
+    const muatAtas = r.top - jarak - tepi;
+    const keBawah = tinggi <= muatBawah || muatBawah >= muatAtas;
+
+    let atas = keBawah ? r.bottom + jarak : r.top - jarak - tinggi;
+    // Demo (floating-ui flip + shift): rata kanan pemicu; kalau melewati tepi kiri,
+    // pindah rata kiri pemicu, lalu dijepit 8px di dalam layar.
+    let kiri = r.right - lebar;
+    const rataKanan = kiri >= tepi;
+
+    if (!rataKanan) {
+        kiri = r.left;
+    }
+
+    kiri = Math.min(Math.max(kiri, tepi), Math.max(tepi, layarL - lebar - tepi));
+    atas = Math.min(Math.max(atas, tepi), Math.max(tepi, layarT - tinggi - tepi));
+
+    // Layar pendek: panel dipendekkan dan bisa digulir supaya isinya tidak terpotong.
+    const batasTinggi = layarT - tepi * 2;
+    const terlaluTinggi = tinggi > batasTinggi;
+
+    if (terlaluTinggi) {
+        atas = tepi;
+    }
+
+    Object.assign(panel.style, {
+        position: 'fixed',
+        left: `${Math.round(kiri)}px`,
+        top: `${Math.round(atas)}px`,
+        maxHeight: terlaluTinggi ? `${batasTinggi}px` : '',
+        overflowY: terlaluTinggi ? 'auto' : '',
+        transformOrigin: `${keBawah ? 'top' : 'bottom'} ${rataKanan ? 'right' : 'left'}`,
+    });
+};
+
+const panelTerbuka = () => [...document.querySelectorAll('[data-notification-menu], [data-user-menu-content]')].filter((panel) => !panel.classList.contains('hidden'));
+
+const segarkanPosisiPanel = () => {
+    panelTerbuka().forEach((panel) => {
+        const wadah = panel.closest('[data-notification], [data-user-menu]');
+        posisikanMengambang(wadah?.querySelector('button'), panel);
+    });
+};
+
+['resize', 'scroll'].forEach((peristiwa) => window.addEventListener(peristiwa, segarkanPosisiPanel, { passive: true }));
+
 const animateDropdown = (content, open) => {
     dropdownAnimations.get(content)?.cancel();
     const pendingTimer = dropdownTimers.get(content);
@@ -223,6 +282,10 @@ document.querySelectorAll('[data-notification], [data-user-menu]').forEach((cont
         toggles.forEach((button) => button.setAttribute('aria-expanded', String(open)));
         // Panah di tombol pengguna berputar seperti demo.
         container.querySelector('[data-user-chevron]')?.classList.toggle('rotate-180', open);
+
+        if (open) {
+            posisikanMengambang(container.querySelector('button'), content);
+        }
     };
 
     toggles.forEach((button) => {

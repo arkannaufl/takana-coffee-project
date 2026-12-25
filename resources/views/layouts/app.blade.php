@@ -126,7 +126,7 @@
                                     <path d="M9.861 1.876v1.25m0 0a5.625 5.625 0 0 1 5.625 5.625v6.041H4.236V8.751a5.625 5.625 0 0 1 5.625-5.625Zm-1.25 14.166h2.5m-7.917-2.5h13.334" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
                             </button>
-                            <div data-notification-menu class="absolute top-full right-0 z-50 mt-2 hidden w-87.5 max-w-[calc(100vw-1rem)] origin-top-right flex-col gap-1 overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg outline-none sm:w-90.25 dark:border-gray-800 dark:bg-coffee-card">
+                            <div data-notification-menu class="fixed top-0 left-0 z-50 hidden w-87.5 max-w-[calc(100vw-1rem)] origin-top-right flex-col gap-1 overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg outline-none sm:w-90.25 dark:border-gray-800 dark:bg-coffee-card">
                                 <div class="flex items-center justify-between pb-3">
                                     <h2 class="text-title-sm font-semibold text-gray-800 dark:text-gray-200">Pemberitahuan</h2>
                                     <button type="button" data-notification-toggle aria-label="Tutup pemberitahuan" class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border-none bg-transparent text-gray-700 transition-all hover:bg-gray-50 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">
@@ -185,7 +185,7 @@
                                 <path d="M4.792 7.396 10 12.604l5.208-5.208" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </button>
-                        <div data-user-menu-content id="user-menu" role="menu" aria-orientation="vertical" class="absolute top-full right-0 z-50 mt-2 hidden w-65 origin-top-right flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg outline-none dark:border-gray-800 dark:bg-coffee-card">
+                        <div data-user-menu-content id="user-menu" role="menu" aria-orientation="vertical" class="fixed top-0 left-0 z-50 hidden w-65 max-w-[calc(100vw-1rem)] origin-top-right flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg outline-none dark:border-gray-800 dark:bg-coffee-card">
                             <div class="px-3 py-2">
                                 <span class="block text-sm font-medium text-gray-700 dark:text-gray-400">{{ auth()->user()->name }}</span>
                                 <span class="mt-0.5 block truncate text-xs text-gray-500 dark:text-gray-400">{{ auth()->user()->email }}</span>

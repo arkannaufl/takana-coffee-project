@@ -50,6 +50,20 @@ it('menyaring tautan sidebar dari kotak pencarian header', function () {
         ->and($sidebar)->toContain('data-sidebar-label="{{ $item[\'label\'] }}"');
 });
 
+it('memosisikan dropdown header secara melayang di semua breakpoint', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
+    $js = File::get(resource_path('js/app.js'));
+
+    // Demo memakai floating-ui: panel fixed, bukan absolute yang bisa terpotong breakpoint.
+    expect($html)->toContain('class="fixed top-0 left-0 z-50 hidden w-87.5 max-w-[calc(100vw-1rem)]')
+        ->toContain('class="fixed top-0 left-0 z-50 hidden w-65 max-w-[calc(100vw-1rem)]')
+        ->not->toContain('absolute top-full right-0 z-50 mt-2 hidden w-87.5')
+        ->and($js)->toContain('const posisikanMengambang')
+        ->and($js)->toContain('window.addEventListener(peristiwa, segarkanPosisiPanel')
+        ->and($js)->toContain('overflowY: terlaluTinggi');
+});
+
 it('menampilkan breadcrumb beranda dan judul halaman', function () {
     $admin = User::factory()->create(['role' => 'admin']);
 
