@@ -40,6 +40,7 @@ class StockUsageController extends Controller
             'branches' => $user->role === 'staf'
                 ? collect()
                 : Branch::query()->orderBy('name')->get(),
+            'items' => Item::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'unit']),
         ]);
     }
 

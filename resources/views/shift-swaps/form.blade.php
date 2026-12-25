@@ -23,16 +23,11 @@
             <form method="POST" action="{{ route('shift-swaps.store') }}" class="flex flex-col gap-5">
                 @csrf
 
-                <x-ui.select id="requester_schedule_id" name="requester_schedule_id" label="Jadwal saya" :options="$schedules->mapWithKeys(fn ($schedule) => [$schedule->id => $schedule->work_date->format('Y-m-d').' - '.$schedule->shift->name])->all()"
-                             :selected="old('requester_schedule_id')" :required="true" placeholder="Pilih jadwal" />
-                <x-ui.select id="target_schedule_id" name="target_schedule_id" label="Jadwal rekan" :options="$targets->mapWithKeys(fn ($schedule) => [$schedule->id => $schedule->user->name.' - '.$schedule->work_date->format('Y-m-d').' - '.$schedule->shift->name])->all()"
-                             :selected="old('target_schedule_id')" :required="true" placeholder="Pilih jadwal rekan" />
-                <x-ui.form-input id="note" name="note" label="Catatan" :value="old('note')" placeholder="Alasan tukar shift" />
+                @include('shift-swaps._fields')
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Kirim</button>
-                    <a href="{{ route('shift-swaps.index') }}"
-                       class="inline-flex h-11 items-center justify-center rounded-lg border border-coffee-200 px-5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-300">Batal</a>
+                    <x-ui.btn>Kirim</x-ui.btn>
+                    <x-ui.btn :href="route('shift-swaps.index')" variant="secondary">Batal</x-ui.btn>
                 </div>
             </form>
         </x-ui.card>

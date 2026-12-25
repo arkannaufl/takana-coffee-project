@@ -14,7 +14,7 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Tukar Shift</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Pengajuan hanya bisa dibatalkan selama masih menunggu keputusan.</p>
             </div>
-            <x-ui.btn :href="route('shift-swaps.create')">Ajukan Tukar Shift</x-ui.btn>
+            <x-ui.btn type="button" data-modal-open="tukar-modal" data-url="{{ route('shift-swaps.store') }}" data-title="Ajukan Tukar Shift">Ajukan Tukar Shift</x-ui.btn>
         </div>
 
         <x-ui.card :padded="false">
@@ -50,4 +50,10 @@
             @endif
         </x-ui.card>
     </section>
+
+    <x-ui.form-modal id="tukar-modal" title="Ajukan Tukar Shift" max-width="max-w-2xl" submit-label="Kirim"
+                     description="Pilih jadwal Anda dan jadwal rekan yang ingin ditukar. Persetujuan manager tetap wajib."
+                     :action="route('shift-swaps.store')" :auto-open="$errors->any()">
+        @include('shift-swaps._fields')
+    </x-ui.form-modal>
 @endsection

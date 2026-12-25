@@ -14,7 +14,7 @@
                     <x-ui.btn :href="route('cash.categories.index')" variant="secondary">Kategori Pengeluaran</x-ui.btn>
                 @endcan
                 @can('cashAccount.manage')
-                    <x-ui.btn :href="route('cash.accounts.create')">Tambah Akun Kas</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="akun-modal" data-url="{{ route('cash.accounts.store') }}" data-title="Tambah Akun Kas">Tambah Akun Kas</x-ui.btn>
                 @endcan
                 @can('cashAccount.viewAny')
                     <x-ui.export-excel :href="route('exports.download', 'cash_accounts')" variant="secondary" />
@@ -59,10 +59,18 @@
                             </td>
                             <td class="table-td whitespace-nowrap">
                                 @can('cashAccount.manage')
-                                    <a href="{{ route('cash.accounts.edit', $account) }}"
-                                       class="inline-flex h-9 items-center rounded-lg border border-coffee-200 px-3 text-xs font-medium text-gray-700 hover:border-brand-500 hover:text-brand-700 dark:border-gray-700 dark:text-gray-300 dark:hover:text-brand-300">
-                                        Ubah
-                                    </a>
+                                    <x-ui.icon-action icon="edit" label="Ubah akun {{ $account->name }}"
+                                                      data-modal-open="akun-modal"
+                                                      data-url="{{ route('cash.accounts.update', $account) }}"
+                                                      data-method="PUT"
+                                                      data-title="Ubah Akun Kas"
+                                                      data-fields="{{ json_encode([
+                                                          'name' => $account->name,
+                                                          'type' => $account->type,
+                                                          'opening_balance' => (string) $account->opening_balance,
+                                                          'opening_date' => $account->opening_date?->format('Y-m-d'),
+                                                          'is_active' => (bool) $account->is_active,
+                                                      ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }}" />
                                 @endcan
                             </td>
                         </tr>
@@ -73,4 +81,12 @@
             @endif
         </x-ui.card>
     </section>
+
+    @can('cashAccount.manage')
+        <x-ui.form-modal id="akun-modal" title="Tambah Akun Kas" submit-label="Simpan"
+                         description="Saldo awal menjadi titik mulai perhitungan saldo berjalan akun ini."
+                         :action="route('cash.accounts.store')" :auto-open="$errors->any()">
+            @include('cash.accounts._fields', ['account' => new App\Models\CashAccount])
+        </x-ui.form-modal>
+    @endcan
 @endsection

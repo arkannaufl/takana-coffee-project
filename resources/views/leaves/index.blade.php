@@ -18,7 +18,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$leaveRequests->total()" label="pengajuan cuti" icon="calendar" />
                 @can('leave.create')
-                    <x-ui.btn :href="route('leaves.create')">Ajukan cuti</x-ui.btn>
+                    <x-ui.btn type="button" data-modal-open="cuti-modal" data-url="{{ route('leaves.store') }}" data-title="Ajukan Cuti & Izin">Ajukan cuti</x-ui.btn>
                 @endcan
             </div>
         </div>
@@ -90,4 +90,12 @@
             @endif
         </x-ui.card>
     </section>
+
+    @can('leave.create')
+        <x-ui.form-modal id="cuti-modal" title="Ajukan Cuti & Izin" max-width="max-w-2xl" submit-label="Kirim pengajuan"
+                         description="Pengajuan akan masuk antrean persetujuan manager operasional."
+                         :action="route('leaves.store')" :auto-open="$errors->any()">
+            @include('leaves._fields')
+        </x-ui.form-modal>
+    @endcan
 @endsection

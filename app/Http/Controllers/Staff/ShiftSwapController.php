@@ -23,7 +23,10 @@ class ShiftSwapController extends Controller
             ->paginate(PerPage::resolve())
             ->withQueryString();
 
-        return view('shift-swaps.index', compact('requests'));
+        $schedules = ShiftSchedule::query()->with(['shift', 'branch'])->upcoming()->where('user_id', auth()->id())->get();
+        $targets = ShiftSchedule::query()->with(['user', 'shift', 'branch'])->upcoming()->where('user_id', '!=', auth()->id())->get();
+
+        return view('shift-swaps.index', compact('requests', 'schedules', 'targets'));
     }
 
     public function create(): View

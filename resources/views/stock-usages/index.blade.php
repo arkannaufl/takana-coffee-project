@@ -10,7 +10,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Catatan barang yang dipakai selama operasional cabang.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <x-ui.btn :href="route('staff.stock-usage.create')">Catat pemakaian</x-ui.btn>
+                <x-ui.btn type="button" data-modal-open="pemakaian-modal" data-url="{{ route('staff.stock-usage.store') }}" data-title="Catat Pemakaian Stok">Catat pemakaian</x-ui.btn>
                 @can('stock.report')
                     <x-ui.export-excel :href="route('exports.download', 'stock_usages')" variant="secondary" />
                 @endcan
@@ -89,4 +89,12 @@
             @endif
         </x-ui.card>
     </section>
+
+    @can('create', App\Models\StockUsage::class)
+        <x-ui.form-modal id="pemakaian-modal" title="Catat Pemakaian Stok" max-width="max-w-3xl" submit-label="Simpan"
+                         description="Stok berkurang saat pemakaian disimpan. Jumlah melebihi stok akan ditolak."
+                         :action="route('staff.stock-usage.store')" :auto-open="$errors->any()">
+            @include('stock-usages._fields')
+        </x-ui.form-modal>
+    @endcan
 @endsection
