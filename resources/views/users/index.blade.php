@@ -25,7 +25,7 @@
                     <x-ui.bulk-delete form-id="bulk-hapus-users" :action="route('users.bulk-destroy')" />
                 @endif
                 @can('viewAny', App\Models\User::class)
-                    <x-ui.btn :href="route('exports.download', 'users')" variant="secondary">Export XLSX</x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', 'users')" variant="secondary" />
                 @endcan
                 @can('create', App\Models\User::class)
                     <x-ui.btn type="button" data-modal-open="pengguna-modal" data-url="{{ route('users.store') }}" data-title="Tambah Pengguna">Tambah Pengguna</x-ui.btn>

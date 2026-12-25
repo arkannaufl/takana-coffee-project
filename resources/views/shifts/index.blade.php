@@ -15,7 +15,7 @@
                     <x-ui.btn type="button" data-modal-open="shift-modal" data-url="{{ route('shifts.store') }}" data-title="Tambah Shift">Tambah Shift</x-ui.btn>
                 @endcan
                 @can('viewAny', App\Models\Shift::class)
-                    <x-ui.btn :href="route('exports.download', 'shifts')" variant="secondary">Export XLSX</x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', 'shifts')" variant="secondary" />
                 @endcan
             </div>
         </div>

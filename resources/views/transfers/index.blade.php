@@ -25,9 +25,7 @@
                     <x-ui.btn :href="route('transfers.create')">Buat transfer</x-ui.btn>
                 @endcan
                 @can('transfers.report')
-                    <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'stock_transfers', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary">
-                        Export XLSX
-                    </x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_transfers', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary" />
                 @endcan
             </div>
         </div>

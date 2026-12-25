@@ -10,9 +10,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Hanya admin dan manager operasional. Karyawan yang dinilai tidak dapat melihat skornya.</p>
             </div>
             @can('evaluation.report')
-                <x-ui.btn :href="route('exports.download', ['subject' => 'evaluations']).(request()->getQueryString() ? '?'.request()->getQueryString() : '')" variant="secondary">
-                    Export XLSX
-                </x-ui.btn>
+                <x-ui.export-excel :href="route('exports.download', ['subject' => 'evaluations']).(request()->getQueryString() ? '?'.request()->getQueryString() : '')" variant="secondary" />
             @endcan
         </div>
 

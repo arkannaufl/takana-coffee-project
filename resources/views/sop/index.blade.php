@@ -12,7 +12,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$documents->total()" label="dokumen tersimpan" icon="document" />
                 @can('sop.export')
-                    <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'sop'] + $filters, fn ($value) => $value !== ''))" variant="secondary">Export XLSX</x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'sop'] + $filters, fn ($value) => $value !== ''))" variant="secondary" />
                 @endcan
                 @can('sop.create')
                     <x-ui.btn :href="route('sop.create')">Tambah Dokumen</x-ui.btn>

@@ -11,9 +11,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 @can('stock.report')
-                    <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'stocks', 'branch_id' => request('branch_id'), 'low' => request('low'), 'q' => request('q')]))" variant="secondary">
-                        Export XLSX
-                    </x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stocks', 'branch_id' => request('branch_id'), 'low' => request('low'), 'q' => request('q')]))" variant="secondary" />
                 @endcan
                 @can('stock.adjust')
                     <button type="button" x-data x-on:click="$dispatch('open-adjustment')"

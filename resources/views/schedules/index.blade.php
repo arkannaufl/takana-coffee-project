@@ -15,7 +15,7 @@
                     <x-ui.btn type="button" data-modal-open="jadwal-modal" data-url="{{ route('schedules.store') }}" data-title="Tambah Jadwal">Tambah Jadwal</x-ui.btn>
                 @endcan
                 @can('viewAny', App\Models\ShiftSchedule::class)
-                    <x-ui.btn :href="route('exports.download', 'schedules')" variant="secondary">Export XLSX</x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', 'schedules')" variant="secondary" />
                 @endcan
                 <x-ui.btn :href="route('shift-swaps.index')" variant="secondary">Tukar Shift</x-ui.btn>
             </div>

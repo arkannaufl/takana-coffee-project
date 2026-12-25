@@ -14,7 +14,7 @@
                     <x-ui.btn :href="route('manager.cash.index')" variant="secondary">Transaksi Kas</x-ui.btn>
                 @endcan
                 @can('cash.viewAny')
-                    <x-ui.btn :href="route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft'])" variant="secondary">Export XLSX</x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft'])" variant="secondary" />
                 @endcan
             </div>
         </div>

@@ -92,7 +92,7 @@
             <x-ui.card :padded="false" title="Draft Kas Terkait">
                 <div class="flex justify-end px-5 py-3 sm:px-6">
                     @can('cash.viewAny')
-                        <x-ui.btn :href="route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft'])" variant="secondary">Export XLSX</x-ui.btn>
+                        <x-ui.export-excel :href="route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft'])" variant="secondary" />
                     @endcan
                 </div>
 

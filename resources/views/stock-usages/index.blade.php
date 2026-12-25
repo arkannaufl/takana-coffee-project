@@ -12,7 +12,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.btn :href="route('staff.stock-usage.create')">Catat pemakaian</x-ui.btn>
                 @can('stock.report')
-                    <x-ui.btn :href="route('exports.download', 'stock_usages')" variant="secondary">Export XLSX</x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', 'stock_usages')" variant="secondary" />
                 @endcan
             </div>
         </div>

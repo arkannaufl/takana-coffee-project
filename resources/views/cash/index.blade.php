@@ -22,7 +22,7 @@
                     <x-ui.btn :href="route('cash.transactions.create')">Catat Transaksi</x-ui.btn>
                 @endcan
                 @can('cash.viewAny')
-                    <x-ui.btn :href="route('exports.download', array_merge(['subject' => 'cash_transactions'], array_filter($filters, fn ($v) => $v !== '')))" variant="secondary">Export XLSX</x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', array_merge(['subject' => 'cash_transactions'], array_filter($filters, fn ($v) => $v !== '')))" variant="secondary" />
                 @endcan
             </div>
         </div>

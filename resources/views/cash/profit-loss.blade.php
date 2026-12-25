@@ -19,7 +19,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Hanya transaksi final. Kas masuk dihitung pendapatan, kas keluar dihitung beban.</p>
             </div>
             @can('cash.profitLoss')
-                <x-ui.btn :href="route('exports.download', $exportQuery)" variant="secondary">Export XLSX</x-ui.btn>
+                <x-ui.export-excel :href="route('exports.download', $exportQuery)" variant="secondary" />
             @endcan
         </div>
 

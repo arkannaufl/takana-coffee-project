@@ -68,5 +68,5 @@ it('menampilkan daftar SOP dengan filter dan badge status', function () {
     expect($html)
         ->toContain('data-filter="sop"')
         ->toContain('SOP')
-        ->toContain('Export XLSX');
+        ->toContain('Excel');
 });

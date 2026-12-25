@@ -109,7 +109,7 @@
                             @can('cash.confirm')
                                 <x-ui.btn :href="route('cash.drafts.index')" variant="secondary">Konfirmasi draft</x-ui.btn>
                             @endcan
-                            <x-ui.btn :href="route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft'])" variant="secondary">Export XLSX</x-ui.btn>
+                            <x-ui.export-excel :href="route('exports.download', ['subject' => 'cash_transactions', 'status' => 'draft'])" variant="secondary" />
                         </div>
                     </div>
 

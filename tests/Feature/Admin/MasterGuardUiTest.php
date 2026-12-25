@@ -24,7 +24,7 @@ test('admin melihat aksi tambah, ubah, hapus, dan export barang', function () {
         ->assertSee('Tambah Barang')
         ->assertSee('Ubah')
         ->assertSee('Hapus')
-        ->assertSee('Export XLSX')
+        ->assertSee('Excel')
         ->assertSee('data-hapus="'.route('items.destroy', $item).'"', false);
 });
 

@@ -16,7 +16,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$items->total()" label="barang dalam katalog" icon="item" />
                 @can('viewAny', App\Models\Item::class)
-                    <x-ui.btn :href="route('exports.download', 'items')" variant="secondary">Export XLSX</x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', 'items')" variant="secondary" />
                 @endcan
             </div>
         </div>

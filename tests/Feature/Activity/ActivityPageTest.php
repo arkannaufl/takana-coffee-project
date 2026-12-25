@@ -71,7 +71,7 @@ test('manager hanya melihat barisnya sendiri dan tanpa filter pengguna', functio
 
     $response->assertDontSee('Jejak staf lain')
         ->assertDontSee('Semua pengguna')
-        ->assertDontSee('Export XLSX');
+        ->assertDontSee('Excel');
 });
 
 test('manager memaksa filter pengguna tetap hanya melihat barisnya sendiri', function () {

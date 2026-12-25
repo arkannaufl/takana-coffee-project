@@ -211,7 +211,7 @@ test('filter status mempersempit export transfer', function () {
 });
 
 test('halaman index stok dan pengadaan menampilkan tombol export bagi purchasing', function (string $routeName) {
-    $this->actingAs(srPurchasing())->get(route($routeName))->assertOk()->assertSee('Export XLSX');
+    $this->actingAs(srPurchasing())->get(route($routeName))->assertOk()->assertSee('Excel');
 })->with(['stock.index', 'purchases.index', 'transfers.index']);
 
 test('menu operasional memuat pengajuan pembelian dan transfer stok untuk purchasing', function () {

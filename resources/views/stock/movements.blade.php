@@ -12,9 +12,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$movements->total()" label="pergerakan tercatat" icon="item" />
                 @can('stock.report')
-                    <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'stock_movements', 'branch_id' => request('branch_id'), 'type' => request('type'), 'from' => request('from'), 'to' => request('to')]))" variant="secondary">
-                        Export XLSX
-                    </x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_movements', 'branch_id' => request('branch_id'), 'type' => request('type'), 'from' => request('from'), 'to' => request('to')]))" variant="secondary" />
                 @endcan
             </div>
         </div>

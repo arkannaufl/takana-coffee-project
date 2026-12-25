@@ -18,7 +18,7 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Arus Kas Harian</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Hanya transaksi final. Draft penerimaan barang belum masuk laporan.</p>
             </div>
-            <x-ui.btn :href="route('exports.download', $exportQuery)" variant="secondary">Export XLSX</x-ui.btn>
+            <x-ui.export-excel :href="route('exports.download', $exportQuery)" variant="secondary" />
         </div>
 
         <x-ui.card :padded="false">

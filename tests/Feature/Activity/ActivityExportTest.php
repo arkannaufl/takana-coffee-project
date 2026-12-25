@@ -123,11 +123,11 @@ test('tombol export hanya dirender untuk admin', function () {
     $this->actingAs($admin)
         ->get(route('activity.index'))
         ->assertOk()
-        ->assertSee('Export XLSX')
+        ->assertSee('Excel')
         ->assertSee(route('exports.download', ['subject' => 'activity']), false);
 
     $this->actingAs($manager)
         ->get(route('activity.index'))
         ->assertOk()
-        ->assertDontSee('Export XLSX');
+        ->assertDontSee('Excel');
 });

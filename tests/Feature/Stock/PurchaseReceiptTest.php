@@ -248,7 +248,7 @@ test('halaman penerimaan menampilkan daftar draft kas terkait', function () {
     // Draft hanya bisa diexport oleh admin / manager keuangan, jadi penerima tidak melihat tombolnya.
     $response->assertSee('Draft Kas Terkait');
     $response->assertSee($draft->account->name);
-    $response->assertDontSee('Export XLSX');
+    $response->assertDontSee('Excel');
 });
 
 test('admin melihat ringkasan draft kas dan tombol export pada detail pengajuan', function () {
@@ -270,5 +270,5 @@ test('admin melihat ringkasan draft kas dan tombol export pada detail pengajuan'
 
     $response->assertOk();
     $response->assertSee('Draft Kas');
-    $response->assertSee('Export XLSX');
+    $response->assertSee('Excel');
 });

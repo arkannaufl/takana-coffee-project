@@ -11,9 +11,7 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Rekap Cuti &amp; Presensi</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Satu baris per pengguna dan tanggal, mencakup presensi serta cuti, izin, dan sakit.</p>
             </div>
-            <x-ui.btn :href="route('exports.download', ['subject' => 'leave_report']).'?'.http_build_query(request()->query())" variant="secondary">
-                Export XLSX
-            </x-ui.btn>
+            <x-ui.export-excel :href="route('exports.download', ['subject' => 'leave_report']).'?'.http_build_query(request()->query())" variant="secondary" />
         </div>
 
         <x-ui.card :padded="false">

@@ -17,7 +17,7 @@
                     <x-ui.btn :href="route('cash.accounts.create')">Tambah Akun Kas</x-ui.btn>
                 @endcan
                 @can('cashAccount.viewAny')
-                    <x-ui.btn :href="route('exports.download', 'cash_accounts')" variant="secondary">Export XLSX</x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', 'cash_accounts')" variant="secondary" />
                 @endcan
             </div>
         </div>

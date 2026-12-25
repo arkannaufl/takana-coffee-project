@@ -40,9 +40,7 @@
                     <x-ui.btn :href="route('staff.purchase-requests.create')">Buat pengajuan</x-ui.btn>
                 @endcan
                 @can('purchase.report')
-                    <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'purchase_requests', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary">
-                        Export XLSX
-                    </x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'purchase_requests', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary" />
                 @endcan
             </div>
         </div>

@@ -16,7 +16,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$branches->total()" label="cabang terdaftar" icon="branch" />
                 @can('viewAny', App\Models\Branch::class)
-                    <x-ui.btn :href="route('exports.download', 'branches')" variant="secondary">Export XLSX</x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', 'branches')" variant="secondary" />
                 @endcan
             </div>
         </div>

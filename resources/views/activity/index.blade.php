@@ -15,7 +15,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Jejak perubahan data. Admin melihat semua pengguna; pengguna lain hanya melihat jejaknya sendiri.</p>
             </div>
             @can('activity.export')
-                <x-ui.btn :href="route('exports.download', array_filter(['subject' => 'activity'] + $filters, fn ($value) => $value !== ''))" variant="secondary">Export XLSX</x-ui.btn>
+                <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'activity'] + $filters, fn ($value) => $value !== ''))" variant="secondary" />
             @endcan
         </div>
 

@@ -14,7 +14,7 @@
                     <x-ui.btn type="button" data-modal-open="kategori-modal" data-url="{{ route('cash.categories.store') }}" data-title="Tambah Kategori">Tambah Kategori</x-ui.btn>
                 @endcan
                 @can('expenseCategory.viewAny')
-                    <x-ui.btn :href="route('exports.download', 'expense_categories')" variant="secondary">Export XLSX</x-ui.btn>
+                    <x-ui.export-excel :href="route('exports.download', 'expense_categories')" variant="secondary" />
                 @endcan
             </div>
         </div>
