@@ -61,9 +61,7 @@
                 </div>
 
                 <label class="flex items-center gap-3">
-                    <input id="is_active" name="is_active" type="checkbox" value="1"
-                           @checked(old('is_active', $document->is_active ?? true))
-                           class="size-4 rounded border-coffee-300 text-brand-500 dark:border-gray-700">
+                    <x-ui.checkbox id="is_active" name="is_active" :checked="old('is_active', $document->is_active ?? true)" />
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-400">Aktif</span>
                 </label>
 

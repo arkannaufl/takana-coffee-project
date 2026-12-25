@@ -27,8 +27,9 @@ test('checkbox yang tidak dicentang tidak membawa atribut checked', function () 
     $html = $this->actingAs($admin)->get('/admin/items/'.$item->id.'/edit')->assertOk()->getContent();
     $snippet = substr($html, strpos($html, 'name="is_active"'), 400);
 
+    // Kelas Tailwind memakai varian checked:, jadi yang dicek adalah atribut checked itu sendiri.
     expect($snippet)->toContain('value="1"')
-        ->and($snippet)->not->toContain('checked');
+        ->and($snippet)->not->toMatch('/\schecked(?=[\s>])/');
 });
 
 test('kesalahan validasi tampil di halaman form', function () {

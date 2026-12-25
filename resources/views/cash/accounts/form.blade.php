@@ -43,9 +43,7 @@
                                  :value="old('opening_date', $account->opening_date?->format('Y-m-d') ?? now()->toDateString())" />
 
                 <label class="flex min-h-11 items-center gap-3">
-                    <input id="is_active" name="is_active" type="checkbox" value="1"
-                           @checked(old('is_active', $account->exists ? $account->is_active : true))
-                           class="size-5 rounded border-coffee-200 text-brand-600 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900">
+                    <x-ui.checkbox id="is_active" name="is_active" :checked="old('is_active', $account->exists ? $account->is_active : true)" />
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-400">Akun aktif</span>
                 </label>
 

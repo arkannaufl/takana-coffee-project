@@ -27,9 +27,8 @@
             <thead class="border-y border-coffee-200 bg-coffee-50 dark:border-gray-800 dark:bg-gray-800/60">
                 <tr>
                     @if ($selectable)
-                        <th scope="col" class="table-th w-10">
-                            <input type="checkbox" data-bulk-all aria-label="Pilih semua baris"
-                                   class="size-4 rounded border-coffee-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-900">
+                        <th scope="col" class="table-th w-12">
+                            <x-ui.checkbox data-bulk-all aria-label="Pilih semua data" />
                         </th>
                     @endif
                     @foreach ($columns as $column)

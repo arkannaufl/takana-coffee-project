@@ -71,6 +71,7 @@ it('menampilkan checkbox pilih semua dan tombol hapus terpilih di tabel', functi
         ->assertSee('data-bulk-all', false)
         ->assertSee('data-bulk-item', false)
         ->assertSee('data-bulk-submit', false)
-        ->assertSee('Hapus terpilih', false)
+        ->assertSee('data-bulk-confirm', false)
+        ->assertSee('Hapus yang dipilih', false)
         ->assertSee(route('items.bulk-destroy'), false);
 });

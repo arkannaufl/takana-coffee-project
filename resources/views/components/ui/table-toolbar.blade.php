@@ -9,7 +9,7 @@
 
 {{-- Baris atas kartu tabel seperti demo: konteks + jumlah data di kiri, pencarian + aksi di kanan. --}}
 <div {{ $attributes->merge(['class' => 'flex flex-col gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6 xl:flex-row xl:items-center xl:justify-between']) }}>
-    <div class="min-w-0">
+    <div class="min-w-0 flex-1">
         @if ($description)
             <p class="text-sm text-gray-500 dark:text-gray-400">{{ $description }}</p>
         @endif
@@ -18,7 +18,7 @@
         @endif
     </div>
 
-    <div class="grid gap-3 sm:flex sm:items-center xl:justify-end">
+    <div class="grid gap-3 sm:flex sm:items-center xl:shrink-0 xl:justify-end">
         @if ($search !== null)
             <form method="GET" action="{{ $search }}" role="search" class="min-w-0">
                 @foreach (request()->except(['q', 'page', 'per_page']) as $kunci => $nilai)

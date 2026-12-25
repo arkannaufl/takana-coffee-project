@@ -60,9 +60,7 @@
             <div class="grid gap-2 rounded-xl border border-coffee-200 p-4 sm:grid-cols-2 dark:border-gray-700">
                 @foreach ($menus as $menu)
                     <label class="inline-flex min-h-11 items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
-                        <input type="checkbox" name="staff_menus[]" value="{{ $menu->value }}"
-                               @checked(in_array($menu->value, old('staff_menus', $user->staff_menus ?? []), true))
-                               class="size-4 rounded border-coffee-300 accent-brand-600 focus:ring-brand-500 dark:border-gray-700">
+                        <x-ui.checkbox name="staff_menus[]" :value="$menu->value" :checked="in_array($menu->value, old('staff_menus', $user->staff_menus ?? []), true)" />
                         {{ $menu->label() }}
                     </label>
                 @endforeach

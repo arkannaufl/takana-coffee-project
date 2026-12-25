@@ -12,14 +12,7 @@
 
 @if ($type === 'checkbox')
     <label for="{{ $id }}" class="flex cursor-pointer items-center gap-3 text-sm font-medium text-gray-700 dark:text-gray-400">
-        <input
-            id="{{ $id }}"
-            name="{{ $name }}"
-            type="checkbox"
-            value="1"
-            @checked($checked)
-            {{ $attributes->merge(['class' => 'size-5 shrink-0 rounded-md border-gray-300 accent-brand-600 focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900']) }}
-        >
+        <x-ui.checkbox :id="$id" :name="$name" :checked="$checked" class="shrink-0" :attributes="$attributes" />
         {{ $label }} @if ($required)<span class="text-red-500">*</span>@endif
     </label>
 @else

@@ -3,6 +3,10 @@
 @section('title', 'Master Barang | Takana Coffee')
 
 @section('content')
+    @php
+        // Izin hapus dicek sekali di depan supaya checkbox & tombol massal konsisten.
+        $bisaHapus = (bool) auth()->user()?->can('delete', new App\Models\Item);
+    @endphp
     <section class="space-y-6">
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
@@ -20,6 +24,9 @@
         <x-ui.card :padded="false">
             <x-ui.table-toolbar :count="$items->total()" label="barang" :search="route('items.index')"
                                 description="Kelola katalog bahan baku, kemasan, dan perlengkapan.">
+                @if ($bisaHapus)
+                    <x-ui.bulk-delete form-id="bulk-hapus-items" :action="route('items.bulk-destroy')" />
+                @endif
                 @can('create', App\Models\Item::class)
                     <x-ui.btn type="button" data-modal-open="barang-modal" data-url="{{ route('items.store') }}" data-title="Tambah Barang">Tambah Barang</x-ui.btn>
                 @endcan
@@ -30,16 +37,14 @@
                     <x-ui.empty title="Tidak ada barang." description="Tambahkan barang agar pengadaan, stok, dan pemakaian bisa dicatat." />
                 </div>
             @else
-                @php
-                    $bisaHapus = $items->isNotEmpty() && auth()->user()?->can('delete', $items->first());
-                @endphp
                 <x-ui.table :selectable="$bisaHapus" :headers="['Nama', ['label' => 'Satuan', 'mobile' => false], ['label' => 'Stok minimum', 'align' => 'right', 'mobile' => false], ['label' => 'Harga beli', 'align' => 'right', 'mobile' => false], ['label' => 'Status', 'align' => 'center', 'mobile' => false], ['label' => 'Aksi', 'align' => 'right']]">
                     @foreach ($items as $item)
                         <tr data-item-row="{{ $item->id }}">
-                            <td class="table-td w-10 pr-0">
-                                <input type="checkbox" name="ids[]" value="{{ $item->id }}" form="bulk-hapus-items" data-bulk-item aria-label="Pilih baris"
-                                       class="size-4 rounded border-coffee-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-900">
-                            </td>
+                            @if ($bisaHapus)
+                                <td class="table-td w-12">
+                                    <x-ui.checkbox name="ids[]" value="{{ $item->id }}" form="bulk-hapus-items" data-bulk-item aria-label="Pilih data" />
+                                </td>
+                            @endif
                             <td class="table-td">
                                 <span class="block max-w-[100px] truncate font-medium text-gray-800 sm:max-w-[240px] dark:text-white/90" title="{{ $item->name }}">{{ $item->name }}</span>
                                 @php
@@ -87,17 +92,6 @@
                         </tr>
                     @endforeach
                 </x-ui.table>
-                @if ($bisaHapus)
-<div class="flex items-center justify-end gap-2 border-t border-coffee-200 px-5 py-3 dark:border-gray-800">
-                    <x-ui.btn type="submit" form="bulk-hapus-items" data-bulk-submit disabled variant="secondary">
-                        Hapus terpilih (<span data-bulk-count>0</span>)
-                    </x-ui.btn>
-                </div>
-                <form id="bulk-hapus-items" method="POST" action="{{ route('items.bulk-destroy') }}" class="hidden">
-                    @csrf
-                    @method('DELETE')
-                </form>
-                @endif
 
                 <x-ui.pagination :paginator="$items" />
             @endif

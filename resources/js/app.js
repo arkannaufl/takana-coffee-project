@@ -736,11 +736,19 @@ if (document.querySelector('[data-cash-chart]')) {
     import('./charts').then(({ initCashCharts }) => initCashCharts());
 }
 
-// Aksi massal pada tabel: checkbox pilih semua + tombol hapus terpilih.
+// Aksi massal pada tabel: checkbox pilih semua, tombol hapus terpilih, dan
+// konfirmasi lewat modal (bukan window.confirm) seperti demo.
 document.querySelectorAll('[data-bulk-all]').forEach((semua) => {
     const wadah = semua.closest('section') ?? document;
-    const tombol = wadah.querySelector('[data-bulk-submit]');
-    const hitungan = wadah.querySelector('[data-bulk-count]');
+    // Tombol & modal bisa dirender di header halaman, di luar kartu tabel.
+    const cari = (pemilih) => wadah.querySelector(pemilih) ?? document.querySelector(pemilih);
+    const tombol = cari('[data-bulk-submit]');
+    const hitungan = cari('[data-bulk-count]');
+    const konfirmasi = cari('[data-bulk-confirm]');
+    const hitunganModal = cari('[data-bulk-modal-count]');
+    const form = tombol?.dataset.modalOpen
+        ? wadah.querySelector(`#${tombol.dataset.modalOpen.replace('-konfirmasi', '')}`)
+        : null;
     const baris = () => Array.from(wadah.querySelectorAll('[data-bulk-item]'));
 
     const segarkan = () => {
@@ -750,9 +758,13 @@ document.querySelectorAll('[data-bulk-all]').forEach((semua) => {
             hitungan.textContent = String(terpilih);
         }
 
+        if (hitunganModal) {
+            hitunganModal.textContent = String(terpilih);
+        }
+
         if (tombol) {
+            tombol.hidden = terpilih === 0;
             tombol.disabled = terpilih === 0;
-            tombol.setAttribute('aria-disabled', terpilih === 0 ? 'true' : 'false');
         }
 
         semua.checked = terpilih > 0 && terpilih === baris().length;
@@ -766,17 +778,9 @@ document.querySelectorAll('[data-bulk-all]').forEach((semua) => {
 
     baris().forEach((k) => k.addEventListener('change', segarkan));
 
-    tombol?.addEventListener('click', (e) => {
-        const terpilih = baris().filter((k) => k.checked).length;
-
-        if (terpilih === 0) {
-            e.preventDefault();
-
-            return;
-        }
-
-        if (! window.confirm(`Hapus ${terpilih} data terpilih? Tindakan ini tidak bisa dibatalkan.`)) {
-            e.preventDefault();
+    konfirmasi?.addEventListener('click', () => {
+        if (form) {
+            form.submit();
         }
     });
 
