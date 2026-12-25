@@ -23,8 +23,25 @@ test('view dinamis memakai alpine dan bundle build tersedia', function () {
         'transfers/form.blade.php',
     ];
 
+    // Isian form bisa pindah ke partial (_fields) yang di-include halaman,
+    // jadi x-data dicari di view beserta partial satu tingkat di bawahnya.
+    $gabungan = function (string $view): string {
+        $teks = file_get_contents(resource_path('views/'.$view));
+        preg_match_all("/@include\('([^']+)'/", $teks, $cocok);
+
+        foreach ($cocok[1] as $partial) {
+            $path = resource_path('views/'.str_replace('.', '/', $partial).'.blade.php');
+
+            if (is_file($path)) {
+                $teks .= file_get_contents($path);
+            }
+        }
+
+        return $teks;
+    };
+
     foreach ($views as $view) {
-        expect(file_get_contents(resource_path('views/'.$view)))->toContain('x-data');
+        expect($gabungan($view))->toContain('x-data');
     }
 
     $manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true);
