@@ -479,3 +479,17 @@ Hasil ukur setelah perbaikan (panel, px):
 Menu pengguna juga identik di semua breakpoint (390: 110/133/260x206; 1024x500: 734/137/260x206; 1440x600: 1146/68/260x206).
 
 Deviasi sengaja, layar pendek: demo membiarkan panel meluber ke bawah (390x480 meluber 172 px, 1024x500 meluber 27 px, 320x568 meluber 84 px). Aplikasi memendekkan panel ke tinggi layar dikurangi 16 px dan mengizinkan gulir, jadi tidak ada isi terpotong: 390x480 jadi 350x464 di `y=8`, 1024x500 jadi 361x484 di `y=8`, 320x568 tetap 304x519 di `y=41` (masih muat).
+
+#### U18 pagination tabel (paritas demo)
+
+Footer tabel demo terdiri dari dua klaster: kiri "Baris per halaman" + select 5/10/20 dan teks "Menampilkan X - Y dari N"; kanan tombol panah plus maksimal lima nomor halaman dengan jendela bergeser (`master-data-table.js`: `pageSize: 5`, `visiblePageCount` 5). Komponen `x-ui.pagination` lama memakai kotak bergaris dan teks berbeda, dan seluruh controller memakai angka tetap (`paginate(15)`), tanpa pilihan ukuran halaman.
+
+Sesudah perubahan:
+
+- `x-ui.pagination` memakai markup dan kelas yang sama dengan demo (footer `flex flex-col ... px-5 py-4 sm:flex-row sm:justify-between sm:px-6`, tombol `size-9` tanpa garis, halaman aktif `bg-brand-500 text-white dark:bg-brand-300 dark:text-brand-950`, aria-label "Navigasi halaman tabel", "Ke halaman N", "Halaman sebelumnya/berikutnya").
+- Ukuran halaman fungsional: select mengirim GET `per_page` (5/10/20) sambil membawa filter lain sebagai input tersembunyi; `App\Support\PerPage::resolve()` membatasi nilai dan dipakai 24 controller. Default 10 (demo 5) — satu konstanta bila ingin disamakan.
+- 22 pembungkus `border-t ... p-5` dihapus agar footer menempel kartu seperti demo. Terukur di 1440: tinggi footer 69 px, padding 16/24, garis atas 1 px, select 80x36 (dilebarkan dari `w-16` demo supaya "10"/"20" tidak terpotong), tombol halaman 36x36 — sama dengan demo kecuali lebar select. Di 390: footer menumpuk, tinggi 149 px, sama dengan demo.
+- Tabel arus kas kini dipecah per halaman (`LengthAwarePaginator`), total dan tren tetap dari seluruh baris.
+- Daftar tukar shift staf dan persetujuan manager ikut dipaginasi.
+
+Sengaja tidak dipaginasi: laporan agregat dengan jumlah baris tetap (Audit 12 Bulan = 12 baris, Laba Rugi per kategori), dan tabel anak pada halaman detail (item pembelian, item transfer, item pemakaian, kriteria penilaian, diff log aktivitas) yang jumlahnya terikat satu dokumen induk.
