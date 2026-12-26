@@ -50,7 +50,6 @@
                     </button>
                 </div>
 
-                <p class="mt-3 hidden text-sm text-red-600 dark:text-red-400" data-attendance-error role="alert"></p>
 
                 <div class="mt-4 border-t border-coffee-200 pt-4 dark:border-gray-700">
                     <label for="selfie" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">

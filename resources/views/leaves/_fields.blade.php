@@ -10,7 +10,7 @@
     <label for="reason" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Alasan <span class="text-red-500">*</span></label>
     <textarea id="reason" name="reason" rows="4" required
               class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-3 text-sm text-gray-800 shadow-theme-xs outline-none focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">{{ old('reason') }}</textarea>
-    @error('reason')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
+    @error('reason')<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
 </div>
 
 <div data-dropzone="doctor-letter" class="rounded-2xl border border-dashed border-coffee-300 bg-coffee-50 p-5 text-center dark:border-gray-700 dark:bg-gray-900">
@@ -22,7 +22,7 @@
            class="mt-3 block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-500 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-brand-600 dark:text-gray-300" />
     <p class="mt-2 text-xs font-medium text-gray-700 dark:text-gray-300" data-file-name="doctor_letter">Belum ada file dipilih</p>
     <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">JPG, JPEG, PNG, atau WEBP; maksimal 8 MB.</p>
-    @error('doctor_letter')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
+    @error('doctor_letter')<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
 </div>
 
 <p class="inline-flex items-center gap-2 rounded-xl bg-coffee-200 px-3 py-2 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">

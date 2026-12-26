@@ -22,7 +22,7 @@
                 @endif
             @endif
             @error('subject_id')
-                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
             @enderror
         </div>
 
@@ -38,7 +38,7 @@
                        class="h-11 w-full rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
             @endif
             @error('period')
-                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
             @enderror
         </div>
     </div>
@@ -61,13 +61,13 @@
                     @endforeach
                 </div>
                 @error('scores.'.$criterion)
-                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
                 @enderror
             </fieldset>
         @endforeach
 
         @error('scores')
-            <p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+            <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
         @enderror
     </div>
 
@@ -76,7 +76,7 @@
         <textarea id="note" name="note" rows="3" placeholder="Opsional, maksimal 1000 karakter"
                   class="w-full rounded-lg border border-coffee-200 bg-coffee-50 px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">{{ old('note', $evaluation?->note) }}</textarea>
         @error('note')
-            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+            <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
         @enderror
     </div>
 </div>

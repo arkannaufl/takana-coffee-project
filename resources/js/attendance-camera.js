@@ -17,16 +17,15 @@ function setupCamera(panel) {
     const startButton = panel.querySelector('[data-attendance-start]');
     const captureButton = panel.querySelector('[data-attendance-capture]');
     const retakeButton = panel.querySelector('[data-attendance-retake]');
-    const errorBox = panel.querySelector('[data-attendance-error]');
     const fileInput = panel.querySelector('input[type="file"][name="selfie"]');
     const submit = document.querySelector('[data-attendance-submit]');
     let stream = null;
     let dataUrl = '';
 
+    // Galat kamera memakai toast yang sama dengan pesan lain di aplikasi.
     const showError = (message) => {
-        if (!errorBox) return;
-        errorBox.textContent = message;
-        errorBox.hidden = !message;
+        if (!message) return;
+        window.TakanaToast?.show({ type: 'error', title: 'Presensi', message, duration: 8000 });
     };
 
     const stopCamera = () => {
@@ -116,7 +115,9 @@ function setupCamera(panel) {
 document.querySelectorAll('[data-attendance-camera]').forEach(setupCamera);
 
 // Lokasi dikirim bersama form; server tetap memvalidasi radius cabang.
-if (navigator.geolocation) {
+// Hanya dijalankan di halaman presensi supaya tidak memicu peringatan di
+// halaman lain.
+if (document.querySelector('[data-attendance-form]') && navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
         (position) => {
             const lat = document.querySelector('[data-attendance-geo="latitude"]');
@@ -124,7 +125,12 @@ if (navigator.geolocation) {
             if (lat) lat.value = position.coords.latitude;
             if (lng) lng.value = position.coords.longitude;
         },
-        () => {},
+        () => window.TakanaToast?.show({
+            type: 'warning',
+            title: 'Presensi',
+            message: templates.location,
+            duration: 8000,
+        }),
         { enableHighAccuracy: true, timeout: 10000 },
     );
 }
