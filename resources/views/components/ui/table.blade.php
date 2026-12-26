@@ -19,10 +19,14 @@
 
         return ['label' => $header, 'align' => 'left', 'mobile' => true, 'class' => null];
     });
+
+    // Kolom aksi dibuat menempel di kanan saat tabel digulir di layar kecil,
+    // supaya tombol baris tidak hilang ke luar layar.
+    $kolomAksi = $columns->isNotEmpty() && mb_strtolower(trim((string) $columns->last()['label'])) === 'aksi';
 @endphp
 
 <div class="w-full overflow-x-auto">
-    <table {{ $attributes->merge(['class' => 'w-full min-w-full text-left']) }}>
+    <table {{ $attributes->merge(['class' => 'w-full min-w-full text-left'.($kolomAksi ? ' table-aksi' : '')]) }}>
         @if ($columns->isNotEmpty())
             <thead class="border-y border-coffee-200 bg-coffee-50 dark:border-gray-800 dark:bg-gray-900">
                 <tr>

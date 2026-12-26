@@ -93,3 +93,44 @@ it('merender paginasi dengan halaman aktif berwarna brand', function () {
         ->toContain('aria-label="Halaman sebelumnya"')
         ->toContain('aria-label="Halaman berikutnya"');
 });
+
+it('memisahkan footer modal dari area gulir dan menghubungkan tombol simpan ke form', function () {
+    $html = Blade::render('<x-ui.form-modal id="contoh" title="Tambah" action="/contoh"><p>Isi</p></x-ui.form-modal>');
+
+    expect($html)
+        ->toContain('id="contoh-form"')
+        ->toContain('data-modal-footer')
+        ->toContain('form="contoh-form"')
+        ->toContain('overflow-y-auto');
+
+    // Tombol simpan harus berada di luar area gulir supaya selalu terlihat.
+    $posisiForm = strpos($html, '</form>');
+    $posisiTombol = strpos($html, 'form="contoh-form"');
+
+    expect($posisiForm)->not->toBeFalse()
+        ->and($posisiTombol)->toBeGreaterThan($posisiForm);
+});
+
+it('membungkus checkbox dengan area klik 24px', function () {
+    $html = Blade::render('<x-ui.checkbox id="pilih" name="pilih" />');
+
+    expect($html)
+        ->toContain('<label')
+        ->toContain('size-6')
+        ->toContain('form-checkbox')
+        ->toContain('id="pilih"');
+});
+
+it('menempelkan kolom aksi tabel di layar kecil', function () {
+    $denganAksi = Blade::render('<x-ui.table :headers="[\'Cabang\', [\'label\' => \'Aksi\', \'align\' => \'right\']]" />');
+    $tanpaAksi = Blade::render('<x-ui.table :headers="[\'Cabang\', [\'label\' => \'Total\', \'align\' => \'right\']]" />');
+
+    expect($denganAksi)->toContain('table-aksi')
+        ->and($tanpaAksi)->not->toContain('table-aksi');
+});
+
+it('memperluas area klik tautan remah roti ke 36px', function () {
+    $html = Blade::render('<x-ui.breadcrumb :items="[[\'label\' => \'Beranda\', \'url\' => \'/\'], [\'label\' => \'Stok\']]" />');
+
+    expect($html)->toContain('-my-2')->toContain('py-2');
+});

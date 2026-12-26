@@ -68,9 +68,9 @@
                                 </td>
                                 <td class="table-td">
                                     <div class="flex flex-wrap items-center gap-3">
-                                        <a href="{{ route('leaves.show', $leave) }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Detail</a>
+                                        <a href="{{ route('leaves.show', $leave) }}" class="-my-2 inline-flex items-center py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Detail</a>
                                         @if ($leave->attachment)
-                                            <a href="{{ $leave->attachment->url() }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Surat dokter</a>
+                                            <a href="{{ $leave->attachment->url() }}" class="-my-2 inline-flex items-center py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Surat dokter</a>
                                         @endif
                                         @if ($leave->status->value === 'menunggu')
                                             <form method="POST" action="{{ route('leaves.cancel', $leave) }}" class="inline">

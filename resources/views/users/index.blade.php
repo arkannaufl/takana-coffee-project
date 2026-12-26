@@ -43,7 +43,7 @@
                              :selected="request('branch_id')" />
                 <div class="flex items-center gap-4 sm:col-span-3 sm:justify-end xl:col-span-1">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
-                    <a href="{{ route('users.index') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                    <a href="{{ route('users.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
                 </div>
             </form>
 

@@ -93,7 +93,7 @@
         @endcan
 
         <div>
-            <a href="{{ url()->previous() }}" class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Kembali</a>
+            <a href="{{ url()->previous() }}" class="-my-2 inline-flex items-center py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Kembali</a>
         </div>
     </section>
 @endsection

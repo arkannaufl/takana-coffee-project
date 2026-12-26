@@ -55,7 +55,7 @@
                 </label>
                 <div class="flex items-center gap-4">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
-                    <a href="{{ route('leaves.report') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                    <a href="{{ route('leaves.report') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
                 </div>
             </form>
 
@@ -71,9 +71,9 @@
                                 @php($value = $column($row))
                                 <td class="table-td">
                                     @if (str_starts_with($value, 'http'))
-                                        <a href="{{ $value }}" class="text-brand-700 hover:underline dark:text-brand-300">Lihat</a>
+                                        <a href="{{ $value }}" class="-my-2 inline-flex items-center py-2 text-brand-700 hover:underline dark:text-brand-300">Lihat</a>
                                     @elseif ($header === 'Status' && $row->leave_request_id && \Illuminate\Support\Facades\Gate::allows('leave.view', $row->leaveRequest))
-                                        <a href="{{ route('leaves.show', $row->leaveRequest) }}" class="text-brand-700 hover:underline dark:text-brand-300">{{ $value }}</a>
+                                        <a href="{{ route('leaves.show', $row->leaveRequest) }}" class="-my-2 inline-flex items-center py-2 text-brand-700 hover:underline dark:text-brand-300">{{ $value }}</a>
                                     @else
                                         {{ $value }}
                                     @endif

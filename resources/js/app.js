@@ -50,9 +50,24 @@ const setSidebarCookie = (collapsed) => {
     document.cookie = `sidebar=${collapsed ? 'collapsed' : 'open'}; path=/; max-age=31536000; samesite=lax`;
 };
 
+// Status buka dipublikasikan ke atribut ARIA: pembaca layar tahu drawer
+// terbuka/tertutup, dan menu yang tergeser keluar layar tidak bisa difokus.
+const syncSidebarA11y = () => {
+    if (!sidebar) {
+        return;
+    }
+
+    const terbuka = isDesktopSidebar() ? sidebar.dataset.collapsed !== 'true' : sidebar.dataset.mobileOpen === 'true';
+
+    sidebarToggle?.setAttribute('aria-expanded', String(terbuka));
+    sidebar.setAttribute('aria-hidden', String(!terbuka && !isDesktopSidebar()));
+    sidebar.toggleAttribute('inert', !terbuka && !isDesktopSidebar());
+};
+
 const syncSidebarIcons = (open) => {
     document.querySelector('[data-sidebar-menu-icon]')?.classList.toggle('hidden', open);
     document.querySelector('[data-sidebar-close-icon]')?.classList.toggle('hidden', !open);
+    syncSidebarA11y();
 };
 
 const setCollapsed = (collapsed) => {
@@ -62,6 +77,7 @@ const setCollapsed = (collapsed) => {
 
     sidebar.dataset.collapsed = String(collapsed);
     setSidebarCookie(collapsed);
+    syncSidebarA11y();
 };
 
 // Mobile: drawer masuk/keluar lewat translate + backdrop fade, bukan display.
@@ -117,7 +133,21 @@ window.addEventListener('resize', () => {
     if (isDesktopSidebar()) {
         closeSidebar();
     }
+
+    syncSidebarA11y();
 });
+
+// Escape menutup drawer mobile dan mengembalikan fokus ke tombol pembukanya.
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || isDesktopSidebar() || sidebar?.dataset.mobileOpen !== 'true') {
+        return;
+    }
+
+    closeSidebar();
+    sidebarToggle?.focus();
+});
+
+syncSidebarA11y();
 
 // Di HP sidebar menutup sendiri setelah navigasi supaya konten langsung terlihat.
 sidebar?.querySelectorAll('a[data-sidebar-item][href]').forEach((tautan) => {

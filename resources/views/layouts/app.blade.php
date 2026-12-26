@@ -24,9 +24,9 @@
     $unreadLoginNotifications = $loginNotifications->whereNull('read_at')->count();
 @endphp
 <div class="flex h-screen overflow-hidden">
-    <div data-sidebar-backdrop class="pointer-events-none fixed inset-0 z-50 bg-gray-900/50 opacity-0 backdrop-blur-xs transition-opacity duration-300 xl:hidden"></div>
-    <aside data-sidebar data-collapsed="{{ request()->cookie('sidebar') === 'collapsed' ? 'true' : 'false' }}"
-           class="fixed top-0 left-0 z-60 flex h-screen w-80 shrink-0 -translate-x-full flex-col border-r border-brand-900 bg-brand-800 px-5 transition-all duration-300 xl:static xl:translate-x-0">
+    <div data-sidebar-backdrop class="pointer-events-none fixed inset-0 z-60 bg-gray-900/50 opacity-0 backdrop-blur-xs transition-opacity duration-300 xl:hidden"></div>
+    <aside id="sidebar-nav" data-sidebar data-collapsed="{{ request()->cookie('sidebar') === 'collapsed' ? 'true' : 'false' }}"
+           class="fixed top-0 left-0 z-70 flex h-screen w-80 shrink-0 -translate-x-full flex-col border-r border-brand-900 bg-brand-800 px-5 transition-all duration-300 xl:static xl:translate-x-0">
         <div data-sidebar-brand class="sidebar-header flex items-center gap-2 pt-5 pb-8">
             <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2">
                 <span class="sr-only">Takana Coffee</span>
@@ -53,7 +53,9 @@
         <header class="sticky top-0 z-50 flex w-full shrink-0 border-coffee-200 bg-coffee-50 xl:border-b dark:border-coffee-800 dark:bg-coffee-card">
             <div class="flex grow flex-col items-center justify-between xl:flex-row xl:px-6">
                 <div class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 xl:justify-normal xl:border-b-0 xl:px-0 xl:py-4 dark:border-gray-800">
-                    <button type="button" data-sidebar-toggle aria-label="Buka atau tutup menu samping"
+                    <button type="button" data-sidebar-toggle aria-controls="sidebar-nav"
+                            aria-expanded="{{ request()->cookie('sidebar') === 'collapsed' ? 'false' : 'true' }}"
+                            aria-label="Buka atau tutup menu samping"
                             class="group/button relative inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-gray-300 bg-transparent text-gray-500 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px lg:size-11 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-white">
                         <svg data-sidebar-close-icon class="hidden size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M18 6 6 18M6 6l12 12"/>

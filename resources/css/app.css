@@ -579,3 +579,37 @@
     border-color: var(--color-brand-500);
     background-color: var(--color-brand-500);
 }
+
+/**
+ * Kolom aksi tabel menempel di kanan saat tabel digulir horizontal di layar
+ * kecil, supaya tombol baris tetap terjangkau tanpa menggulir balik.
+ */
+@media (max-width: 1023px) {
+    .table-aksi th:last-child,
+    .table-aksi td:last-child {
+        position: sticky;
+        right: 0;
+        background-color: var(--color-coffee-100);
+        box-shadow: -10px 0 12px -12px rgb(0 0 0 / 0.25);
+    }
+
+    .table-aksi thead th:last-child {
+        background-color: var(--color-coffee-50);
+    }
+
+    .table-aksi tbody tr:hover td:last-child {
+        background-color: var(--color-coffee-50);
+    }
+
+    :where(.dark, .dark *) .table-aksi td:last-child {
+        background-color: var(--color-coffee-card);
+    }
+
+    :where(.dark, .dark *) .table-aksi thead th:last-child {
+        background-color: var(--color-gray-900);
+    }
+
+    :where(.dark, .dark *) .table-aksi tbody tr:hover td:last-child {
+        background-color: color-mix(in srgb, #fff 3%, var(--color-coffee-card));
+    }
+}

@@ -113,3 +113,18 @@ it('merender sidebar dengan rel ikon dan panel grup yang bisa dilipat', function
         ->toContain('data-menu-panel')
         ->toContain('menu-group-icon');
 });
+it('mengumumkan status sidebar dan menutupnya lewat tombol escape', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
+    $js = File::get(resource_path('js/app.js'));
+
+    expect($html)
+        ->toContain('id="sidebar-nav"')
+        ->toContain('aria-controls="sidebar-nav"')
+        ->toContain('aria-expanded="true"')
+        ->and($js)->toContain('const syncSidebarA11y')
+        ->toContain("sidebarToggle?.setAttribute('aria-expanded'")
+        ->toContain("sidebar.toggleAttribute('inert'")
+        ->toContain("event.key !== 'Escape'");
+});
