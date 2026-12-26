@@ -18,6 +18,7 @@
     },
     "dependencies": {
         "alpinejs": "^3.17.6",
-        "apexcharts": "^8.10.1"
+        "apexcharts": "^8.10.1",
+        "flatpickr": "^4.6.13"
     }
 }

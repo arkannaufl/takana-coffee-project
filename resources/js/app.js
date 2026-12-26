@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 
 import './attendance-camera.js';
+import './datepicker.js';
 
 window.Alpine = Alpine;
 Alpine.start();
