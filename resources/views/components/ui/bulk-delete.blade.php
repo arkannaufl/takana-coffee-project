@@ -29,11 +29,13 @@
         <span data-bulk-modal-count>0</span> data dipilih.
     </p>
 
-    <div class="mt-6 flex flex-col-reverse justify-end gap-3 sm:flex-row">
-        <x-ui.btn type="button" variant="secondary" data-modal-close="{{ $modalId }}">Batal</x-ui.btn>
-        <button type="button" data-bulk-confirm
-                class="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs transition-all select-none outline-none hover:bg-red-700 focus-visible:ring-3 focus-visible:ring-red-500/30 active:translate-y-px">
-            Hapus
-        </button>
-    </div>
+    <x-slot:footer>
+        <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
+            <x-ui.btn type="button" variant="secondary" data-modal-close="{{ $modalId }}">Batal</x-ui.btn>
+            <button type="button" data-bulk-confirm
+                    class="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs transition-all select-none outline-none hover:bg-red-700 focus-visible:ring-3 focus-visible:ring-red-500/30 active:translate-y-px">
+                Hapus
+            </button>
+        </div>
+    </x-slot:footer>
 </x-ui.modal>

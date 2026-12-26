@@ -9,23 +9,31 @@
     'autoOpen' => false,
 ])
 
+@php
+    // Tombol aksi ditaruh di slot footer modal dan dihubungkan lewat atribut form
+    // supaya tetap mengirim form walau posisinya di luar elemen <form>.
+    $formId = $id.'-form';
+@endphp
+
 <x-ui.modal :id="$id" :title="$title" :description="$description" :max-width="$maxWidth" :auto-open="$autoOpen">
-    <form method="POST" action="{{ $action }}" data-form-modal enctype="multipart/form-data" class="mt-5 flex flex-col gap-5">
+    <form id="{{ $formId }}" method="POST" action="{{ $action }}" data-form-modal enctype="multipart/form-data" class="mt-5 flex flex-col gap-5">
         @csrf
         {{-- Nilai diisi JS: PUT saat tombol ubah, kosong (=POST) saat tambah. --}}
         <input type="hidden" name="_method" value="{{ $method === 'POST' ? '' : $method }}" data-modal-method>
 
         {{ $slot }}
+    </form>
 
-        <div class="flex flex-col-reverse justify-end gap-3 pt-2 sm:flex-row">
+    <x-slot:footer>
+        <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
             <button type="button" data-modal-close="{{ $id }}"
                     class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs transition-all outline-none select-none hover:bg-gray-50 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3">
                 Batal
             </button>
-            <button type="submit"
+            <button type="submit" form="{{ $formId }}"
                     class="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs transition-all outline-none select-none hover:bg-brand-600 active:translate-y-px">
                 {{ $submitLabel }}
             </button>
         </div>
-    </form>
+    </x-slot:footer>
 </x-ui.modal>

@@ -82,7 +82,7 @@
     </div>
 
     <x-ui.modal id="profile" title="Ubah Informasi Pribadi" description="Perbarui informasi profil Anda." max-width="max-w-2xl" padding="p-6 sm:p-8">
-            <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-4 space-y-6" novalidate>
+            <form id="profile-form" method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-4 space-y-6" novalidate>
                 @csrf @method('PUT')
                 <div class="space-y-4">
                     <h4 class="text-base font-medium text-gray-800 dark:text-white/90">Foto Profil</h4>
@@ -110,23 +110,29 @@
                         <x-ui.form-input id="profile-phone" name="phone" label="Nomor Telepon" :value="auth()->user()->phone" placeholder="Masukkan nomor telepon" required />
                     </div>
                 </div>
-                <div class="flex flex-col-reverse justify-end gap-3 pt-3 sm:flex-row">
-                    <button type="button" data-modal-close="profile" class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3">Batal</button>
-                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 active:translate-y-px">Simpan Perubahan</button>
-                </div>
             </form>
+
+            <x-slot:footer>
+                <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
+                    <button type="button" data-modal-close="profile" class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3">Batal</button>
+                    <button type="submit" form="profile-form" class="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 active:translate-y-px">Simpan Perubahan</button>
+                </div>
+            </x-slot:footer>
     </x-ui.modal>
 
     <x-ui.modal id="password" title="Ubah Kata Sandi" description="Gunakan kata sandi yang kuat untuk melindungi akun Anda." max-width="max-w-[calc(100%-2rem)] sm:max-w-146" padding="p-6 sm:p-10" header-padding="pe-14" close-top="top-5 sm:top-7" close-right="right-5 sm:right-7">
-            <form method="POST" action="{{ route('password.update') }}" class="mt-6 space-y-5" novalidate>
+            <form id="password-form" method="POST" action="{{ route('password.update') }}" class="mt-6 space-y-5" novalidate>
                 @csrf @method('PUT')
                 <x-ui.form-input id="password-current" name="current_password" type="password" label="Kata Sandi Saat Ini" placeholder="Masukkan kata sandi saat ini" required />
                 <x-ui.form-input id="password-new" name="password" type="password" label="Kata Sandi Baru" placeholder="Masukkan kata sandi baru" required />
                 <x-ui.form-input id="password-confirmation" name="password_confirmation" type="password" label="Konfirmasi Kata Sandi Baru" placeholder="Masukkan kembali kata sandi baru" required />
-                <div class="flex flex-col-reverse justify-end gap-3 pt-2 sm:flex-row">
-                    <button type="button" data-modal-close="password" class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3">Batal</button>
-                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 active:translate-y-px">Simpan Perubahan</button>
-                </div>
             </form>
+
+            <x-slot:footer>
+                <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
+                    <button type="button" data-modal-close="password" class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3">Batal</button>
+                    <button type="submit" form="password-form" class="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 active:translate-y-px">Simpan Perubahan</button>
+                </div>
+            </x-slot:footer>
     </x-ui.modal>
 @endsection
