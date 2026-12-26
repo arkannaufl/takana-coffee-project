@@ -52,7 +52,7 @@
                         <h2 class="text-base font-semibold text-gray-800 dark:text-white/90">Daftar transfer</h2>
                         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Filter cabang mencakup cabang asal maupun tujuan.</p>
                     </div>
-                    <form method="GET" data-filter="stock-transfers" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:items-end">
+                    <form method="GET" data-filter="stock-transfers" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto] xl:items-end">
                         <label class="flex flex-col gap-1.5">
                             <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cari</span>
                             <input type="search" name="q" value="{{ request('q') }}" placeholder="Kode atau catatan"
@@ -76,7 +76,7 @@
                                 @endforeach
                             </select>
                         </label>
-                        <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-4 sm:justify-end">
                             <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                             <a href="{{ route('transfers.index') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
                         </div>
