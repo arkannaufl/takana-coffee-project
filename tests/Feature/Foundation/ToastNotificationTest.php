@@ -102,5 +102,8 @@ it('memakai toast yang sama di halaman login saat gagal masuk', function () {
     expect($html)
         ->toContain('data-toast-stack')
         ->toContain('Login gagal')
-        ->toContain('border-red-500/80');
+        ->toContain('border-red-500/80')
+        // Semua toast menutup sendiri; tidak ada yang menggantung selamanya.
+        ->toContain('data-duration="8000"')
+        ->not->toContain('data-duration="0"');
 });

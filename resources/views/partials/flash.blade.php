@@ -23,7 +23,7 @@
     }
 
     if (session('error')) {
-        $daftarToast[] = ['tipe' => 'error', 'judul' => 'Gagal', 'pesan' => session('error'), 'durasi' => 12000];
+        $daftarToast[] = ['tipe' => 'error', 'judul' => 'Gagal', 'pesan' => session('error'), 'durasi' => 10000];
     }
 
     if (session('info')) {
@@ -39,7 +39,7 @@
             $ringkas .= ' (+'.(count($pesan) - 3).' pesan lain)';
         }
 
-        $daftarToast[] = ['tipe' => 'error', 'judul' => 'Periksa kembali isian berikut:', 'pesan' => $ringkas, 'durasi' => 12000];
+        $daftarToast[] = ['tipe' => 'error', 'judul' => 'Periksa kembali isian berikut:', 'pesan' => $ringkas, 'durasi' => 10000];
     }
 @endphp
 

@@ -43,7 +43,7 @@
                 type="error"
                 title="Login gagal"
                 :message="$errors->first()"
-                :duration="0"
+                :duration="8000"
             />
         </x-ui.toast-stack>
     @endif
