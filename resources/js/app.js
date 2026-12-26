@@ -696,6 +696,22 @@ const initializeToast = (toast) => {
 
 document.querySelectorAll('[data-toast]').forEach(initializeToast);
 
+// Satu tumpukan tetap di kanan atas; toast baru masuk ke bawahnya supaya
+// beberapa pesan sekaligus tidak saling menimpa.
+const toastStack = () => {
+    let stack = document.querySelector('[data-toast-stack]');
+
+    if (!stack) {
+        stack = document.createElement('div');
+        stack.dataset.toastStack = '';
+        stack.className =
+            'pointer-events-none fixed top-5 right-5 z-999999 flex w-[calc(100%-2.5rem)] max-w-sm flex-col items-end gap-3';
+        document.body.append(stack);
+    }
+
+    return stack;
+};
+
 const toastIcons = {
     success: '<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>',
     warning: '<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.8 2.7 17a2 2 0 0 0 1.75 3h15.1a2 2 0 0 0 1.75-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/></svg>',
@@ -722,8 +738,7 @@ window.TakanaToast = {
         toast.dataset.duration = String(duration);
         toast.setAttribute('role', 'alert');
         toast.setAttribute('aria-live', 'assertive');
-        toast.className =
-            'fixed top-5 right-5 z-[9999] w-[calc(100%-2.5rem)] max-w-sm transition-all duration-300';
+        toast.className = 'pointer-events-auto w-full max-w-sm transition-all duration-300';
 
         const card = document.createElement('div');
         card.className =
@@ -758,7 +773,8 @@ window.TakanaToast = {
         row.append(icon, content, close);
         card.append(row);
         toast.append(card);
-        document.body.append(toast);
+        // Toast terbaru di paling atas tumpukan.
+        toastStack().prepend(toast);
         initializeToast(toast);
     },
 };

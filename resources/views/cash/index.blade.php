@@ -27,16 +27,6 @@
             </div>
         </div>
 
-        @if ($errors->any())
-            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
-                <ul class="list-disc pl-5">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         <div data-card="cash-totals" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <x-ui.card>
                 <p class="text-sm text-gray-600 dark:text-gray-400">Total masuk</p>

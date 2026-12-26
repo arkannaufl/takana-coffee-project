@@ -3,6 +3,7 @@
     'title',
     'message',
     'duration' => 6000,
+    'dismissible' => true,
 ])
 
 @php
@@ -34,7 +35,7 @@
      data-duration="{{ $duration }}"
      role="alert"
      aria-live="assertive"
-     class="fixed top-5 right-5 z-9999 w-[calc(100%-2.5rem)] max-w-sm transition-all duration-300">
+     class="pointer-events-auto w-full max-w-sm transition-all duration-300">
     <div class="rounded-xl border {{ $palette['border'] }} {{ $palette['background'] }} p-4 shadow-2xl dark:bg-gray-900">
         <div class="flex items-start gap-3">
             <div class="mt-0.5 {{ $palette['icon'] }}">
@@ -68,13 +69,15 @@
                 <h2 class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ $title }}</h2>
                 <p class="mt-1 text-sm leading-5 text-gray-600 dark:text-gray-400">{{ $message }}</p>
             </div>
+            @if ($dismissible)
             <button type="button" data-toast-close aria-label="Tutup notifikasi"
-                    class="text-gray-400 transition hover:text-gray-700 dark:hover:text-gray-200">
+                    class="-m-2 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-black/5 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100">
                 <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"
                      stroke-linecap="round" aria-hidden="true">
                     <path d="M5 5l10 10M15 5 5 15"/>
                 </svg>
             </button>
+            @endif
         </div>
     </div>
 </div>

@@ -37,12 +37,15 @@
         </div>
     </section>
 
-    @if ($errors->has('email'))
-        <x-ui.toast
-            type="error"
-            title="Login gagal"
-            :message="$errors->first('email')"
-        />
+    @if ($errors->any())
+        <x-ui.toast-stack>
+            <x-ui.toast
+                type="error"
+                title="Login gagal"
+                :message="$errors->first()"
+                :duration="0"
+            />
+        </x-ui.toast-stack>
     @endif
 
     <section class="relative hidden h-screen w-full items-center justify-center bg-brand-950 lg:grid lg:w-1/2 dark:bg-gray-950">
