@@ -19,9 +19,9 @@
 
         <x-ui.card :padded="false">
             <form method="GET" data-filter="stock-usages"
-                  class="flex flex-wrap items-end gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:items-end sm:p-6 {{ auth()->user()->role === 'staf' ? 'sm:grid-cols-[1fr_1fr_auto]' : 'sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]' }}">
                 @if (auth()->user()->role !== 'staf')
-                    <label class="flex min-w-40 flex-1 flex-col gap-1.5">
+                    <label class="flex flex-col gap-1.5">
                         <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
                         <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                             <option value="">Semua cabang</option>
@@ -31,17 +31,17 @@
                         </select>
                     </label>
                 @endif
-                <label class="flex min-w-40 flex-1 flex-col gap-1.5">
+                <label class="flex flex-col gap-1.5">
                     <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Dari</span>
                     <input name="from" type="date" value="{{ request('from') }}"
                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                 </label>
-                <label class="flex min-w-40 flex-1 flex-col gap-1.5">
+                <label class="flex flex-col gap-1.5">
                     <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Sampai</span>
                     <input name="to" type="date" value="{{ request('to') }}"
                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                 </label>
-                <div class="ml-auto flex items-center gap-4">
+                <div class="flex items-center gap-4 sm:justify-self-end">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                     <a href="{{ route('staff.stock-usage.index') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
                 </div>

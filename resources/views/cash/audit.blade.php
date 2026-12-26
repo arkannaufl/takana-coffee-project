@@ -54,11 +54,11 @@
 
         <x-ui.card :padded="false">
             <form method="GET" action="{{ route('cash.audit') }}" data-filter="cash-audit"
-                  class="flex flex-wrap items-end gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
-                <div class="min-w-44 flex-1">
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-6">
+                <div>
                     <x-ui.form-input id="period_end" name="period_end" type="month" label="Bulan akhir" :value="$filters['period_end']" />
                 </div>
-                <label class="flex min-w-44 flex-1 flex-col gap-1.5">
+                <label class="flex flex-col gap-1.5">
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-400">Akun</span>
                     <select id="cash_account_id" name="cash_account_id"
                             class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
@@ -68,7 +68,7 @@
                         @endforeach
                     </select>
                 </label>
-                <div class="ml-auto flex items-center gap-4">
+                <div class="flex items-center gap-4 sm:justify-self-end">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                     <a href="{{ route('cash.audit') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
                 </div>

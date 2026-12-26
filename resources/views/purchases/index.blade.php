@@ -45,7 +45,7 @@
             </div>
         </div>
 
-        <div data-card="purchase-metrics" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div data-card="purchase-metrics" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <x-ui.card>
                 <p class="text-sm text-gray-600 dark:text-gray-400">Menunggu</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-gray-800 dark:text-white/90" data-metric="pending">{{ $metrics['pending'] }}</p>
@@ -62,7 +62,7 @@
                 <p class="text-sm text-gray-600 dark:text-gray-400">Disetujui sebagian</p>
                 <p class="mt-3 text-title-sm font-semibold tabular-nums text-brand-700 dark:text-brand-300" data-metric="partially-approved">{{ $metrics['partially_approved'] }}</p>
             </x-ui.card>
-            <div class="sm:col-span-2 xl:col-span-1">
+            <div class="sm:col-span-2 lg:col-span-1">
                 <x-ui.card>
                     <p class="text-sm text-gray-600 dark:text-gray-400">Ditolak</p>
                     <p class="mt-3 text-title-sm font-semibold tabular-nums text-red-700 dark:text-red-300" data-metric="rejected">{{ $metrics['rejected'] }}</p>
