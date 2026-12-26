@@ -15,9 +15,6 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$items->total()" label="barang dalam katalog" icon="item" />
-                @can('viewAny', App\Models\Item::class)
-                    <x-ui.export-excel :href="route('exports.download', 'items')" variant="secondary" />
-                @endcan
             </div>
         </div>
 
@@ -27,6 +24,9 @@
                 @if ($bisaHapus)
                     <x-ui.bulk-delete form-id="bulk-hapus-items" :action="route('items.bulk-destroy')" />
                 @endif
+                @can('viewAny', App\Models\Item::class)
+                    <x-ui.export-excel :href="route('exports.download', 'items')" variant="secondary" />
+                @endcan
                 @can('create', App\Models\Item::class)
                     <x-ui.btn type="button" data-modal-open="barang-modal" data-url="{{ route('items.store') }}" data-title="Tambah Barang">Tambah Barang</x-ui.btn>
                 @endcan

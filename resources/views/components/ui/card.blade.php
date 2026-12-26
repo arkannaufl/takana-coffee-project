@@ -11,7 +11,10 @@
         ? 'border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3'
         : 'border-coffee-200 bg-coffee-100 dark:border-coffee-800 dark:bg-coffee-card';
     // Tanpa padding: isi (tabel/pagination) menempel ke tepi kartu seperti demo.
-    $inner = $padded ? $padding : '';
+    // overflow-clip memotong latar header tabel & garisnya mengikuti radius
+    // kartu, tanpa membuat scroll container baru (position: sticky di
+    // kolom aksi dan gulir horizontal tabel tetap bekerja).
+    $inner = $padded ? $padding : 'overflow-clip';
 @endphp
 
 <section {{ $attributes->merge(['class' => "rounded-2xl border {$surface} {$inner}"]) }}>

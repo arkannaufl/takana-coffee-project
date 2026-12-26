@@ -9,20 +9,12 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">SOP &amp; Resep</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Dokumen standar operasional dan resep. Pengelolaan hanya oleh manager operasional.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <x-ui.stat-inline :count="$documents->total()" label="dokumen tersimpan" icon="document" />
-                @can('sop.export')
-                    <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'sop'] + $filters, fn ($value) => $value !== ''))" variant="secondary" />
-                @endcan
-                @can('sop.create')
-                    <x-ui.btn type="button" data-modal-open="sop-modal" data-url="{{ route('sop.store') }}" data-title="Tambah Dokumen">Tambah Dokumen</x-ui.btn>
-                @endcan
-            </div>
+            <x-ui.stat-inline :count="$documents->total()" label="dokumen tersimpan" icon="document" />
         </div>
 
         <x-ui.card :padded="false">
             <form method="GET" data-filter="sop"
-                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-4 xl:items-end sm:p-6">
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end sm:p-6">
                 <x-ui.form-input id="q" name="q" type="search" label="Cari judul" :value="$filters['q']" placeholder="Judul dokumen" />
                 <x-ui.select id="category" name="category" label="Kategori"
                              :options="['' => 'Semua'] + collect(\App\Enums\SopCategory::cases())->mapWithKeys(fn ($category) => [$category->value => $category->label()])->all()"
@@ -30,10 +22,16 @@
                 <x-ui.select id="status" name="status" label="Status"
                              :options="['' => 'Aktif', 'nonaktif' => 'Nonaktif', 'semua' => 'Semua']"
                              :selected="$filters['status']" />
-                <div class="flex items-center gap-4">
+                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                     <a href="{{ route('sop.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
-                </div>
+                    @can('sop.export')
+                        <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'sop'] + $filters, fn ($value) => $value !== ''))" variant="secondary" />
+                    @endcan
+                    @can('sop.create')
+                        <x-ui.btn type="button" data-modal-open="sop-modal" data-url="{{ route('sop.store') }}" data-title="Tambah Dokumen">Tambah Dokumen</x-ui.btn>
+                    @endcan
+                    </div>
             </form>
 
             @if ($documents->isEmpty())

@@ -11,9 +11,6 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$evaluations->total()" label="penilaian tercatat" icon="star" />
-                @can('evaluation.createAny')
-                    <x-ui.btn type="button" data-modal-open="nilai-modal" data-url="{{ route('staff.evaluations.store') }}" data-title="Isi Penilaian">Isi Penilaian</x-ui.btn>
-                @endcan
             </div>
         </div>
 
@@ -29,6 +26,9 @@
                     </select>
                 </label>
                 <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
+                @can('evaluation.createAny')
+                    <x-ui.btn type="button" data-modal-open="nilai-modal" data-url="{{ route('staff.evaluations.store') }}" data-title="Isi Penilaian">Isi Penilaian</x-ui.btn>
+                @endcan
             </form>
 
             @if ($evaluations->isEmpty())

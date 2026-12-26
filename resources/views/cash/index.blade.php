@@ -13,18 +13,7 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Transaksi Kas</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Transaksi manual langsung final. Draft dari penerimaan barang dikonfirmasi di halaman pengajuan.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <x-ui.stat-inline :count="$transactions->total()" label="transaksi tercatat" icon="cash" />
-                @can('cashAccount.viewAny')
-                    <x-ui.btn :href="route('cash.accounts.index')" variant="secondary">Akun Kas</x-ui.btn>
-                @endcan
-                @can('cash.create')
-                    <x-ui.btn type="button" data-modal-open="kas-modal" data-url="{{ route('cash.transactions.store') }}" data-title="Catat Transaksi Kas">Catat Transaksi</x-ui.btn>
-                @endcan
-                @can('cash.viewAny')
-                    <x-ui.export-excel :href="route('exports.download', array_merge(['subject' => 'cash_transactions'], array_filter($filters, fn ($v) => $v !== '')))" variant="secondary" />
-                @endcan
-            </div>
+            <x-ui.stat-inline :count="$transactions->total()" label="transaksi tercatat" icon="cash" />
         </div>
 
         <div data-card="cash-totals" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -40,7 +29,7 @@
 
         <x-ui.card :padded="false">
             <form method="GET" action="{{ route('manager.cash.index') }}" data-filter="cash-transactions"
-                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-6 xl:items-end sm:p-6">
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end sm:p-6">
                 <x-ui.form-input id="from" name="from" type="date" label="Dari" :value="$filters['from']" />
                 <x-ui.form-input id="to" name="to" type="date" label="Sampai" :value="$filters['to']" />
 
@@ -77,10 +66,19 @@
 
                 <x-ui.form-input id="q" name="q" label="Catatan" :value="$filters['q']" placeholder="Cari catatan" />
 
-                <div class="flex items-center gap-4 sm:col-span-2 xl:col-span-6">
+                <div class="flex flex-wrap items-center gap-3 xl:col-span-full xl:justify-end">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                     <a href="{{ route('manager.cash.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
-                </div>
+                    @can('cashAccount.viewAny')
+                        <x-ui.btn :href="route('cash.accounts.index')" variant="secondary">Akun Kas</x-ui.btn>
+                    @endcan
+                    @can('cash.create')
+                        <x-ui.btn type="button" data-modal-open="kas-modal" data-url="{{ route('cash.transactions.store') }}" data-title="Catat Transaksi Kas">Catat Transaksi</x-ui.btn>
+                    @endcan
+                    @can('cash.viewAny')
+                        <x-ui.export-excel :href="route('exports.download', array_merge(['subject' => 'cash_transactions'], array_filter($filters, fn ($v) => $v !== '')))" variant="secondary" />
+                    @endcan
+                    </div>
             </form>
 
             @if ($transactions->isEmpty())

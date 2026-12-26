@@ -9,17 +9,12 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Pergerakan Stok</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Riwayat penerimaan, pemakaian, transfer, dan penyesuaian stok.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <x-ui.stat-inline :count="$movements->total()" label="pergerakan tercatat" icon="item" />
-                @can('stock.report')
-                    <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_movements', 'branch_id' => request('branch_id'), 'type' => request('type'), 'from' => request('from'), 'to' => request('to')]))" variant="secondary" />
-                @endcan
-            </div>
+            <x-ui.stat-inline :count="$movements->total()" label="pergerakan tercatat" icon="item" />
         </div>
 
         <x-ui.card :padded="false">
             <form method="GET" data-filter="stock-movements"
-                  class="grid grid-cols-1 gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
+                  class="grid grid-cols-1 gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
                 <label class="flex flex-col gap-1.5">
                     <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
                     <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
@@ -57,10 +52,13 @@
                     <input name="to" type="date" value="{{ request('to') }}"
                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                 </label>
-                <div class="flex items-center gap-4">
+                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                     <a href="{{ route('stock.movements') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
-                </div>
+                    @can('stock.report')
+                        <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_movements', 'branch_id' => request('branch_id'), 'type' => request('type'), 'from' => request('from'), 'to' => request('to')]))" variant="secondary" />
+                    @endcan
+                    </div>
             </form>
 
             @if ($movements->isEmpty())

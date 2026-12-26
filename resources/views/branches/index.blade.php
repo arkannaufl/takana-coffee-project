@@ -15,9 +15,6 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$branches->total()" label="cabang terdaftar" icon="branch" />
-                @can('viewAny', App\Models\Branch::class)
-                    <x-ui.export-excel :href="route('exports.download', 'branches')" variant="secondary" />
-                @endcan
             </div>
         </div>
 
@@ -27,6 +24,9 @@
                 @if ($bisaHapus)
                     <x-ui.bulk-delete form-id="bulk-hapus-branches" :action="route('branches.bulk-destroy')" />
                 @endif
+                @can('viewAny', App\Models\Branch::class)
+                    <x-ui.export-excel :href="route('exports.download', 'branches')" variant="secondary" />
+                @endcan
                 @can('create', App\Models\Branch::class)
                     <x-ui.btn type="button" data-modal-open="cabang-modal" data-url="{{ route('branches.store') }}" data-title="Tambah Cabang">Tambah Cabang</x-ui.btn>
                 @endcan

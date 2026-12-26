@@ -14,9 +14,6 @@
                 <h1 class="text-2xl font-semibold text-gray-800 dark:text-white/90">Log Aktivitas</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Jejak perubahan data. Admin melihat semua pengguna; pengguna lain hanya melihat jejaknya sendiri.</p>
             </div>
-            @can('activity.export')
-                <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'activity'] + $filters, fn ($value) => $value !== ''))" variant="secondary" />
-            @endcan
         </div>
 
         {{-- Dua kartu ringkasan seperti demo (jumlah aktivitas & pengguna tercatat). --}}
@@ -31,7 +28,7 @@
             </article>
         </div>
 
-        <div class="overflow-hidden rounded-2xl border border-coffee-200 bg-coffee-100 dark:border-coffee-800 dark:bg-coffee-card">
+        <div class="overflow-clip rounded-2xl border border-coffee-200 bg-coffee-100 dark:border-coffee-800 dark:bg-coffee-card">
             <form method="GET" data-filter="activity"
                   class="flex flex-col gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6 xl:flex-row xl:items-end xl:justify-between">
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:items-end">
@@ -46,9 +43,12 @@
                                      :selected="$filters['user_id'] ?? null" />
                     @endif
                 </div>
-                <div class="flex items-center gap-4">
+                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                     <a href="{{ route('activity.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                    @can('activity.export')
+                        <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'activity'] + $filters, fn ($value) => $value !== ''))" variant="secondary" />
+                    @endcan
                 </div>
             </form>
 

@@ -19,15 +19,7 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Transfer Stok</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Pemindahan stok antar cabang beserta keputusan dan penerimaannya.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <x-ui.stat-inline :count="$transfers->total()" label="transfer tercatat" icon="item" />
-                @can('transfers.create')
-                    <x-ui.btn type="button" data-modal-open="transfer-modal" data-url="{{ route('transfers.store') }}" data-title="Buat Transfer Stok">Buat transfer</x-ui.btn>
-                @endcan
-                @can('transfers.report')
-                    <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_transfers', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary" />
-                @endcan
-            </div>
+            <x-ui.stat-inline :count="$transfers->total()" label="transfer tercatat" icon="item" />
         </div>
 
         <div data-card="transfer-metrics" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -52,7 +44,7 @@
                         <h2 class="text-base font-semibold text-gray-800 dark:text-white/90">Daftar transfer</h2>
                         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Filter cabang mencakup cabang asal maupun tujuan.</p>
                     </div>
-                    <form method="GET" data-filter="stock-transfers" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto] xl:items-end">
+                    <form method="GET" data-filter="stock-transfers" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end">
                         <label class="flex flex-col gap-1.5">
                             <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cari</span>
                             <input type="search" name="q" value="{{ request('q') }}" placeholder="Kode atau catatan"
@@ -76,10 +68,16 @@
                                 @endforeach
                             </select>
                         </label>
-                        <div class="flex items-center gap-4 sm:justify-end">
+                        <div class="flex flex-wrap items-center gap-3 xl:justify-end">
                             <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                             <a href="{{ route('transfers.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
-                        </div>
+                            @can('transfers.create')
+                                <x-ui.btn type="button" data-modal-open="transfer-modal" data-url="{{ route('transfers.store') }}" data-title="Buat Transfer Stok">Buat transfer</x-ui.btn>
+                            @endcan
+                            @can('transfers.report')
+                                <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_transfers', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary" />
+                            @endcan
+                            </div>
                     </form>
                 </div>
 

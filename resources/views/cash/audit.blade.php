@@ -32,12 +32,6 @@
                     Periode: {{ $window['label'] }}.
                 </p>
             </div>
-            @can('cash.auditExport')
-                <div class="flex flex-wrap items-center gap-2">
-                    <x-ui.btn :href="route('exports.download', $exportMonthlyQuery)" variant="secondary">Export Bulanan</x-ui.btn>
-                    <x-ui.btn :href="route('exports.download', $exportCategoryQuery)" variant="secondary">Export Kategori</x-ui.btn>
-                </div>
-            @endcan
         </div>
 
         @if ($drafts['count'] > 0)
@@ -68,10 +62,14 @@
                         @endforeach
                     </select>
                 </label>
-                <div class="flex items-center gap-4 sm:justify-self-end">
+                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                     <a href="{{ route('cash.audit') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
-                </div>
+                    @can('cash.auditExport')
+                        <x-ui.btn :href="route('exports.download', $exportMonthlyQuery)" variant="secondary">Export Bulanan</x-ui.btn>
+                        <x-ui.btn :href="route('exports.download', $exportCategoryQuery)" variant="secondary">Export Kategori</x-ui.btn>
+                    @endcan
+                    </div>
             </form>
 
             <div data-card="cash-audit-totals" class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4 sm:p-6">

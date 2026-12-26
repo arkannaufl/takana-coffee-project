@@ -9,12 +9,6 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Pemakaian Stok</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Catatan barang yang dipakai selama operasional cabang.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <x-ui.btn type="button" data-modal-open="pemakaian-modal" data-url="{{ route('staff.stock-usage.store') }}" data-title="Catat Pemakaian Stok">Catat pemakaian</x-ui.btn>
-                @can('stock.report')
-                    <x-ui.export-excel :href="route('exports.download', 'stock_usages')" variant="secondary" />
-                @endcan
-            </div>
         </div>
 
         <x-ui.card :padded="false">
@@ -41,10 +35,14 @@
                     <input name="to" type="date" value="{{ request('to') }}"
                            class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                 </label>
-                <div class="flex items-center gap-4 sm:justify-self-end">
+                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                     <a href="{{ route('staff.stock-usage.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
-                </div>
+                    <x-ui.btn type="button" data-modal-open="pemakaian-modal" data-url="{{ route('staff.stock-usage.store') }}" data-title="Catat Pemakaian Stok">Catat pemakaian</x-ui.btn>
+                    @can('stock.report')
+                        <x-ui.export-excel :href="route('exports.download', 'stock_usages')" variant="secondary" />
+                    @endcan
+                    </div>
             </form>
 
             @if ($usages->isEmpty())

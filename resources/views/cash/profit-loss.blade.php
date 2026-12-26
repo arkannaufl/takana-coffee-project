@@ -18,14 +18,11 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Laba Rugi</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Hanya transaksi final. Kas masuk dihitung pendapatan, kas keluar dihitung beban.</p>
             </div>
-            @can('cash.profitLoss')
-                <x-ui.export-excel :href="route('exports.download', $exportQuery)" variant="secondary" />
-            @endcan
         </div>
 
         <x-ui.card :padded="false">
             <form method="GET" action="{{ route('cash.profit-loss') }}" data-filter="profit-loss"
-                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-4 xl:items-end sm:p-6">
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end sm:p-6">
                 <x-ui.form-input id="from" name="from" type="date" label="Dari" :value="$filters['from']" />
                 <x-ui.form-input id="to" name="to" type="date" label="Sampai" :value="$filters['to']" />
                 <label class="flex flex-col gap-1.5">
@@ -36,10 +33,13 @@
                         <option value="bulanan" @selected($filters['period'] === 'bulanan')>Bulanan</option>
                     </select>
                 </label>
-                <div class="flex items-center gap-4">
+                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                     <a href="{{ route('cash.profit-loss') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
-                </div>
+                    @can('cash.profitLoss')
+                        <x-ui.export-excel :href="route('exports.download', $exportQuery)" variant="secondary" />
+                    @endcan
+                    </div>
             </form>
 
             <div data-card="profit-loss-totals" class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3 sm:p-6">

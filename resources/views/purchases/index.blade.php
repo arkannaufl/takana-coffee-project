@@ -30,19 +30,7 @@
                     @endif
                 </p>
             </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <x-ui.stat-inline :count="$purchases->total()" label="pengajuan tercatat" icon="document" />
-                <span class="inline-flex w-fit items-center gap-2 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-700 ring-1 ring-amber-600/10 dark:bg-amber-500/10 dark:text-amber-300">
-                    <span class="size-2 rounded-full bg-amber-500" aria-hidden="true"></span>
-                    {{ $metrics['pending'] }} menunggu tinjauan
-                </span>
-                @can('purchase.create')
-                    <x-ui.btn type="button" data-modal-open="beli-modal" data-url="{{ route('staff.purchase-requests.store') }}" data-title="Buat Pengajuan Pembelian">Buat pengajuan</x-ui.btn>
-                @endcan
-                @can('purchase.report')
-                    <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'purchase_requests', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary" />
-                @endcan
-            </div>
+            <x-ui.stat-inline :count="$purchases->total()" label="pengajuan tercatat" icon="document" />
         </div>
 
         <div data-card="purchase-metrics" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -77,7 +65,7 @@
                         <h2 class="text-base font-semibold text-gray-800 dark:text-white/90">Daftar pengajuan</h2>
                         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Terbaru di atas. Gunakan tab status untuk mempersempit.</p>
                     </div>
-                    <form method="GET" data-filter="purchase-requests" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto] xl:items-end">
+                    <form method="GET" data-filter="purchase-requests" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end">
                         <label class="flex flex-col gap-1.5">
                             <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cari</span>
                             <input type="search" name="q" value="{{ request('q') }}" placeholder="Kode atau catatan"
@@ -103,10 +91,20 @@
                                 @endforeach
                             </select>
                         </label>
-                        <div class="flex items-center gap-4 sm:justify-end">
+                        <div class="flex flex-wrap items-center gap-3 xl:justify-end">
                             <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                             <a href="{{ $forStaff ? route('staff.purchase-requests.index') : route('purchases.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
-                        </div>
+                            <span class="inline-flex w-fit items-center gap-2 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-700 ring-1 ring-amber-600/10 dark:bg-amber-500/10 dark:text-amber-300">
+                            <span class="size-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+                            {{ $metrics['pending'] }} menunggu tinjauan
+                            </span>
+                            @can('purchase.create')
+                                <x-ui.btn type="button" data-modal-open="beli-modal" data-url="{{ route('staff.purchase-requests.store') }}" data-title="Buat Pengajuan Pembelian">Buat pengajuan</x-ui.btn>
+                            @endcan
+                            @can('purchase.report')
+                                <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'purchase_requests', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary" />
+                            @endcan
+                            </div>
                     </form>
                 </div>
 

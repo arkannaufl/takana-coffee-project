@@ -19,32 +19,30 @@
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Master Pengguna</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Admin membuat manager; manager operasional membuat staf cabang beserta menu stafnya.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 xl:shrink-0">
-                <x-ui.stat-inline :count="$users->total()" label="pengguna terdaftar" icon="user" />
-                @if ($bisaHapus)
-                    <x-ui.bulk-delete form-id="bulk-hapus-users" :action="route('users.bulk-destroy')" />
-                @endif
-                @can('viewAny', App\Models\User::class)
-                    <x-ui.export-excel :href="route('exports.download', 'users')" variant="secondary" />
-                @endcan
-                @can('create', App\Models\User::class)
-                    <x-ui.btn type="button" data-modal-open="pengguna-modal" data-url="{{ route('users.store') }}" data-title="Tambah Pengguna">Tambah Pengguna</x-ui.btn>
-                @endcan
-            </div>
+            <x-ui.stat-inline :count="$users->total()" label="pengguna terdaftar" icon="user" />
         </div>
 
         <x-ui.card :padded="false">
             <form method="GET" action="{{ route('users.index') }}" data-filter="users"
-                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_auto] xl:items-end sm:p-6">
+                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end sm:p-6">
                 <x-ui.form-input id="q" name="q" label="Cari" :value="request('q')" placeholder="Nama atau email" />
                 <x-ui.select id="role" name="role" label="Peran" :options="['' => 'Semua'] + collect($roles)->mapWithKeys(fn ($role) => [$role => $role === 'manager' ? 'Manager' : 'Staf'])->all()"
                              :selected="request('role')" />
                 <x-ui.select id="branch_id" name="branch_id" label="Cabang" :options="['' => 'Semua'] + $branches->pluck('name', 'id')->all()"
                              :selected="request('branch_id')" />
-                <div class="flex items-center gap-4 sm:col-span-3 sm:justify-end xl:col-span-1">
+                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
                     <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
                     <a href="{{ route('users.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
-                </div>
+                    @if ($bisaHapus)
+                        <x-ui.bulk-delete form-id="bulk-hapus-users" :action="route('users.bulk-destroy')" />
+                    @endif
+                    @can('viewAny', App\Models\User::class)
+                        <x-ui.export-excel :href="route('exports.download', 'users')" variant="secondary" />
+                    @endcan
+                    @can('create', App\Models\User::class)
+                        <x-ui.btn type="button" data-modal-open="pengguna-modal" data-url="{{ route('users.store') }}" data-title="Tambah Pengguna">Tambah Pengguna</x-ui.btn>
+                    @endcan
+                    </div>
             </form>
 
             @if ($users->isEmpty())
