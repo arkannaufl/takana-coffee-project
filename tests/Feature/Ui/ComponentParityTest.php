@@ -26,13 +26,16 @@ it('merender tombol utama dengan token demo, bukan brand-300 terang', function (
         ->not->toContain('bg-brand-300 px-4');
 });
 
-it('merender tombol sekunder dan tautan sesuai demo', function () {
+it('merender tombol sekunder dan tautan mengikuti gaya tombol halaman galat', function () {
     $secondary = Blade::render('<x-ui.btn variant="secondary">Batal</x-ui.btn>');
     $link = Blade::render('<x-ui.btn href="/cabang">Cabang</x-ui.btn>');
 
     expect($secondary)
-        ->toContain('border-coffee-200 bg-coffee-50')
+        ->toContain('border border-gray-300 bg-white')
+        ->toContain('shadow-theme-xs')
         ->toContain('text-gray-700')
+        ->toContain('dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300')
+        ->not->toContain('bg-coffee-50')
         ->and($link)->toContain('<a')
         ->and($link)->toContain('href="/cabang"');
 });

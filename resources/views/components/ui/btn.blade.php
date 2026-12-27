@@ -11,7 +11,9 @@
     $variants = [
         // Tombol utama demo: brand-500 terang, brand-300 hanya untuk mode gelap.
         'primary' => 'bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400',
-        'secondary' => 'border border-coffee-200 bg-coffee-50 text-gray-700 hover:bg-coffee-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800',
+        'secondary' => 'border border-gray-300 bg-white text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white',
+        // Tombol outline lain (modal Batal, kembali, export) memakai palet yang sama
+        // supaya seluruh tombol sekunder seragam.
         'danger' => 'bg-red-500 text-white shadow-theme-xs hover:bg-red-600 dark:bg-red-500/90 dark:hover:bg-red-500',
         'ghost' => 'text-gray-600 hover:bg-coffee-100 dark:text-gray-300 dark:hover:bg-gray-800',
     ];
