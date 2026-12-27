@@ -39,3 +39,12 @@ it('memakai ilustrasi 403 pada halaman akses ditolak', function () {
     $respon->assertSee('images/error/403-dark.svg', false);
     $respon->assertDontSee('images/error/404.svg', false);
 });
+
+it('memakai ilustrasi sesuai kode galatnya', function (string $kode) {
+    $html = view("errors.{$kode}")->render();
+
+    expect($html)
+        ->toContain("images/error/{$kode}.svg")
+        ->toContain("images/error/{$kode}-dark.svg")
+        ->toContain(">{$kode}<");
+})->with(['401', '403', '404', '419', '429', '500', '503']);
