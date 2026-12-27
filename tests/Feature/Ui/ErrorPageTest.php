@@ -28,3 +28,14 @@ it('menampilkan halaman 403 tanpa elemen khusus mode terang', function () {
     $respon->assertSee('dark:text-gray-400', false);
     $respon->assertDontSee('bg-white text-gray-900', false);
 });
+
+it('memakai ilustrasi 403 pada halaman akses ditolak', function () {
+    $staf = User::factory()->create(['role' => 'staff']);
+
+    $respon = $this->actingAs($staf)->get('/admin/users');
+
+    $respon->assertForbidden();
+    $respon->assertSee('images/error/403.svg', false);
+    $respon->assertSee('images/error/403-dark.svg', false);
+    $respon->assertDontSee('images/error/404.svg', false);
+});

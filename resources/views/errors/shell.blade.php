@@ -4,8 +4,12 @@
     $kode = $kode ?? '404';
     $judul = $judul ?? 'Halaman tidak ditemukan';
     $pesan = $pesan ?? 'Halaman yang Anda cari tidak tersedia atau sudah dipindahkan.';
-    $gambar = in_array($kode, ['500', '503', '419', '429'], true) ? $kode : '404';
-    if (! in_array($gambar, ['404', '500', '503'], true)) {
+    // Ilustrasi memakai kode galatnya sendiri selama file-nya tersedia
+    // (images/error/403.svg, 404.svg, 500.svg, 503.svg), jadi halaman 403
+    // menampilkan angka 403 dan halaman 404 menampilkan angka 404.
+    $gambar = $kode;
+
+    if (! file_exists(public_path("images/error/{$gambar}.svg"))) {
         $gambar = '404';
     }
 @endphp
