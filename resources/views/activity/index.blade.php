@@ -103,7 +103,7 @@
                             <td class="table-td whitespace-nowrap text-right">
                                 <button type="button" data-modal-open="activity-detail" data-detail="{{ json_encode($payload) }}"
                                         aria-label="Detail aktivitas {{ $log->description }}"
-                                        class="inline-flex h-9 items-center justify-center rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm font-medium text-gray-700 transition-colors hover:bg-coffee-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800">Detail</button>
+                                        class="inline-flex h-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white px-3 text-sm font-medium transition-colors">Detail</button>
                             </td>
                         </tr>
                     @endforeach

@@ -45,7 +45,7 @@
                             <td class="table-td text-sm">{{ \Illuminate\Support\Str::limit($evaluation->note ?? '-', 60) }}</td>
                             <td class="table-td whitespace-nowrap">
                                 <a href="{{ route('staff.evaluations.show', $evaluation) }}"
-                                   class="inline-flex h-9 items-center rounded-lg border border-coffee-200 px-3 text-xs font-medium text-gray-700 hover:border-brand-500 hover:text-brand-700 dark:border-gray-700 dark:text-gray-300 dark:hover:text-brand-300">
+                                   class="inline-flex h-9 items-center rounded-lg border border-gray-300 bg-white text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white px-3 text-xs font-medium">
                                     Detail
                                 </a>
                             </td>

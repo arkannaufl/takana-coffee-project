@@ -28,7 +28,7 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" data-attendance-start
-                                class="inline-flex min-h-11 items-center justify-center rounded-lg border border-coffee-200 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-coffee-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">
+                                class="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white px-4 py-2.5 text-sm font-medium transition-colors">
                             {{ __('ui.staffDashboard.attendance.openCamera') }}
                         </button>
                         <button type="button" data-attendance-capture hidden

@@ -33,7 +33,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.badge :tone="$statusTone[$purchase->status->value] ?? 'gray'">{{ $purchase->status->label() }}</x-ui.badge>
                 <a href="{{ $indexRoute }}"
-                   class="inline-flex h-11 items-center justify-center rounded-lg border border-coffee-200 px-4 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-300">
+                   class="inline-flex h-11 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white px-4 text-sm font-medium">
                     Kembali
                 </a>
             </div>

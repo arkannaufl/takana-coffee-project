@@ -14,7 +14,7 @@
             <section class="relative space-y-6 overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 lg:p-7 dark:border-gray-800 dark:bg-white/3">
                 <div class="flex items-center justify-between gap-4">
                     <h2 class="text-base font-semibold text-gray-800 sm:text-lg dark:text-white/90">Informasi Pribadi</h2>
-                    <button type="button" data-profile-edit-open class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-transparent px-3.5 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50">
+                    <button type="button" data-profile-edit-open class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-theme-xs transition-all hover:bg-gray-50 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50">
                         <svg class="size-4.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                             <path d="M4 20h4l11-11-4-4L4 16v4ZM13.5 6.5l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
@@ -51,7 +51,7 @@
                         <h4 class="mb-1 text-base font-medium text-gray-800 dark:text-white/90">Ubah Kata Sandi</h4>
                         <p class="text-sm text-gray-600 dark:text-gray-400">Perbarui kata sandi untuk menjaga keamanan akun Anda.</p>
                     </div>
-                    <button type="button" data-password-modal-open class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50">
+                    <button type="button" data-password-modal-open class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs transition-all hover:bg-gray-50 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50">
                         <svg class="size-5" viewBox="0 0 21 21" fill="none" aria-hidden="true">
                             <path fill-rule="evenodd" clip-rule="evenodd" d="M17.091 3.532a2.25 2.25 0 0 0-3.182 0l-8.302 8.302c-.308.308-.52.7-.61 1.126l-.735 3.485a.75.75 0 0 0 .888.889l3.485-.735a2.25 2.25 0 0 0 1.127-.611l8.301-8.302a2.25 2.25 0 0 0 0-3.182l-.972-.972Zm-2.121 1.06a.75.75 0 0 1 1.06 0l.973.973a.75.75 0 0 1 0 1.06l-.899.899-2.033-2.033.899-.898Zm-1.96 1.96-6.342 6.342a.75.75 0 0 0-.203.376l-.498 2.358 2.358-.497a.75.75 0 0 0 .376-.204l6.343-6.342-2.033-2.033Z" fill="currentColor"/>
                         </svg>

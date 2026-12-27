@@ -172,7 +172,7 @@
                                 @if ($loginNotifications->isNotEmpty())
                                     <form method="POST" action="{{ route('notifications.read') }}" class="mt-3">
                                         @csrf
-                                        <button type="submit" class="inline-flex h-10 w-full items-center justify-center rounded-[10px] border border-gray-300 bg-transparent px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">Tandai Semua Dibaca</button>
+                                        <button type="submit" class="inline-flex h-10 w-full items-center justify-center rounded-[10px] border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs transition-all select-none hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 focus-visible:outline-hidden active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white">Tandai Semua Dibaca</button>
                                     </form>
                                 @endif
                             </div>
