@@ -10,7 +10,8 @@
 }
 
 .flatpickr-calendar {
-    @apply mt-2 rounded-xl! border-0 bg-white p-5! text-gray-500! shadow-theme-xl 2xsm:w-auto! dark:border dark:border-gray-800! dark:bg-gray-950! dark:text-gray-400! dark:shadow-theme-xl!;
+    /* Ukuran kalender dipadatkan dari demo: lebar 19rem, padding 1rem, sel 36px. */
+    @apply mt-2 w-[19rem]! rounded-xl! border-0 bg-white p-4! text-gray-500! shadow-theme-xl 2xsm:w-[19rem]! dark:border dark:border-gray-800! dark:bg-gray-950! dark:text-gray-400! dark:shadow-theme-xl!;
 }
 
 .flatpickr-months .flatpickr-prev-month:hover svg,
@@ -27,7 +28,7 @@
 
 .flatpickr-current-month .cur-month,
 .flatpickr-current-month input.cur-year {
-    @apply h-auto! pt-0! text-lg! font-medium! text-gray-800! dark:text-white/90!;
+    @apply h-auto! pt-0! text-base! font-medium! text-gray-800! dark:text-white/90!;
 }
 
 .flatpickr-prev-month,
@@ -36,7 +37,7 @@
 }
 
 .flatpickr-weekdays {
-    @apply mt-6 mb-4 h-auto;
+    @apply mt-4 mb-2 h-auto;
 }
 
 .flatpickr-weekday {
@@ -44,27 +45,27 @@
 }
 
 .flatpickr-day {
-    @apply flex! items-center! text-sm! font-medium! text-gray-800! dark:text-white/90! dark:hover:border-gray-300! dark:hover:bg-gray-900!;
+    @apply flex! h-9! items-center! text-[13px]! leading-9! font-medium! text-gray-800! dark:text-white/90! dark:hover:border-gray-300! dark:hover:bg-gray-900!;
 }
 
 .flatpickr-day.nextMonthDay,
 .flatpickr-day.prevMonthDay {
-    @apply text-gray-400!;
+    @apply text-gray-400! dark:text-white/30!;
 }
 
 .flatpickr-months .flatpickr-prev-month,
 .flatpickr-months .flatpickr-next-month {
-    @apply top-7! dark:fill-white! dark:text-white!;
+    @apply top-6! dark:fill-white! dark:text-white!;
 }
 
 .flatpickr-months .flatpickr-prev-month.flatpickr-prev-month,
 .flatpickr-months .flatpickr-next-month.flatpickr-prev-month {
-    @apply left-7!;
+    @apply left-6!;
 }
 
 .flatpickr-months .flatpickr-prev-month.flatpickr-next-month,
 .flatpickr-months .flatpickr-next-month.flatpickr-next-month {
-    @apply right-7!;
+    @apply right-6!;
 }
 
 span.flatpickr-weekday,
@@ -140,7 +141,17 @@ span.flatpickr-weekday,
 }
 
 /* Kalender melayang menempel di body, jadi lebarnya tidak boleh memaksa lebar induk.
-   max-height menjaga kalender tetap utuh di layar pendek. */
+   Grid flatpickr membawa lebar inline 307px, jadi dipaksa ikut lebar kartu (19rem)
+   supaya kolom Min tidak meluber keluar tepi. */
+.flatpickr-weekdays,
+.flatpickr-days,
+.zipContainer,
+.dayContainer {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+
 .flatpickr-calendar.open {
     @apply z-99999;
     max-height: calc(100vh - 1rem);

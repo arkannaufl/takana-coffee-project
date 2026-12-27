@@ -33,18 +33,57 @@ export function initDatePickers(akar = document) {
             minDate: el.getAttribute('min') || null,
             maxDate: el.getAttribute('max') || null,
             onOpen: (_tanggal, _teks, instance) => {
-                // Lebar kalender bisa lebih tinggi dari sisa ruang di bawah field,
-                // jadi geser naik agar tidak terpotong tepi jendela.
+                // Kalender harus muat di bawah field kalau ruangnya habis, dan posisi
+                // bawaan flatpickr kadang menempel/menutup input. Posisi dihitung
+                // sendiri: bawah field kalau cukup, kalau tidak flip ke atasnya.
                 const kalender = instance.calendarContainer;
-                requestAnimationFrame(() => {
-                    const kotak = kalender.getBoundingClientRect();
-                    const lebih = kotak.bottom - (window.innerHeight - 8);
+                const jangkar = instance.altInput || instance.input;
+                const rapikan = () => {
+                    const kotak = jangkar.getBoundingClientRect();
+                    const tinggi = kalender.offsetHeight;
+                    const batasBawah = window.innerHeight - 8;
+                    let atas = kotak.bottom + 8;
+                    let dibalik = false;
 
-                    if (lebih > 0) {
-                        kalender.style.top = `${parseFloat(getComputedStyle(kalender).top) - lebih}px`;
-                        kalender.classList.replace('arrowTop', 'arrowBottom');
+                    if (atas + tinggi > batasBawah) {
+                        const atasAlternatif = kotak.top - tinggi - 8;
+
+                        if (atasAlternatif >= 8) {
+                            atas = atasAlternatif;
+                            dibalik = true;
+                        } else {
+                            atas = Math.max(8, batasBawah - tinggi);
+                        }
                     }
-                });
+
+                    // Digeser dari posisi yang sedang terbaca, jadi tetap benar walau
+                    // kalender menempel di induk dengan offset sendiri.
+                    const sekarang = kalender.getBoundingClientRect().top;
+                    const atasSekarang = parseFloat(getComputedStyle(kalender).top) || 0;
+                    const selisih = atas - sekarang;
+
+                    if (selisih !== 0) {
+                        kalender.style.top = `${atasSekarang + selisih}px`;
+                    }
+
+                    kalender.classList.toggle('arrowBottom', dibalik);
+                    kalender.classList.toggle('arrowTop', !dibalik);
+                };
+
+                rapikan();
+                // flatpickr baru menata posisi setelah hook ini dan bisa menata ulang
+                // saat kunci gulir modal mengubah layout, jadi diulang beberapa kali.
+                requestAnimationFrame(rapikan);
+                clearTimeout(instance._pewaktu);
+                instance._pewaktu = setTimeout(rapikan, 120);
+                instance._pemantauUkuran?.disconnect();
+                instance._pemantauUkuran = new ResizeObserver(rapikan);
+                instance._pemantauUkuran.observe(kalender);
+            },
+            onClose: (_tanggal, _teks, instance) => {
+                clearTimeout(instance._pewaktu);
+                instance._pemantauUkuran?.disconnect();
+                instance._pemantauUkuran = null;
             },
         });
 
