@@ -1,4 +1,4 @@
-<svg class="h-14 w-20 text-brand-500 dark:text-brand-300" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg class="h-11 w-16 text-brand-500 dark:text-brand-300" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     {{-- Kalender: dipakai untuk jadwal, shift, dan presensi. --}}
     <rect x="42" y="36" width="116" height="80" rx="10" />
     <path d="M42 60 H158" />

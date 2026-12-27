@@ -91,9 +91,10 @@ it('memakai ilustrasi keadaan kosong sesuai jenis halaman', function (string $il
 
     expect($html)
         ->toContain($penanda)
-        ->toContain('size-32 items-center justify-center rounded-full border border-coffee-300 bg-coffee-100')
-        ->toContain('dark:border-brand-500/40 dark:bg-brand-500/25')
-        ->toContain('h-14 w-20 text-brand-500 dark:text-brand-300');
+        ->toContain('size-28 items-center justify-center rounded-full bg-coffee-200/70')
+        ->toContain('dark:bg-brand-500/25')
+        ->not->toContain('border border-coffee-300')
+        ->toContain('h-11 w-16 text-brand-500 dark:text-brand-300');
 })->with([
     ['kotak', 'M52 58 L74 32'],
     ['kalender', 'M42 60 H158'],

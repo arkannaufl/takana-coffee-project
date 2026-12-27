@@ -1,4 +1,4 @@
-<svg class="h-14 w-20 text-brand-500 dark:text-brand-300" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg class="h-11 w-16 text-brand-500 dark:text-brand-300" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     {{-- Dokumen: log aktivitas, laporan, penilaian, SOP. --}}
     <path d="M60 26 H118 L146 54 V114 H60 Z" />
     <path d="M118 26 V54 H146" />

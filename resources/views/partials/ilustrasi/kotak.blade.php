@@ -1,4 +1,4 @@
-<svg class="h-14 w-20 text-brand-500 dark:text-brand-300" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg class="h-11 w-16 text-brand-500 dark:text-brand-300" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     {{-- Kotak kosong dengan wajah kecil, sejenis ilustrasi halaman galat. --}}
     <path d="M52 58 L74 32 H126 L148 58" />
     <rect x="46" y="58" width="108" height="54" rx="9" />
