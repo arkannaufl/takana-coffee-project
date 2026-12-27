@@ -56,17 +56,15 @@ export function initDatePickers(akar = document) {
                         }
                     }
 
-                    // Digeser dari posisi yang sedang terbaca, jadi tetap benar walau
-                    // kalender menempel di induk dengan offset sendiri. Transform animasi
-                    // (translate/scale) dibuang dulu supaya koreksi tidak ikut bergeser.
-                    const gaya = getComputedStyle(kalender);
-                    const matriks = gaya.transform === 'none' ? null : new DOMMatrixReadOnly(gaya.transform);
-                    const geserY = matriks ? matriks.m42 : 0;
-                    const sekarang = kalender.getBoundingClientRect().top - geserY;
-                    const atasSekarang = parseFloat(gaya.top) || 0;
-                    const selisih = atas - sekarang;
+                    // Posisi tata letak dibaca dari offsetTop, bukan getBoundingClientRect,
+                    // karena rect ikut terpengaruh transform animasi (skala/geser) sehingga
+                    // koreksi bisa mendorong kalender bolak-balik di tengah animasi.
+                    const induk = kalender.offsetParent || document.body;
+                    const atasTata = kalender.offsetTop + induk.getBoundingClientRect().top;
+                    const atasSekarang = parseFloat(getComputedStyle(kalender).top) || 0;
+                    const selisih = atas - atasTata;
 
-                    if (selisih !== 0) {
+                    if (Math.abs(selisih) >= 1) {
                         kalender.style.top = `${atasSekarang + selisih}px`;
                     }
 
