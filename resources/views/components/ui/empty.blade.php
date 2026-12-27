@@ -16,7 +16,9 @@
 
 <div {{ $attributes->merge(['class' => "flex {$height} flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-coffee-200 bg-coffee-50 px-6 text-center dark:border-gray-600 dark:bg-gray-800"]) }}>
     @if ($icon)
-        @include('partials.ilustrasi.'.$gambar)
+        <span class="flex size-32 items-center justify-center rounded-full border border-coffee-300 bg-coffee-100 dark:border-brand-500/40 dark:bg-brand-500/25">
+            @include('partials.ilustrasi.'.$gambar)
+        </span>
     @endif
 
     <p class="mt-2 text-sm font-medium text-gray-700 dark:text-gray-200">{{ $title }}</p>
