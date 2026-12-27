@@ -57,9 +57,13 @@ export function initDatePickers(akar = document) {
                     }
 
                     // Digeser dari posisi yang sedang terbaca, jadi tetap benar walau
-                    // kalender menempel di induk dengan offset sendiri.
-                    const sekarang = kalender.getBoundingClientRect().top;
-                    const atasSekarang = parseFloat(getComputedStyle(kalender).top) || 0;
+                    // kalender menempel di induk dengan offset sendiri. Transform animasi
+                    // (translate/scale) dibuang dulu supaya koreksi tidak ikut bergeser.
+                    const gaya = getComputedStyle(kalender);
+                    const matriks = gaya.transform === 'none' ? null : new DOMMatrixReadOnly(gaya.transform);
+                    const geserY = matriks ? matriks.m42 : 0;
+                    const sekarang = kalender.getBoundingClientRect().top - geserY;
+                    const atasSekarang = parseFloat(gaya.top) || 0;
                     const selisih = atas - sekarang;
 
                     if (selisih !== 0) {
@@ -70,10 +74,9 @@ export function initDatePickers(akar = document) {
                     kalender.classList.toggle('arrowTop', !dibalik);
                 };
 
-                rapikan();
-                // flatpickr baru menata posisi setelah hook ini dan bisa menata ulang
-                // saat kunci gulir modal mengubah layout, jadi diulang beberapa kali.
-                requestAnimationFrame(rapikan);
+                // Koreksi pertama dijalankan setelah flatpickr selesai menata posisi
+                // (satu antrean mikro), supaya tidak ada lompatan sebelum animasi buka.
+                queueMicrotask(rapikan);
                 clearTimeout(instance._pewaktu);
                 instance._pewaktu = setTimeout(rapikan, 120);
                 instance._pemantauUkuran?.disconnect();
@@ -102,6 +105,32 @@ export function initDatePickers(akar = document) {
         }
 
         fp.altInput.classList.add('cursor-pointer');
+
+        // flatpickr menutup kalender dengan display:none seketika. Penutupan dibungkus
+        // supaya sempat memutar animasi pudar dulu, baru benar-benar disembunyikan.
+        const kalender = fp.calendarContainer;
+        const tutupAsli = fp.close.bind(fp);
+
+        fp.close = (...argumen) => {
+            if (!fp.isOpen || kalender.dataset.menutup === 'ya') {
+                tutupAsli(...argumen);
+
+                return;
+            }
+
+            kalender.dataset.menutup = 'ya';
+            kalender.classList.add('menutup');
+
+            const selesai = () => {
+                kalender.removeEventListener('animationend', selesai);
+                delete kalender.dataset.menutup;
+                kalender.classList.remove('menutup');
+                tutupAsli(...argumen);
+            };
+
+            kalender.addEventListener('animationend', selesai, { once: true });
+            setTimeout(selesai, 220);
+        };
     });
 }
 
