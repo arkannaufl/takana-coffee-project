@@ -130,7 +130,7 @@
 
             @if ($attendances->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty :title="__('ui.attendance.empty')" />
+                    <x-ui.empty ilustrasi="kalender" :title="__('ui.attendance.empty')" />
                 </div>
             @else
                 <x-ui.table :headers="[

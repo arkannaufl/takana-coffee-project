@@ -77,7 +77,7 @@
 
             @if ($movements->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada pergerakan stok." description="Ubah filter atau catat penyesuaian terlebih dahulu." />
+                    <x-ui.empty ilustrasi="stok" title="Belum ada pergerakan stok." description="Ubah filter atau catat penyesuaian terlebih dahulu." />
                 </div>
             @else
                 <x-ui.table :headers="['Waktu', 'Tipe', 'Cabang', 'Barang', 'Qty', 'Oleh', 'Catatan']">

@@ -47,7 +47,7 @@
 
             @if ($users->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Tidak ada pengguna." description="Ubah filter peran atau cabang." />
+                    <x-ui.empty ilustrasi="orang" title="Tidak ada pengguna." description="Ubah filter peran atau cabang." />
                 </div>
             @else
                 <x-ui.table :selectable="$bisaHapus" :headers="['Nama', ['label' => 'Email', 'mobile' => false], 'Peran', ['label' => 'Cabang', 'mobile' => false], ['label' => 'Aksi', 'align' => 'right']]">

@@ -1,23 +1,35 @@
 @props([
     'title' => 'Belum ada data',
+    'description' => null,
     'icon' => true,
-    'height' => 'h-40',
+    'height' => 'h-56',
+    'ilustrasi' => 'kotak',
 ])
 
-<div {{ $attributes->merge(['class' => "flex {$height} flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-coffee-200 bg-coffee-50 px-6 text-center dark:border-gray-700 dark:bg-gray-800"]) }}>
+@php
+    // Ilustrasi gaya blok seperti halaman galat. Kalau nama ilustrasi tidak
+    // dikenal, pakai "kotak" supaya tidak pernah kosong tanpa gambar.
+    $gambar = in_array($ilustrasi, ['kotak', 'kalender', 'berkas', 'kas', 'stok', 'orang'], true)
+        ? $ilustrasi
+        : 'kotak';
+@endphp
+
+<div {{ $attributes->merge(['class' => "flex {$height} flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-coffee-200 bg-coffee-50 px-6 text-center dark:border-gray-600 dark:bg-gray-800"]) }}>
     @if ($icon)
-        <svg class="size-6 text-gray-400 dark:text-gray-500" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 7h16M4 12h10M4 17h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-        </svg>
+        @include('partials.ilustrasi.'.$gambar)
     @endif
 
-    <p class="text-sm font-medium text-gray-700 dark:text-gray-200">{{ $title }}</p>
+    <p class="mt-2 text-sm font-medium text-gray-700 dark:text-gray-200">{{ $title }}</p>
+
+    @if ($description)
+        <p class="text-sm text-gray-600 dark:text-gray-400">{{ $description }}</p>
+    @endif
 
     @if (! $slot->isEmpty())
         <p class="text-sm text-gray-600 dark:text-gray-400">{{ $slot }}</p>
     @endif
 
     @isset($action)
-        <div class="mt-2">{{ $action }}</div>
+        <div class="mt-3">{{ $action }}</div>
     @endisset
 </div>

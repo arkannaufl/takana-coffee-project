@@ -125,7 +125,7 @@
 
             @if ($purchases->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada pengajuan pembelian." description="Ajukan kebutuhan barang cabang untuk memulai." />
+                    <x-ui.empty ilustrasi="berkas" title="Belum ada pengajuan pembelian." description="Ajukan kebutuhan barang cabang untuk memulai." />
                 </div>
             @else
                 <x-ui.table :headers="['Kode', 'Diajukan', 'Cabang', 'Pemohon', 'Total diajukan', 'Status', 'Aksi']">

@@ -67,7 +67,7 @@
 
             @if ($rows->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada penilaian pada filter ini." description="Ubah periode, cabang, atau karyawan." />
+                    <x-ui.empty ilustrasi="orang" title="Belum ada penilaian pada filter ini." description="Ubah periode, cabang, atau karyawan." />
                 </div>
             @else
                 <x-ui.table :headers="array_merge(array_values(array_filter(array_keys($columns), fn ($header) => $header !== 'Catatan')), ['Catatan'])">

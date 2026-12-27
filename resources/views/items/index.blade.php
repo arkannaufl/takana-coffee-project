@@ -34,7 +34,7 @@
 
             @if ($items->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Tidak ada barang." description="Tambahkan barang agar pengadaan, stok, dan pemakaian bisa dicatat." />
+                    <x-ui.empty ilustrasi="stok" title="Tidak ada barang." description="Tambahkan barang agar pengadaan, stok, dan pemakaian bisa dicatat." />
                 </div>
             @else
                 <x-ui.table :selectable="$bisaHapus" :headers="['Nama', ['label' => 'Satuan', 'mobile' => false], ['label' => 'Stok minimum', 'align' => 'right', 'mobile' => false], ['label' => 'Harga beli', 'align' => 'right', 'mobile' => false], ['label' => 'Status', 'align' => 'center', 'mobile' => false], ['label' => 'Aksi', 'align' => 'right']]">

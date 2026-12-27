@@ -83,7 +83,7 @@
 
             @if ($transactions->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada transaksi kas." description="Catat transaksi baru atau ubah filter untuk melihat data lain." />
+                    <x-ui.empty ilustrasi="kas" title="Belum ada transaksi kas." description="Catat transaksi baru atau ubah filter untuk melihat data lain." />
                 </div>
             @else
                 <x-ui.table :headers="['Tanggal', 'Jenis', 'Akun', 'Kategori', 'Jumlah', 'Status', 'Catatan', ['label' => 'Aksi', 'align' => 'right']]">

@@ -60,7 +60,7 @@
 
         @if ($rows->isEmpty())
             <x-ui.card>
-                <x-ui.empty title="Belum ada mutasi kas pada rentang ini." description="Ubah rentang tanggal atau akun untuk melihat mutasi lain." />
+                <x-ui.empty ilustrasi="kas" title="Belum ada mutasi kas pada rentang ini." description="Ubah rentang tanggal atau akun untuk melihat mutasi lain." />
             </x-ui.card>
         @else
             <x-ui.card :padded="false" title="Mutasi kas">

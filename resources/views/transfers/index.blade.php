@@ -98,7 +98,7 @@
 
             @if ($transfers->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada transfer stok." description="Buat transfer untuk memindahkan stok antar cabang." />
+                    <x-ui.empty ilustrasi="stok" title="Belum ada transfer stok." description="Buat transfer untuk memindahkan stok antar cabang." />
                 </div>
             @else
                 <x-ui.table :headers="['Kode', 'Dari', 'Ke', 'Baris', 'Status', 'Nilai', 'Aksi']">

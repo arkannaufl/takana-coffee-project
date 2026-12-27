@@ -20,7 +20,7 @@
         <x-ui.card :padded="false">
             @if ($requests->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada pengajuan." description="Ajukan tukar shift bila jadwal bertabrakan dengan keperluan lain." />
+                    <x-ui.empty ilustrasi="kalender" title="Belum ada pengajuan." description="Ajukan tukar shift bila jadwal bertabrakan dengan keperluan lain." />
                 </div>
             @else
                 <x-ui.table :headers="['Pemohon', 'Target', 'Status', 'Aksi']">

@@ -34,7 +34,7 @@
 
             @if ($branches->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Tidak ada cabang." description="Tambahkan cabang agar presensi dan jadwal punya titik acuan." />
+                    <x-ui.empty ilustrasi="orang" title="Tidak ada cabang." description="Tambahkan cabang agar presensi dan jadwal punya titik acuan." />
                 </div>
             @else
                 <x-ui.table :selectable="$bisaHapus" :headers="['Nama', ['label' => 'Alamat', 'mobile' => false], ['label' => 'Koordinat', 'mobile' => false], 'Status', ['label' => 'Aksi', 'align' => 'right']]">

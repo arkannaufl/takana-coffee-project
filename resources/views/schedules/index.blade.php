@@ -41,7 +41,7 @@
 
             @if ($schedules->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Tidak ada jadwal." description="Tambahkan jadwal untuk tanggal dan cabang yang dipilih." />
+                    <x-ui.empty ilustrasi="kalender" title="Tidak ada jadwal." description="Tambahkan jadwal untuk tanggal dan cabang yang dipilih." />
                 </div>
             @else
                 <x-ui.table :headers="['Tanggal', 'Staf/Manager', ['label' => 'Cabang', 'mobile' => false], ['label' => 'Shift', 'mobile' => false], ['label' => 'Jam', 'mobile' => false], ['label' => 'Aksi', 'align' => 'right']]">

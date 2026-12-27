@@ -78,6 +78,35 @@ it('merender keadaan kosong dengan bingkai putus-putus demo', function () {
         ->toContain('Belum ada data');
 });
 
+it('menulis deskripsi keadaan kosong sebagai teks, bukan atribut', function () {
+    $html = Blade::render('<x-ui.empty title="Tidak ada jadwal." description="Tambahkan jadwal untuk tanggal ini." />');
+
+    expect($html)
+        ->toContain('Tambahkan jadwal untuk tanggal ini.</p>')
+        ->not->toContain('description="');
+});
+
+it('memakai ilustrasi keadaan kosong sesuai jenis halaman', function (string $ilustrasi, string $penanda) {
+    $html = Blade::render('<x-ui.empty title="Kosong" ilustrasi="'.$ilustrasi.'" />');
+
+    expect($html)
+        ->toContain($penanda)
+        ->toContain('h-20 w-28 shrink-0 text-brand-500 dark:text-brand-300');
+})->with([
+    ['kotak', 'M52 58 L74 32'],
+    ['kalender', 'M42 60 H158'],
+    ['berkas', 'M118 26 V54 H146'],
+    ['kas', 'M52 62 V96 M148 62 V96'],
+    ['stok', 'M100 26 V64 M100 74 V116'],
+    ['orang', 'M52 114 a48 48 0 0 1 96 0'],
+]);
+
+it('jatuh ke ilustrasi kotak bila nama ilustrasi tidak dikenal', function () {
+    $html = Blade::render('<x-ui.empty title="Kosong" ilustrasi="entah" />');
+
+    expect($html)->toContain('M52 58 L74 32');
+});
+
 it('merender paginasi dengan halaman aktif berwarna brand', function () {
     $paginator = new LengthAwarePaginator(
         collect(range(1, 5)),

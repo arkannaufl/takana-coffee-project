@@ -75,7 +75,7 @@
 
             @if ($rows->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada data rekap" description="Ubah rentang tanggal atau filter untuk melihat data." />
+                    <x-ui.empty ilustrasi="kalender" title="Belum ada data rekap" description="Ubah rentang tanggal atau filter untuk melihat data." />
                 </div>
             @else
                 <x-ui.table :headers="array_keys($columns)">

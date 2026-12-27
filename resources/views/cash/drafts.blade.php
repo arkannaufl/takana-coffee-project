@@ -22,7 +22,7 @@
         <x-ui.card :padded="false">
             @if ($drafts->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Tidak ada draft kas." description="Draft muncul otomatis dari penerimaan barang yang belum dikonfirmasi." />
+                    <x-ui.empty ilustrasi="kas" title="Tidak ada draft kas." description="Draft muncul otomatis dari penerimaan barang yang belum dikonfirmasi." />
                 </div>
             @else
                 <x-ui.table :headers="['Tanggal', 'Sumber', 'Akun', 'Kategori', 'Nominal', 'Catatan', 'Aksi']">

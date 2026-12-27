@@ -87,7 +87,7 @@
 
             @if ($rows->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada pergerakan stok." description="Stok muncul setelah ada penerimaan, pemakaian, atau penyesuaian." />
+                    <x-ui.empty ilustrasi="stok" title="Belum ada pergerakan stok." description="Stok muncul setelah ada penerimaan, pemakaian, atau penyesuaian." />
                 </div>
             @else
                 <x-ui.table :headers="['Cabang', 'Barang', 'Qty', 'Stok minimal', 'Status']">

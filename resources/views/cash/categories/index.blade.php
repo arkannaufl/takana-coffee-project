@@ -22,7 +22,7 @@
         <x-ui.card :padded="false">
             @if ($categories->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada kategori pengeluaran." description="Kategori dipakai untuk mengelompokkan kas keluar." />
+                    <x-ui.empty ilustrasi="kas" title="Belum ada kategori pengeluaran." description="Kategori dipakai untuk mengelompokkan kas keluar." />
                 </div>
             @else
                 <x-ui.table :headers="['Kode', 'Nama', 'Sistem', 'Aktif', ['label' => 'Aksi', 'align' => 'right']]">

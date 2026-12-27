@@ -27,7 +27,7 @@
 
             @if ($shifts->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada shift." description="Tambahkan shift pagi, siang, atau malam terlebih dahulu." />
+                    <x-ui.empty ilustrasi="kalender" title="Belum ada shift." description="Tambahkan shift pagi, siang, atau malam terlebih dahulu." />
                 </div>
             @else
                 <x-ui.table :headers="['Nama', 'Jam mulai', 'Jam selesai', 'Lewat tengah malam', ['label' => 'Aksi', 'align' => 'right']]">

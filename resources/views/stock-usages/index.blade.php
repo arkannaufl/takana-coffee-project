@@ -61,7 +61,7 @@
 
             @if ($usages->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada pemakaian stok." description="Catat pemakaian pertama untuk cabang ini." />
+                    <x-ui.empty ilustrasi="stok" title="Belum ada pemakaian stok." description="Catat pemakaian pertama untuk cabang ini." />
                 </div>
             @else
                 <div data-card="usage-summary" class="grid grid-cols-1 gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-3">

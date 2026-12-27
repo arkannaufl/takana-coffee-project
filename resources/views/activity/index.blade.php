@@ -54,7 +54,7 @@
 
             @if ($logs->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada aktivitas pada filter ini." description="Ubah rentang tanggal atau model." />
+                    <x-ui.empty ilustrasi="berkas" title="Belum ada aktivitas pada filter ini." description="Ubah rentang tanggal atau model." />
                 </div>
             @else
                 <x-ui.table :headers="['Waktu', 'Pengguna', 'Aktivitas', ['label' => 'Perubahan', 'mobile' => false], ['label' => 'Aksi', 'align' => 'right']]">

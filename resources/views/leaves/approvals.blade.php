@@ -52,7 +52,7 @@
 
             @if ($leaveRequests->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Tidak ada pengajuan menunggu" description="Antrean bersih untuk filter yang dipilih." />
+                    <x-ui.empty ilustrasi="kalender" title="Tidak ada pengajuan menunggu" description="Antrean bersih untuk filter yang dipilih." />
                 </div>
             @else
                 <x-ui.table :headers="['Pemohon', 'Jenis', 'Periode', 'Hari', 'Alasan', 'Aksi']">

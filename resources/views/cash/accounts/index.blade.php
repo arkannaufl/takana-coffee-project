@@ -25,7 +25,7 @@
         <x-ui.card :padded="false">
             @if ($accounts->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada akun kas." description="Tambahkan akun kas agar transaksi dan laporan bisa dicatat." />
+                    <x-ui.empty ilustrasi="kas" title="Belum ada akun kas." description="Tambahkan akun kas agar transaksi dan laporan bisa dicatat." />
                 </div>
             @else
                 <x-ui.table :headers="['Nama', 'Jenis', 'Saldo awal', 'Masuk', 'Keluar', 'Saldo berjalan', 'Tanggal saldo awal', 'Aktif', 'Aksi']">

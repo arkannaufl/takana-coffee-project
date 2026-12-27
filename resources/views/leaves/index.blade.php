@@ -48,7 +48,7 @@
         <x-ui.card :padded="false">
             @if ($leaveRequests->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada pengajuan" description="Pengajuan cuti, izin, atau sakit akan muncul di sini." />
+                    <x-ui.empty ilustrasi="kalender" title="Belum ada pengajuan" description="Pengajuan cuti, izin, atau sakit akan muncul di sini." />
                 </div>
             @else
                 <div data-leave-table>

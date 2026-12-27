@@ -36,7 +36,7 @@
 
             @if ($documents->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada dokumen." description="Unggah SOP atau resep agar staf punya acuan baku." />
+                    <x-ui.empty ilustrasi="berkas" title="Belum ada dokumen." description="Unggah SOP atau resep agar staf punya acuan baku." />
                 </div>
             @else
                 <x-ui.table :headers="['Judul', 'Kategori', 'Isi', 'Status', 'Diunggah', ['label' => 'Aksi', 'align' => 'right']]">

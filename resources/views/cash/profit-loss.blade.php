@@ -71,7 +71,7 @@
             <x-ui.card :padded="false" title="Rincian per Periode">
                 @if ($periodeTabel->total() === 0)
                     <div class="px-5 pb-5 sm:px-6">
-                        <x-ui.empty title="Belum ada transaksi final pada rentang ini." description="Ubah rentang atau periode lalu saring ulang." />
+                        <x-ui.empty ilustrasi="kas" title="Belum ada transaksi final pada rentang ini." description="Ubah rentang atau periode lalu saring ulang." />
                     </div>
                 @else
                     <x-ui.table :headers="['Periode', 'Kas masuk', 'Kas keluar', 'Laba bersih']">
@@ -92,7 +92,7 @@
             <x-ui.card :padded="false" title="Pengeluaran per Kategori">
                 @if ($kategoriTabel->total() === 0)
                     <div class="px-5 pb-5 sm:px-6">
-                        <x-ui.empty title="Belum ada pengeluaran final pada rentang ini." description="Kategori muncul setelah ada kas keluar final." />
+                        <x-ui.empty ilustrasi="kas" title="Belum ada pengeluaran final pada rentang ini." description="Kategori muncul setelah ada kas keluar final." />
                     </div>
                 @else
                     <x-ui.table :headers="['Kode', 'Kategori', 'Total']">

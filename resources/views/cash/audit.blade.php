@@ -129,7 +129,7 @@
             <x-ui.card :padded="false" title="Pengeluaran per Kategori">
                 @if ($byCategory->total() === 0)
                     <div class="px-5 pb-5 sm:px-6">
-                        <x-ui.empty title="Belum ada pengeluaran final pada periode ini." description="Kategori muncul setelah ada kas keluar final." />
+                        <x-ui.empty ilustrasi="kas" title="Belum ada pengeluaran final pada periode ini." description="Kategori muncul setelah ada kas keluar final." />
                     </div>
                 @else
                     <x-ui.table :headers="['Kode', 'Kategori', 'Total']">
@@ -149,7 +149,7 @@
             <x-ui.card :padded="false" title="Saldo per Akun">
                 @if ($byAccount->total() === 0)
                     <div class="px-5 pb-5 sm:px-6">
-                        <x-ui.empty title="Belum ada akun kas aktif." description="Tambahkan akun kas agar saldo per akun tampil." />
+                        <x-ui.empty ilustrasi="kas" title="Belum ada akun kas aktif." description="Tambahkan akun kas agar saldo per akun tampil." />
                     </div>
                 @else
                     <x-ui.table :headers="['Akun', 'Saldo awal', 'Masuk', 'Keluar', 'Saldo akhir']">

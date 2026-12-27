@@ -33,7 +33,7 @@
 
             @if ($evaluations->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty title="Belum ada penilaian pada periode ini." description="Isi penilaian untuk staf cabang Anda." />
+                    <x-ui.empty ilustrasi="orang" title="Belum ada penilaian pada periode ini." description="Isi penilaian untuk staf cabang Anda." />
                 </div>
             @else
                 <x-ui.table :headers="['Periode', 'Karyawan', 'Rata-rata', 'Catatan', 'Aksi']">
