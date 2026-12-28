@@ -30,8 +30,8 @@
 
         <div class="overflow-clip rounded-2xl border border-coffee-200 bg-coffee-100 dark:border-coffee-800 dark:bg-coffee-card">
             <form method="GET" data-filter="activity"
-                  class="flex flex-col gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6 xl:flex-row xl:items-end xl:justify-between">
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:items-end">
+                  class="flex flex-col gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] xl:items-end">
                     <x-ui.form-input id="from" name="from" type="date" label="Dari tanggal" :value="$filters['from'] ?? null" />
                     <x-ui.form-input id="to" name="to" type="date" label="Sampai tanggal" :value="$filters['to'] ?? null" />
                     <x-ui.select id="subject_type" name="subject_type" label="Model"
@@ -43,13 +43,11 @@
                                      :selected="$filters['user_id'] ?? null" />
                     @endif
                 </div>
-                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
-                    <a href="{{ route('activity.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                <x-ui.filter-actions reset="{{ route('activity.index') }}">
                     @can('activity.export')
                         <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'activity'] + $filters, fn ($value) => $value !== ''))" variant="secondary" />
                     @endcan
-                </div>
+                </x-ui.filter-actions>
             </form>
 
             @if ($logs->isEmpty())

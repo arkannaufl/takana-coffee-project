@@ -14,7 +14,9 @@
 
         <x-ui.card :padded="false">
             <form method="GET" data-filter="stock-movements"
-                  class="grid grid-cols-1 gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
+                  class="flex flex-col gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] xl:items-end">
+
                 <label class="flex flex-col gap-1.5">
                     <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
                     <select name="branch_id" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
@@ -66,13 +68,12 @@
                                class="h-11 w-full cursor-pointer rounded-lg border border-coffee-200 bg-coffee-50 ps-9 pe-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                     </div>
                 </label>
-                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
-                    <a href="{{ route('stock.movements') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                    </div>
+                    <x-ui.filter-actions reset="{{ route('stock.movements') }}">
                     @can('stock.report')
                         <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_movements', 'branch_id' => request('branch_id'), 'type' => request('type'), 'from' => request('from'), 'to' => request('to')]))" variant="secondary" />
                     @endcan
-                    </div>
+                </x-ui.filter-actions>
             </form>
 
             @if ($movements->isEmpty())

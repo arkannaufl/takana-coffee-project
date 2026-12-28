@@ -15,7 +15,9 @@
         </div>
 
         <x-ui.card :padded="false">
-            <form method="GET" data-filter="evaluations" class="flex flex-wrap items-end gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
+            <form method="GET" data-filter="evaluations" class="flex flex-col gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] xl:items-end">
+
                 <label class="flex min-w-40 flex-col gap-1.5">
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-400">Periode</span>
                     <select id="period" name="period"
@@ -25,10 +27,12 @@
                         @endforeach
                     </select>
                 </label>
-                <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
-                @can('evaluation.createAny')
-                    <x-ui.btn type="button" data-modal-open="nilai-modal" data-url="{{ route('staff.evaluations.store') }}" data-title="Isi Penilaian">Isi Penilaian</x-ui.btn>
-                @endcan
+                    </div>
+                    <x-ui.filter-actions :reset="route('evaluations.index')">
+                    @can('evaluation.createAny')
+                        <x-ui.btn type="button" data-modal-open="nilai-modal" data-url="{{ route('staff.evaluations.store') }}" data-title="Isi Penilaian">Isi Penilaian</x-ui.btn>
+                    @endcan
+                </x-ui.filter-actions>
             </form>
 
             @if ($evaluations->isEmpty())

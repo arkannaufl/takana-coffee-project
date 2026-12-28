@@ -14,7 +14,9 @@
 
         <x-ui.card :padded="false">
             <form method="GET" data-filter="schedules"
-                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] xl:items-end sm:p-6">
+                  class="flex flex-col gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] xl:items-end">
+
                 <x-ui.form-input id="q" name="q" label="Cari" :value="request('q')" placeholder="Nama staf atau shift" />
                 <x-ui.form-input id="work_date" name="work_date" type="date" label="Tanggal" :value="request('work_date')" />
                 <label class="flex flex-col gap-1.5">
@@ -26,9 +28,8 @@
                         @endforeach
                     </select>
                 </label>
-                <div class="flex flex-wrap items-center gap-3 xl:col-span-full xl:justify-end">
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
-                    <a href="{{ route('schedules.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                    </div>
+                    <x-ui.filter-actions reset="{{ route('schedules.index') }}">
                     @can('schedule.create')
                         <x-ui.btn type="button" data-modal-open="jadwal-modal" data-url="{{ route('schedules.store') }}" data-title="Tambah Jadwal">Tambah Jadwal</x-ui.btn>
                     @endcan
@@ -36,7 +37,7 @@
                         <x-ui.export-excel :href="route('exports.download', 'schedules')" variant="secondary" />
                     @endcan
                     <x-ui.btn :href="route('shift-swaps.index')" variant="secondary">Tukar Shift</x-ui.btn>
-                    </div>
+                </x-ui.filter-actions>
             </form>
 
             @if ($schedules->isEmpty())

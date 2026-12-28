@@ -110,6 +110,31 @@ it('jatuh ke ilustrasi kotak bila nama ilustrasi tidak dikenal', function () {
     expect($html)->toContain('M52 58 L74 32');
 });
 
+it('menampilkan aksi filter pada satu baris terpisah', function () {
+    $html = Blade::render('<x-ui.filter-actions reset="/contoh">Aksi kanan</x-ui.filter-actions>');
+
+    expect($html)
+        ->toContain('Saring')
+        ->toContain('Atur ulang')
+        ->toContain('href="/contoh"')
+        ->toContain('Aksi kanan');
+});
+
+it('memakai baris aksi filter pada setiap form filter', function () {
+    $tanpaBarisAksi = collect(File::allFiles(resource_path('views')))
+        ->filter(fn ($berkas) => str_ends_with($berkas->getFilename(), '.blade.php'))
+        ->filter(function ($berkas) {
+            $isi = file_get_contents($berkas->getPathname());
+
+            return str_contains($isi, 'data-filter="') && ! str_contains($isi, '<x-ui.filter-actions');
+        })
+        ->map(fn ($berkas) => $berkas->getRelativePathname())
+        ->values()
+        ->all();
+
+    expect($tanpaBarisAksi)->toBe([]);
+});
+
 it('memilih ilustrasi pada setiap pemakaian keadaan kosong', function () {
     $tanpaIlustrasi = collect(File::allFiles(resource_path('views')))
         ->filter(fn ($berkas) => str_ends_with($berkas->getFilename(), '.blade.php'))

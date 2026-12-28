@@ -48,7 +48,9 @@
 
         <x-ui.card :padded="false">
             <form method="GET" action="{{ route('cash.audit') }}" data-filter="cash-audit"
-                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-6">
+                  class="flex flex-col gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] xl:items-end">
+
                 <div>
                     <x-ui.form-input id="period_end" name="period_end" type="month" label="Bulan akhir" :value="$filters['period_end']" />
                 </div>
@@ -62,14 +64,13 @@
                         @endforeach
                     </select>
                 </label>
-                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
-                    <a href="{{ route('cash.audit') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                    </div>
+                    <x-ui.filter-actions reset="{{ route('cash.audit') }}">
                     @can('cash.auditExport')
                         <x-ui.btn :href="route('exports.download', $exportMonthlyQuery)" variant="secondary">Export Bulanan</x-ui.btn>
                         <x-ui.btn :href="route('exports.download', $exportCategoryQuery)" variant="secondary">Export Kategori</x-ui.btn>
                     @endcan
-                    </div>
+                </x-ui.filter-actions>
             </form>
 
             <div data-card="cash-audit-totals" class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4 sm:p-6">

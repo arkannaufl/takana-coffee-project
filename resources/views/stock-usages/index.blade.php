@@ -13,7 +13,9 @@
 
         <x-ui.card :padded="false">
             <form method="GET" data-filter="stock-usages"
-                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:items-end sm:p-6 {{ auth()->user()->role === 'staf' ? 'sm:grid-cols-[1fr_1fr_auto]' : 'sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]' }}">
+                  class="flex flex-col gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] xl:items-end">
+
                 @if (auth()->user()->role !== 'staf')
                     <label class="flex flex-col gap-1.5">
                         <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Cabang</span>
@@ -49,14 +51,13 @@
                                class="h-11 w-full cursor-pointer rounded-lg border border-coffee-200 bg-coffee-50 ps-9 pe-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                     </div>
                 </label>
-                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
-                    <a href="{{ route('staff.stock-usage.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                    </div>
+                    <x-ui.filter-actions reset="{{ route('staff.stock-usage.index') }}">
                     <x-ui.btn type="button" data-modal-open="pemakaian-modal" data-url="{{ route('staff.stock-usage.store') }}" data-title="Catat Pemakaian Stok">Catat pemakaian</x-ui.btn>
                     @can('stock.report')
                         <x-ui.export-excel :href="route('exports.download', 'stock_usages')" variant="secondary" />
                     @endcan
-                    </div>
+                </x-ui.filter-actions>
             </form>
 
             @if ($usages->isEmpty())

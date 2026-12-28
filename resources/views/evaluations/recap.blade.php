@@ -28,7 +28,9 @@
 
         <x-ui.card :padded="false">
             <form method="GET" data-filter="evaluation-recap"
-                  class="grid grid-cols-1 gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end sm:p-6">
+                  class="flex flex-col gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] xl:items-end">
+
                 <label class="flex flex-col gap-1.5">
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-400">Periode</span>
                     <select name="period" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
@@ -56,13 +58,12 @@
                         @endforeach
                     </select>
                 </label>
-                <div class="flex flex-wrap items-center gap-3 xl:justify-end">
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">Saring</button>
-                    <a href="{{ route('evaluations.index') }}" class="-my-2 inline-flex items-center whitespace-nowrap py-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Atur ulang</a>
+                    </div>
+                    <x-ui.filter-actions reset="{{ route('evaluations.index') }}">
                     @can('evaluation.report')
                         <x-ui.export-excel :href="route('exports.download', ['subject' => 'evaluations']).(request()->getQueryString() ? '?'.request()->getQueryString() : '')" variant="secondary" />
                     @endcan
-                    </div>
+                </x-ui.filter-actions>
             </form>
 
             @if ($rows->isEmpty())

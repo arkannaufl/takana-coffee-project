@@ -61,7 +61,9 @@
                     </a>
                 </div>
 
-                <form method="GET" class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <form method="GET" class="flex flex-col gap-3">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] xl:items-end">
+
                     @if (request('low'))
                         <input type="hidden" name="low" value="1">
                     @endif
@@ -79,9 +81,8 @@
                         <input name="q" type="text" value="{{ request('q') }}" placeholder="Nama barang"
                                class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                     </label>
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">
-                        Saring
-                    </button>
+                    </div>
+                    <x-ui.filter-actions :reset="route('stock.index')" />
                 </form>
             </div>
 

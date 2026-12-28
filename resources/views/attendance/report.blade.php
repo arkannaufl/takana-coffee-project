@@ -43,7 +43,7 @@
                         <p class="text-xs text-gray-600 dark:text-gray-400">{{ __('ui.attendance.recordsInPeriod') }}</p>
                     </div>
                 </div>
-                <x-ui.btn :href="route('exports.download', 'attendances')" variant="secondary">Unduh Excel</x-ui.btn>
+
             </div>
         </div>
 
@@ -71,7 +71,8 @@
         </section>
 
         <x-ui.card :padded="false">
-            <form method="GET" action="{{ route('attendance.report') }}" class="grid grid-cols-1 gap-4 border-b border-coffee-200 p-5 dark:border-gray-800 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
+            <form method="GET" action="{{ route('attendance.report') }}" class="flex flex-col gap-3 border-b border-coffee-200 p-5 dark:border-gray-800 sm:p-6">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] xl:items-end">
                 <label class="flex flex-col gap-1.5">
                     <span class="text-xs font-medium text-gray-600 dark:text-gray-400">{{ __('ui.attendance.filters.status') }}</span>
                     <select name="status" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
@@ -118,14 +119,11 @@
                     </div>
                 </label>
 
-                <div class="flex items-center gap-4 sm:col-span-2 sm:justify-end lg:col-span-1 lg:justify-self-end">
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-600 dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-400">
-                        {{ __('ui.common.filter') }}
-                    </button>
-                    <a href="{{ route('attendance.report') }}" class="whitespace-nowrap text-sm font-medium text-brand-700 transition-colors hover:text-brand-900 dark:text-brand-300 dark:hover:text-brand-200">
-                        {{ __('ui.attendance.actions.resetFilters') }}
-                    </a>
+                
                 </div>
+                <x-ui.filter-actions :reset="route('attendance.report')">
+                    <x-ui.export-excel :href="route('exports.download', 'attendances')" />
+                </x-ui.filter-actions>
             </form>
 
             @if ($attendances->isEmpty())
