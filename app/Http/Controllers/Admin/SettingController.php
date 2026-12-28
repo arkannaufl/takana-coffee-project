@@ -30,6 +30,14 @@ class SettingController extends Controller
                 'min' => 0,
             ],
             [
+                'key' => 'izin_with_attachment_exempts_quota',
+                'label' => 'Izin dengan bukti tidak memotong kuota',
+                'help' => 'Bila aktif, izin yang dilengkapi bukti (mis. surat dokter) tidak mengurangi kuota cuti tahunan.',
+                'type' => 'bool',
+                'suffix' => null,
+                'min' => null,
+            ],
+            [
                 'key' => 'checkin_late_limit_minutes',
                 'label' => 'Batas telat check-in',
                 'help' => 'Check-in setelah jam mulai shift melewati batas ini ditolak dan hari itu dicatat alpha.',
@@ -76,14 +84,6 @@ class SettingController extends Controller
                 'type' => 'number',
                 'suffix' => 'bulan',
                 'min' => 1,
-            ],
-            [
-                'key' => 'sick_without_letter_cuts_balance',
-                'label' => 'Sakit tanpa surat memotong kuota',
-                'help' => 'Bila aktif, izin sakit tanpa surat dokter memotong kuota cuti tahunan.',
-                'type' => 'bool',
-                'suffix' => null,
-                'min' => null,
             ],
             [
                 'key' => 'evaluation_criteria',

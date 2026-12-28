@@ -3,7 +3,7 @@
 @section('title', 'Persetujuan Cuti | Takana Coffee')
 
 @php
-    $typeLabel = ['cuti' => 'Cuti', 'izin' => 'Izin', 'sakit' => 'Sakit'];
+    $typeLabel = ['cuti' => 'Cuti', 'izin' => 'Izin'];
 @endphp
 
 @section('content')

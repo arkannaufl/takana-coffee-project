@@ -135,16 +135,16 @@ test('keputusan pertama menang dan keputusan kedua ditolak', function () {
     expect($leave->fresh()->status->value)->toBe('ditolak');
 });
 
-test('sakit dengan surat dokter tidak memotong saldo', function () {
+test('izin dengan bukti tidak memotong kuota', function () {
     Storage::fake('local');
     $employee = approvalUser();
     $balance = approvalBalance($employee);
-    $leave = pendingLeave($employee, 'sakit', 2);
+    $leave = pendingLeave($employee, 'izin', 2);
     $attachment = Attachment::create([
         'user_id' => $employee->id,
         'attachable_type' => LeaveRequest::class,
         'attachable_id' => $leave->id,
-        'kind' => AttachmentKind::SuratDokter,
+        'kind' => AttachmentKind::BuktiIzin,
         'disk' => 'local',
         'path' => 'private/letter.jpg',
         'original_name' => 'letter.jpg',
@@ -160,19 +160,25 @@ test('sakit dengan surat dokter tidak memotong saldo', function () {
         ->and($balance->fresh()->used_days)->toBe(0);
 });
 
-test('sakit tanpa surat mengikuti setting dan wajib catatan', function () {
-    Setting::updateOrCreate(['key' => 'sick_without_letter_cuts_balance'], ['value' => '1', 'group' => 'bool']);
+test('izin berbukti memotong kuota saat setting izin berbukti dimatikan', function () {
+    Setting::updateOrCreate(['key' => 'izin_with_attachment_exempts_quota'], ['value' => '0', 'group' => 'bool']);
     $employee = approvalUser();
     $balance = approvalBalance($employee);
-    $leave = pendingLeave($employee, 'sakit', 2);
-    $admin = approver('admin');
+    $leave = pendingLeave($employee, 'izin', 2);
+    Attachment::create([
+        'user_id' => $employee->id,
+        'attachable_type' => LeaveRequest::class,
+        'attachable_id' => $leave->id,
+        'kind' => AttachmentKind::BuktiIzin,
+        'disk' => 'local',
+        'path' => 'private/bukti.jpg',
+        'original_name' => 'bukti.jpg',
+        'mime_type' => 'image/jpeg',
+        'size' => 100,
+    ]);
 
-    $this->actingAs($admin)
+    $this->actingAs(approver('admin'))
         ->post(route('leaves.decide', $leave), ['decision' => 'disetujui'])
-        ->assertSessionHasErrors('decision_note');
-
-    $this->actingAs($admin)
-        ->post(route('leaves.decide', $leave), ['decision' => 'disetujui', 'decision_note' => 'Tetap dipotong sesuai kebijakan'])
         ->assertRedirect(route('leaves.show', $leave));
 
     expect($balance->fresh()->used_days)->toBe(2);
@@ -191,17 +197,17 @@ test('persetujuan menyimpan flag over balance', function () {
         ->and($balance->fresh()->used_days)->toBe(3);
 });
 
-test('sakit tanpa surat tidak memotong saldo saat kebijakan false', function () {
-    Setting::updateOrCreate(['key' => 'sick_without_letter_cuts_balance'], ['value' => '0', 'group' => 'bool']);
+test('cuti tetap memotong kuota walau setting izin berbukti aktif', function () {
+    Setting::updateOrCreate(['key' => 'izin_with_attachment_exempts_quota'], ['value' => '1', 'group' => 'bool']);
     $employee = approvalUser();
     $balance = approvalBalance($employee);
-    $leave = pendingLeave($employee, 'sakit', 2);
+    $leave = pendingLeave($employee, 'cuti', 2);
 
     $this->actingAs(approver('admin'))
         ->post(route('leaves.decide', $leave), ['decision' => 'disetujui'])
         ->assertRedirect(route('leaves.show', $leave));
 
-    expect($balance->fresh()->used_days)->toBe(0);
+    expect($balance->fresh()->used_days)->toBe(2);
 });
 
 test('detail pengajuan dapat dibuka approver dan pengaju', function () {
@@ -212,19 +218,13 @@ test('detail pengajuan dapat dibuka approver dan pengaju', function () {
     $this->actingAs(approver('admin'))->get(route('leaves.show', $leave))->assertOk();
 });
 
-test('sakit tanpa surat memakai default kebijakan dan tercatat di activity log', function () {
+test('izin tanpa bukti memotong kuota dan tercatat di activity log', function () {
     $employee = approvalUser();
     $balance = approvalBalance($employee);
-    $leave = pendingLeave($employee, 'sakit', 2);
+    $leave = pendingLeave($employee, 'izin', 2);
 
     $this->actingAs(approver('admin'))
         ->post(route('leaves.decide', $leave), ['decision' => 'disetujui'])
-        ->assertSessionHasErrors('decision_note');
-
-    expect($balance->fresh()->used_days)->toBe(0);
-
-    $this->actingAs(approver('admin'))
-        ->post(route('leaves.decide', $leave), ['decision' => 'disetujui', 'decision_note' => 'Sakit tanpa surat memotong saldo.'])
         ->assertRedirect(route('leaves.show', $leave));
 
     expect($balance->fresh()->used_days)->toBe(2)

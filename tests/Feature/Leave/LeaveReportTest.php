@@ -58,7 +58,7 @@ function leaveReportFixtures(): array
         'user_id' => $staff->id,
         'attachable_type' => LeaveRequest::class,
         'attachable_id' => $leave->id,
-        'kind' => AttachmentKind::SuratDokter,
+        'kind' => AttachmentKind::BuktiIzin,
         'disk' => 'local',
         'path' => 'private/surat-dokter.jpg',
         'original_name' => 'surat-dokter.jpg',
@@ -84,7 +84,7 @@ test('admin melihat rekap gabungan presensi dan cuti', function () {
         ->assertOk()
         ->assertSee($data['staff']->name)
         ->assertSee('Presensi')
-        ->assertSee('Cuti/Izin/Sakit')
+        ->assertSee('Cuti/Izin')
         ->assertSee('Keperluan keluarga penting')
         ->assertSee('2026-12-22')
         ->assertSee('2026-12-23');
@@ -157,7 +157,7 @@ test('export leave_report memakai filter yang sama dan tidak membocorkan path pr
         $row[$header] = $column($data['leaveAttendance']);
     }
 
-    expect($row['Jenis'])->toBe('Cuti/Izin/Sakit')
+    expect($row['Jenis'])->toBe('Cuti/Izin')
         ->and($row['Status'])->toBe('Cuti')
         ->and($row['Alasan'])->toBe('Keperluan keluarga penting')
         ->and($row['Lampiran'])->toContain('signature=')

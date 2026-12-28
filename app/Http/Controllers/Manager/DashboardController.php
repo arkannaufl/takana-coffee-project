@@ -84,7 +84,7 @@ class DashboardController extends Controller
             'attendance' => [
                 'hadir' => (int) ($attendanceToday['hadir'] ?? 0),
                 'terlambat' => (int) ($attendanceToday['terlambat'] ?? 0),
-                'izin' => (int) ($attendanceToday['cuti'] ?? 0) + (int) ($attendanceToday['izin'] ?? 0) + (int) ($attendanceToday['sakit'] ?? 0),
+                'izin' => (int) ($attendanceToday['cuti'] ?? 0) + (int) ($attendanceToday['izin'] ?? 0),
                 'alpha' => (int) ($attendanceToday['alpha'] ?? 0),
                 'total' => array_sum($attendanceToday),
             ],

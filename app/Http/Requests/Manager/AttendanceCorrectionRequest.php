@@ -15,7 +15,7 @@ class AttendanceCorrectionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['required', 'in:hadir,terlambat,pulang_cepat,alpha,izin,cuti,sakit'],
+            'status' => ['required', 'in:hadir,terlambat,pulang_cepat,alpha,izin,cuti'],
             'check_in_reason' => ['nullable', 'string', 'min:10'],
             'check_out_reason' => ['required', 'string', 'min:10'],
         ];

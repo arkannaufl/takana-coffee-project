@@ -35,9 +35,9 @@ function leaveUiFixtures(): array
         'status' => 'menunggu',
     ]);
 
-    $sakit = LeaveRequest::create([
+    $izin = LeaveRequest::create([
         'user_id' => $staffOther->id,
-        'type' => 'sakit',
+        'type' => 'izin',
         'start_date' => today()->addDays(6)->toDateString(),
         'end_date' => today()->addDays(6)->toDateString(),
         'days_count' => 1,
@@ -45,7 +45,7 @@ function leaveUiFixtures(): array
         'status' => 'menunggu',
     ]);
 
-    return compact('branch', 'other', 'ops', 'staff', 'staffOther', 'cuti', 'sakit');
+    return compact('branch', 'other', 'ops', 'staff', 'staffOther', 'cuti', 'izin');
 }
 
 it('menampilkan kartu saldo dan tabel pengajuan pada halaman cuti', function () {
@@ -68,8 +68,8 @@ it('modal pengajuan memakai satu kolom dengan area unggah surat dokter', functio
     $html = $this->actingAs($data['staff'])->get(route('leaves.index'))->assertOk()->getContent();
 
     expect($html)
-        ->toContain('data-dropzone="doctor-letter"')
-        ->toContain('name="doctor_letter"')
+        ->toContain('Lampiran bukti')
+        ->toContain('name="proof"')
         ->not->toContain('sm:grid-cols-2');
 });
 

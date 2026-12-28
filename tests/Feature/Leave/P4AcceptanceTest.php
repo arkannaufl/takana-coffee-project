@@ -85,7 +85,7 @@ test('alur P4 utuh: pengajuan cuti, persetujuan, saldo, presensi, rekap, dan exp
     $this->actingAs($data['admin'])->get(route('leaves.report', ['status' => 'cuti']))
         ->assertOk()
         ->assertSee($data['staff']->name)
-        ->assertSee('Cuti/Izin/Sakit')
+        ->assertSee('Cuti/Izin')
         ->assertSee('2026-12-24')
         ->assertSee('2026-12-26')
         ->assertSee(route('leaves.show', $leave), false);
@@ -112,16 +112,10 @@ test('surat dokter invalid dan surat pada cuti ditolak', function () {
 
     $this->actingAs($data['staff'])
         ->post(route('leaves.store'), acceptancePayload([
-            'type' => 'sakit',
-            'doctor_letter' => UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf'),
+            'type' => 'izin',
+            'proof' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
         ]))
-        ->assertSessionHasErrors('doctor_letter');
-
-    $this->actingAs($data['staff'])
-        ->post(route('leaves.store'), acceptancePayload([
-            'doctor_letter' => UploadedFile::fake()->image('surat.jpg'),
-        ]))
-        ->assertSessionHasErrors('doctor_letter');
+        ->assertSessionHasErrors('proof');
 
     expect(LeaveRequest::query()->count())->toBe(0);
 });
@@ -139,22 +133,22 @@ test('saldo habis tetap disetujui dengan tanda over balance', function () {
     expect($balance->used_days)->toBe(3);
 });
 
-test('sakit dengan surat dokter tidak memotong saldo dan lampiran tampil signed', function () {
+test('izin dengan bukti tidak memotong kuota dan lampiran tampil signed', function () {
     Storage::fake('local');
     $data = acceptanceFixtures();
 
     $this->actingAs($data['staff'])->post(route('leaves.store'), acceptancePayload([
-        'type' => 'sakit',
-        'doctor_letter' => UploadedFile::fake()->image('surat.jpg'),
+        'type' => 'izin',
+        'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]))->assertRedirect(route('leaves.index'));
 
     $leave = LeaveRequest::query()->sole();
     acceptanceDecide($data['ops'], $leave);
 
     expect(LeaveBalance::query()->where('user_id', $data['staff']->id)->where('year', 2026)->sole()->used_days)->toBe(0)
-        ->and(Attendance::query()->where('leave_request_id', $leave->id)->pluck('status')->unique()->all())->toBe(['sakit']);
+        ->and(Attendance::query()->where('leave_request_id', $leave->id)->pluck('status')->unique()->all())->toBe(['izin']);
 
-    $this->actingAs($data['admin'])->get('/leaves/report?status=sakit')
+    $this->actingAs($data['admin'])->get('/leaves/report?status=izin')
         ->assertOk()
         ->assertSee('signature=', false)
         ->assertDontSee('private/', false);

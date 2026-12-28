@@ -10,8 +10,8 @@ class SettingsSeeder extends Seeder
     public function run(): void
     {
         $settings = [
+            ['key' => 'izin_with_attachment_exempts_quota', 'value' => true, 'group' => 'bool'],
             ['key' => 'cuti_quota_days', 'value' => 12, 'group' => 'number'],
-            ['key' => 'sick_without_letter_cuts_balance', 'value' => true, 'group' => 'bool'],
             ['key' => 'approval_threshold', 'value' => 1000000, 'group' => 'number'],
             ['key' => 'attendance_radius_default', 'value' => 150, 'group' => 'number'],
             ['key' => 'photo_retention_months', 'value' => 2, 'group' => 'number'],

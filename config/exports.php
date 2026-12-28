@@ -41,7 +41,7 @@ return [
         'query' => fn () => AttendanceReportQuery::build(request()),
     ],
 
-    // Export rekap gabungan presensi + cuti/izin/sakit
+    // Export rekap gabungan presensi + cuti/izin
     'leave_report' => [
         'ability' => 'attendance.report',
         'columns' => LeaveReportQuery::columns(),

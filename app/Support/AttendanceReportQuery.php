@@ -36,7 +36,7 @@ class AttendanceReportQuery
             ->pluck('jumlah', 'status')
             ->all();
 
-        $izin = (int) ($counts['cuti'] ?? 0) + (int) ($counts['izin'] ?? 0) + (int) ($counts['sakit'] ?? 0);
+        $izin = (int) ($counts['cuti'] ?? 0) + (int) ($counts['izin'] ?? 0);
 
         return [
             'total' => array_sum($counts),

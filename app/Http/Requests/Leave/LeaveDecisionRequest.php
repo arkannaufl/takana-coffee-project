@@ -14,12 +14,7 @@ class LeaveDecisionRequest extends FormRequest
 
     public function rules(): array
     {
-        $leaveRequest = $this->route('leaveRequest');
-        $requiresNote = $this->input('decision') === 'ditolak'
-            || ($this->input('decision') === 'disetujui'
-                && $leaveRequest?->type?->value === 'sakit'
-                && ! $leaveRequest->attachment
-                && setting('sick_without_letter_cuts_balance', true));
+        $requiresNote = $this->input('decision') === 'ditolak';
 
         return [
             'decision' => ['required', Rule::in(['disetujui', 'ditolak'])],

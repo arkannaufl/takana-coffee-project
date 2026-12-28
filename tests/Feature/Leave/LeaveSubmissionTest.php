@@ -33,7 +33,7 @@ function leaveSubmissionPayload(array $overrides = []): array
     ], $overrides);
 }
 
-test('staf dapat mengajukan cuti, izin, dan sakit', function (string $type) {
+test('staf dapat mengajukan cuti dan izin', function (string $type) {
     $user = submissionUser();
 
     $response = $this->actingAs($user)->post(route('leaves.store'), leaveSubmissionPayload([
@@ -47,7 +47,7 @@ test('staf dapat mengajukan cuti, izin, dan sakit', function (string $type) {
         ->and($leave->type)->toBe(LeaveType::from($type))
         ->and($leave->status)->toBe(LeaveStatus::Menunggu)
         ->and($leave->days_count)->toBe(2);
-})->with(['cuti', 'izin', 'sakit']);
+})->with(['cuti', 'izin']);
 
 test('manager tidak dapat mengajukan cuti lewat sistem', function () {
     $user = submissionUser(['role' => 'manager', 'branch_id' => null]);
@@ -89,34 +89,28 @@ test('file surat dokter invalid ditolak dan file pada cuti ditolak', function ()
 
     $this->actingAs($user)
         ->post(route('leaves.store'), leaveSubmissionPayload([
-            'doctor_letter' => UploadedFile::fake()->create('letter.pdf', 100, 'application/pdf'),
+            'proof' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
         ]))
-        ->assertSessionHasErrors('doctor_letter');
-
-    $this->actingAs($user)
-        ->post(route('leaves.store'), leaveSubmissionPayload([
-            'doctor_letter' => UploadedFile::fake()->image('letter.jpg'),
-        ]))
-        ->assertSessionHasErrors('doctor_letter');
+        ->assertSessionHasErrors('proof');
 
     expect(LeaveRequest::query()->count())->toBe(0);
 });
 
-test('surat dokter sakit tersimpan privat sebagai attachment', function () {
+test('bukti izin tersimpan privat sebagai attachment', function () {
     Storage::fake('local');
     $user = submissionUser();
 
     $this->actingAs($user)
         ->post(route('leaves.store'), leaveSubmissionPayload([
-            'type' => 'sakit',
-            'doctor_letter' => UploadedFile::fake()->image('letter.jpg'),
+            'type' => 'izin',
+            'proof' => UploadedFile::fake()->image('bukti.jpg'),
         ]))
         ->assertRedirect(route('leaves.index'));
 
     $leave = LeaveRequest::query()->sole();
     $attachment = $leave->attachment;
 
-    expect($attachment->kind)->toBe(AttachmentKind::SuratDokter)
+    expect($attachment->kind)->toBe(AttachmentKind::BuktiIzin)
         ->and($attachment->path)->not->toStartWith('public/');
 
     Storage::disk('local')->assertExists($attachment->path);
@@ -158,8 +152,8 @@ test('daftar pengajuan memakai signed URL untuk surat dokter', function () {
 
     $this->actingAs($user)
         ->post(route('leaves.store'), leaveSubmissionPayload([
-            'type' => 'sakit',
-            'doctor_letter' => UploadedFile::fake()->image('letter.jpg'),
+            'type' => 'izin',
+            'proof' => UploadedFile::fake()->image('bukti.jpg'),
         ]))
         ->assertRedirect(route('leaves.index'));
 

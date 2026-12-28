@@ -11,7 +11,6 @@
             'alpha' => ['bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-300', 'Tidak hadir'],
             'cuti' => ['bg-coffee-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300', 'Cuti'],
             'izin' => ['bg-coffee-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300', 'Izin'],
-            'sakit' => ['bg-coffee-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300', 'Sakit'],
         ];
         [$badgeClass, $badgeLabel] = $statusBadge[$attendance->status ?? ''] ?? ['bg-coffee-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300', 'Belum check-in'];
     @endphp

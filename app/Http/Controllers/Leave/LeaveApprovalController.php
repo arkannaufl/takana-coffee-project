@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Leave;
 
+use App\Enums\LeaveType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Leave\LeaveDecisionRequest;
 use App\Models\Attendance;
@@ -82,10 +83,15 @@ class LeaveApprovalController extends Controller
         return redirect()->route('leaves.show', $leaveRequest)->with('status', 'Keputusan pengajuan berhasil disimpan.');
     }
 
+    /** Cuti selalu memotong kuota; izin berbukti memotong kuota hanya bila setting dimatikan. */
     private function consumesBalance(LeaveRequest $leaveRequest): bool
     {
-        return $leaveRequest->type->value !== 'sakit'
-            || (! $leaveRequest->attachment && setting('sick_without_letter_cuts_balance', true));
+        if ($leaveRequest->type === LeaveType::Cuti) {
+            return true;
+        }
+
+        return ! ($leaveRequest->attachment !== null
+            && setting('izin_with_attachment_exempts_quota', true));
     }
 
     private function syncAttendance(LeaveRequest $leaveRequest, LeaveBalanceService $balances, int $balanceDays): void

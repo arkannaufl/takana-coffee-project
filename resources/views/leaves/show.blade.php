@@ -5,7 +5,7 @@
 @php
     $statusTone = ['menunggu' => 'amber', 'disetujui' => 'green', 'ditolak' => 'red', 'dibatalkan' => 'gray'];
     $statusLabel = ['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'dibatalkan' => 'Dibatalkan'];
-    $typeLabel = ['cuti' => 'Cuti', 'izin' => 'Izin', 'sakit' => 'Sakit'];
+    $typeLabel = ['cuti' => 'Cuti', 'izin' => 'Izin'];
 @endphp
 
 @section('content')

@@ -5,7 +5,7 @@
 @php
     $statusTone = ['menunggu' => 'amber', 'disetujui' => 'green', 'ditolak' => 'red', 'dibatalkan' => 'gray'];
     $statusLabel = ['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'dibatalkan' => 'Dibatalkan'];
-    $typeLabel = ['cuti' => 'Cuti', 'izin' => 'Izin', 'sakit' => 'Sakit'];
+    $typeLabel = ['cuti' => 'Cuti', 'izin' => 'Izin'];
 @endphp
 
 @section('content')
@@ -13,7 +13,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Cuti & Izin</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Ajukan cuti, izin, atau sakit dan pantau status persetujuannya.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Ajukan cuti atau izin dan pantau status persetujuannya.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.stat-inline :count="$leaveRequests->total()" label="pengajuan cuti" icon="calendar" />
@@ -48,7 +48,7 @@
         <x-ui.card :padded="false">
             @if ($leaveRequests->isEmpty())
                 <div class="p-5">
-                    <x-ui.empty ilustrasi="kalender" title="Belum ada pengajuan" description="Pengajuan cuti, izin, atau sakit akan muncul di sini." />
+                    <x-ui.empty ilustrasi="kalender" title="Belum ada pengajuan" description="Pengajuan cuti atau izin akan muncul di sini." />
                 </div>
             @else
                 <div data-leave-table>

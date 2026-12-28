@@ -53,11 +53,11 @@ class LeaveRequestController extends Controller
                 'is_beyond_balance' => $balances->isBeyondBalance($balance, $daysCount),
             ]);
 
-            if ($request->hasFile('doctor_letter')) {
+            if ($request->hasFile('proof')) {
                 $attachments->store(
-                    $request->file('doctor_letter'),
+                    $request->file('proof'),
                     $leaveRequest,
-                    AttachmentKind::SuratDokter,
+                    AttachmentKind::BuktiIzin,
                     $request->user(),
                 );
             }

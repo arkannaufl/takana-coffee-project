@@ -43,7 +43,7 @@ class LeaveReportQuery
 
     public static function jenis(Attendance $attendance): string
     {
-        return $attendance->leave_request_id !== null ? 'Cuti/Izin/Sakit' : 'Presensi';
+        return $attendance->leave_request_id !== null ? 'Cuti/Izin' : 'Presensi';
     }
 
     public static function alasan(Attendance $attendance): string

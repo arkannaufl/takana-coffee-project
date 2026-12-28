@@ -55,13 +55,13 @@ test('manager operasional dapat menyimpan kuota cuti dan kriteria penilaian', fu
             'approval_threshold' => 1000000,
             'attendance_radius_default' => 150,
             'photo_retention_months' => 2,
-            'sick_without_letter_cuts_balance' => '1',
+            'izin_with_attachment_exempts_quota' => '1',
             'evaluation_criteria' => "Kedisiplinan\nKualitas Kerja",
         ])
         ->assertRedirect(route('settings.index'));
 
     expect((int) setting('cuti_quota_days'))->toBe(14)
-        ->and(setting('sick_without_letter_cuts_balance'))->toBeTrue()
+        ->and(setting('izin_with_attachment_exempts_quota'))->toBeTrue()
         ->and(setting('evaluation_criteria'))->toBe(['Kedisiplinan', 'Kualitas Kerja']);
 });
 

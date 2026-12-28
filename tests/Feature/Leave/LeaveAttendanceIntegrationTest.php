@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\AttachmentKind;
 use App\Jobs\MarkAbsentAttendance;
+use App\Models\Attachment;
 use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\LeaveBalance;
@@ -95,25 +97,40 @@ test('approval cuti membuat presensi cuti pada setiap tanggal', function () {
         ->and($data['balance']->fresh()->used_days)->toBe(2);
 });
 
-test('approval izin dan sakit memakai status presensi sesuai tipe', function (string $type, int $expectedUsed, bool $needsNote) {
+test('approval izin tanpa bukti memotong kuota dan membuat presensi izin', function () {
     $data = integrationFixtures();
-    $leave = integrationLeave($data['employee'], $type, 1);
-
-    $payload = ['decision' => 'disetujui'];
-    if ($needsNote) {
-        $payload['decision_note'] = 'Sakit tanpa surat memotong saldo sesuai kebijakan.';
-    }
+    $leave = integrationLeave($data['employee'], 'izin', 1);
 
     $this->actingAs($data['admin'])
-        ->post(route('leaves.decide', $leave), $payload)
+        ->post(route('leaves.decide', $leave), ['decision' => 'disetujui'])
         ->assertRedirect(route('leaves.show', $leave));
 
-    expect(Attendance::query()->where('user_id', $data['employee']->id)->sole()->status)->toBe($type)
-        ->and($data['balance']->fresh()->used_days)->toBe($expectedUsed);
-})->with([
-    'izin' => ['izin', 1, false],
-    'sakit tanpa surat' => ['sakit', 1, true],
-]);
+    expect(Attendance::query()->where('user_id', $data['employee']->id)->sole()->status)->toBe('izin')
+        ->and($data['balance']->fresh()->used_days)->toBe(1);
+});
+
+test('approval izin dengan bukti tidak memotong kuota', function () {
+    $data = integrationFixtures();
+    $leave = integrationLeave($data['employee'], 'izin', 1);
+    Attachment::create([
+        'user_id' => $data['employee']->id,
+        'attachable_type' => LeaveRequest::class,
+        'attachable_id' => $leave->id,
+        'kind' => AttachmentKind::BuktiIzin,
+        'disk' => 'local',
+        'path' => 'private/bukti.jpg',
+        'original_name' => 'bukti.jpg',
+        'mime_type' => 'image/jpeg',
+        'size' => 100,
+    ]);
+
+    $this->actingAs($data['admin'])
+        ->post(route('leaves.decide', $leave), ['decision' => 'disetujui'])
+        ->assertRedirect(route('leaves.show', $leave));
+
+    expect(Attendance::query()->where('user_id', $data['employee']->id)->sole()->status)->toBe('izin')
+        ->and($data['balance']->fresh()->used_days)->toBe(0);
+});
 
 test('scheduler tidak membuat alpha pada tanggal yang sudah cuti', function () {
     $data = integrationFixtures();

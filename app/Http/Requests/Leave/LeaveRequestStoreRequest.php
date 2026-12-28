@@ -11,7 +11,7 @@ class LeaveRequestStoreRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return in_array($this->user()?->role, ['manager', 'staf'], true)
+        return $this->user()?->role === 'staf'
             && $this->user()->is_active;
     }
 
@@ -22,9 +22,8 @@ class LeaveRequestStoreRequest extends FormRequest
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'reason' => ['required', 'string', 'min:10'],
-            'doctor_letter' => [
+            'proof' => [
                 'nullable',
-                'prohibited_unless:type,sakit',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
                 'max:8192',
@@ -66,10 +65,9 @@ class LeaveRequestStoreRequest extends FormRequest
             'end_date.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
             'reason.required' => 'Alasan wajib diisi.',
             'reason.min' => 'Alasan wajib minimal 10 karakter.',
-            'doctor_letter.prohibited_unless' => 'Surat dokter hanya dapat diunggah untuk pengajuan sakit.',
-            'doctor_letter.image' => 'Surat dokter harus berupa gambar.',
-            'doctor_letter.mimes' => 'Surat dokter harus berformat JPG, JPEG, PNG, atau WEBP.',
-            'doctor_letter.max' => 'Ukuran surat dokter maksimal 8 MB.',
+            'proof.image' => 'Bukti harus berupa gambar.',
+            'proof.mimes' => 'Bukti harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'proof.max' => 'Ukuran bukti maksimal 8 MB.',
         ];
     }
 }

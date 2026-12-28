@@ -41,7 +41,7 @@ test('leave request menyimpan enum, tanggal, dan relasi attachment', function ()
         'attachable_type' => $leave->getMorphClass(),
         'attachable_id' => $leave->id,
         'path' => 'attachments/2026/12/doctor-letter.jpg',
-        'kind' => 'surat_dokter',
+        'kind' => 'bukti_izin',
         'uploaded_by' => $user->id,
     ]);
 

@@ -8,5 +8,5 @@ enum AttachmentKind: string
     case Nota = 'nota';
     case FotoBarang = 'foto_barang';
     case BuktiTransfer = 'bukti_transfer';
-    case SuratDokter = 'surat_dokter';
+    case BuktiIzin = 'bukti_izin';
 }

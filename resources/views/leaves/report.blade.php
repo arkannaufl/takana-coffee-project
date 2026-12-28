@@ -9,7 +9,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
                 <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Rekap Cuti &amp; Presensi</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Satu baris per pengguna dan tanggal, mencakup presensi serta cuti, izin, dan sakit.</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Satu baris per pengguna dan tanggal, mencakup presensi serta cuti dan izin.</p>
             </div>
             <x-ui.export-excel :href="route('exports.download', ['subject' => 'leave_report']).'?'.http_build_query(request()->query())" variant="secondary" />
         </div>
@@ -46,7 +46,7 @@
                     <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Status</span>
                     <select name="status" class="h-11 rounded-lg border border-coffee-200 bg-coffee-50 px-3 text-sm text-gray-700 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                         <option value="">Semua status</option>
-                        @foreach (['hadir', 'terlambat', 'pulang_cepat', 'alpha', 'cuti', 'izin', 'sakit'] as $status)
+                        @foreach (['hadir', 'terlambat', 'pulang_cepat', 'alpha', 'cuti', 'izin'] as $status)
                             <option value="{{ $status }}" @selected(request('status') === $status)>{{ ucfirst($status) }}</option>
                         @endforeach
                     </select>

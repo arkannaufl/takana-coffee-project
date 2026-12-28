@@ -41,6 +41,20 @@
 
             <x-ui.card title="Pengajuan & Penilaian">
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    @foreach (collect($definitions)->where('key', 'izin_with_attachment_exempts_quota') as $definition)
+                        <div class="sm:col-span-2">
+                            <x-ui.form-input
+                                :id="$definition['key']"
+                                :name="$definition['key']"
+                                :label="$definition['label']"
+                                type="checkbox"
+                                :value="1"
+                                :checked="(bool) $definition['value']"
+                            />
+                            <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400">{{ $definition['help'] }}</p>
+                        </div>
+                    @endforeach
+
                     @foreach (collect($definitions)->whereIn('key', ['approval_threshold']) as $definition)
                         <div>
                             <x-ui.form-input
@@ -51,20 +65,6 @@
                                 :value="$definition['value']"
                                 :required="true"
                                 min="{{ $definition['min'] }}"
-                            />
-                            <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400">{{ $definition['help'] }}</p>
-                        </div>
-                    @endforeach
-
-                    @foreach (collect($definitions)->where('key', 'sick_without_letter_cuts_balance') as $definition)
-                        <div class="sm:col-span-2">
-                            <x-ui.form-input
-                                :id="$definition['key']"
-                                :name="$definition['key']"
-                                :label="$definition['label']"
-                                type="checkbox"
-                                :value="1"
-                                :checked="(bool) $definition['value']"
                             />
                             <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400">{{ $definition['help'] }}</p>
                         </div>

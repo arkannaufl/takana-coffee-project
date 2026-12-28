@@ -9,7 +9,6 @@
         'alpha' => 'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-300',
         'cuti' => 'bg-coffee-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
         'izin' => 'bg-coffee-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
-        'sakit' => 'bg-coffee-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
     ];
     $statusText = [
         'hadir' => 'Hadir',
@@ -18,7 +17,6 @@
         'alpha' => 'Tidak hadir',
         'cuti' => 'Cuti',
         'izin' => 'Izin',
-        'sakit' => 'Sakit',
     ];
 @endphp
 

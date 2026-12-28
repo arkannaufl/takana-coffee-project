@@ -11,7 +11,6 @@
         'alpha' => ['label' => 'Tidak hadir', 'tone' => 'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-300'],
         'cuti' => ['label' => 'Cuti', 'tone' => 'bg-coffee-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300'],
         'izin' => ['label' => 'Izin', 'tone' => 'bg-coffee-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300'],
-        'sakit' => ['label' => 'Sakit', 'tone' => 'bg-coffee-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300'],
     ][$attendance->status ?? 'alpha'] ?? ['label' => ucfirst((string) ($attendance->status ?? 'Belum presensi')), 'tone' => 'bg-coffee-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300'];
 
     $shiftText = $schedule === null
