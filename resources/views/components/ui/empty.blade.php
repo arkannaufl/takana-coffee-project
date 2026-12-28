@@ -21,7 +21,7 @@
         </span>
     @endif
 
-    <p class="mt-1 text-sm font-medium text-gray-700 dark:text-gray-200">{{ $title }}</p>
+    <p class="mt-3 text-sm font-medium text-gray-700 dark:text-gray-200">{{ $title }}</p>
 
     @if ($description)
         <p class="text-sm text-gray-600 dark:text-gray-400">{{ $description }}</p>

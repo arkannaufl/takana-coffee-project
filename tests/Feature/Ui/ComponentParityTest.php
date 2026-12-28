@@ -110,6 +110,27 @@ it('jatuh ke ilustrasi kotak bila nama ilustrasi tidak dikenal', function () {
     expect($html)->toContain('M52 58 L74 32');
 });
 
+it('memilih ilustrasi pada setiap pemakaian keadaan kosong', function () {
+    $tanpaIlustrasi = collect(File::allFiles(resource_path('views')))
+        ->filter(fn ($berkas) => str_ends_with($berkas->getFilename(), '.blade.php'))
+        ->filter(function ($berkas) {
+            preg_match_all('/<x-ui\.empty[^>]*>/', file_get_contents($berkas->getPathname()), $cocok);
+
+            foreach ($cocok[0] as $tag) {
+                if (! str_contains($tag, 'ilustrasi=')) {
+                    return true;
+                }
+            }
+
+            return false;
+        })
+        ->map(fn ($berkas) => $berkas->getRelativePathname())
+        ->values()
+        ->all();
+
+    expect($tanpaIlustrasi)->toBe([]);
+});
+
 it('merender paginasi dengan halaman aktif berwarna brand', function () {
     $paginator = new LengthAwarePaginator(
         collect(range(1, 5)),
