@@ -84,7 +84,6 @@ return [
                     ->whereHas('user', fn ($u) => $u->where('name', 'like', $cari))
                     ->orWhereHas('shift', fn ($s) => $s->where('name', 'like', $cari)));
             })
-            ->when(auth()->user()?->role === 'manager', fn ($q) => $q->where('branch_id', auth()->user()->branch_id))
             ->orderBy('work_date'),
     ],
 

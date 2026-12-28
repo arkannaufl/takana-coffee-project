@@ -24,8 +24,8 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        // Manager operasional terikat cabangnya; purchasing/keuangan lintas cabang.
-        $branchId = $user->division === 'operasional' ? $user->branch_id : null;
+        // Semua manager menangani seluruh cabang; angka dashboard tanpa batas cabang.
+        $branchId = null;
 
         $lowStock = $this->lowStockCount($branchId);
 
@@ -62,10 +62,7 @@ class DashboardController extends Controller
         }
 
         $pendingLeaves = $user->division === 'operasional'
-            ? LeaveRequest::query()
-                ->where('status', LeaveStatus::Menunggu)
-                ->when($branchId !== null, fn ($query) => $query->whereHas('user', fn ($q) => $q->where('branch_id', $branchId)))
-                ->count()
+            ? LeaveRequest::query()->where('status', LeaveStatus::Menunggu)->count()
             : null;
 
         // Judul halaman tetap "Dashboard Manager" agar konsisten dengan tes

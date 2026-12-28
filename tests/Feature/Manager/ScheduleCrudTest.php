@@ -49,15 +49,18 @@ test('manager ops dapat menyusun jadwal staf cabangnya', function () {
     expect(ShiftSchedule::where('user_id', $data['staffA']->id)->whereDate('work_date', $date)->exists())->toBeTrue();
 });
 
-test('manager ops tidak dapat menyusun jadwal staf cabang lain', function () {
+test('manager ops dapat menyusun jadwal staf cabang lain', function () {
     $data = scheduleFixtures();
+    $tanggal = now()->addDay()->toDateString();
 
     $this->actingAs($data['manager'])->post('/manager/schedules', [
         'user_id' => $data['staffB']->id,
         'shift_id' => $data['shift']->id,
         'branch_id' => $data['branchB']->id,
-        'work_date' => now()->addDay()->toDateString(),
-    ])->assertForbidden();
+        'work_date' => $tanggal,
+    ])->assertRedirect('/manager/schedules')->assertSessionHasNoErrors();
+
+    expect(ShiftSchedule::where('user_id', $data['staffB']->id)->whereDate('work_date', $tanggal)->exists())->toBeTrue();
 });
 
 test('jadwal staf ganda pada tanggal sama ditolak', function () {

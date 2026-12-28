@@ -22,10 +22,10 @@ class ScheduleRequest extends FormRequest
             return $target->role === 'manager';
         }
 
+        // Manager operasional mengatur staf di semua cabang.
         return $actor->role === 'manager'
             && $actor->division === 'operasional'
-            && $target->role === 'staf'
-            && (int) $target->branch_id === (int) $actor->branch_id;
+            && $target->role === 'staf';
     }
 
     public function rules(): array

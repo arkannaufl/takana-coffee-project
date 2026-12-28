@@ -33,9 +33,9 @@ class SchedulePolicy
             return $schedule->user?->role === 'manager';
         }
 
+        // Manager operasional mengatur jadwal staf di semua cabang.
         return $this->isOpsManager($user)
-            && $schedule->user?->role === 'staf'
-            && (int) $schedule->branch_id === (int) $user->branch_id;
+            && $schedule->user?->role === 'staf';
     }
 
     private function isOpsManager(User $user): bool

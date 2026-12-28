@@ -30,7 +30,6 @@ class ScheduleController extends Controller
                     ->whereHas('user', fn ($u) => $u->where('name', 'like', $cari))
                     ->orWhereHas('shift', fn ($s) => $s->where('name', 'like', $cari)));
             })
-            ->when(auth()->user()->role === 'manager', fn ($query) => $query->where('branch_id', auth()->user()->branch_id))
             ->orderBy('work_date')
             ->paginate(PerPage::resolve())->withQueryString();
 
@@ -74,9 +73,10 @@ class ScheduleController extends Controller
     private function formData(ShiftSchedule $schedule): array
     {
         $actor = auth()->user();
+        // Manager menangani semua cabang, jadi seluruh staf ditawarkan.
         $users = $actor->role === 'admin'
             ? User::query()->where('role', 'manager')->orderBy('name')->get()
-            : User::query()->where('role', 'staf')->where('branch_id', $actor->branch_id)->orderBy('name')->get();
+            : User::query()->where('role', 'staf')->orderBy('name')->get();
 
         return [
             'schedule' => $schedule,
