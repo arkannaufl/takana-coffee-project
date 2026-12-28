@@ -29,7 +29,6 @@ class Attendance extends Model
         'check_out_reason',
         'status',
         'late_minutes',
-        'early_minutes',
         'quota_days_used',
     ];
 
@@ -44,7 +43,6 @@ class Attendance extends Model
             'check_in_distance_m' => 'decimal:2',
             'check_out_distance_m' => 'decimal:2',
             'late_minutes' => 'integer',
-            'early_minutes' => 'integer',
             'quota_days_used' => 'integer',
         ];
     }

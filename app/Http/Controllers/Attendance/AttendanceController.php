@@ -247,7 +247,6 @@ class AttendanceController extends Controller
                     'work_date' => $request->date('work_date'),
                     'status' => 'alpha',
                     'late_minutes' => $lateMinutes,
-                    'early_minutes' => 0,
                     'check_out_reason' => 'alpha otomatis (melewati batas check-in)',
                 ]);
 
@@ -274,7 +273,6 @@ class AttendanceController extends Controller
                 'check_in_reason' => $request->input('check_in_reason'),
                 'status' => $lateMinutes > 0 ? 'terlambat' : 'hadir',
                 'late_minutes' => $lateMinutes,
-                'early_minutes' => 0,
             ]);
             $attachment = $attachments->store($request->file('selfie'), $attendance, AttachmentKind::Selfie, $user, 800);
             $attendance->updateQuietly(['check_in_attachment_id' => $attachment->id]);
