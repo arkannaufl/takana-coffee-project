@@ -19,7 +19,8 @@ it('memuat seluruh label demo untuk 16 namespace yang dipakai', function () {
         'header' => 9,
         'userDropdown' => 5,
         'managerDashboard' => 113,
-        'staffDashboard' => 70,
+        // 2 label auto-checkout dihapus karena presensi tanpa auto-checkout.
+        'staffDashboard' => 68,
         'adminDashboard' => 49,
     ];
 

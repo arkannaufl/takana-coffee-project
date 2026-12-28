@@ -103,7 +103,7 @@ it('menonaktifkan check-in sebelum jendela dibuka dan memberi tahu jam bukanya',
 
     expect($html)
         ->toContain('data-attendance-window-open="false"')
-        ->toContain('Check-in dibuka 30 menit sebelum shift mulai pukul')
+        ->toContain('Check-in dibuka tepat saat shift mulai pukul')
         ->toContain('disabled');
 });
 
