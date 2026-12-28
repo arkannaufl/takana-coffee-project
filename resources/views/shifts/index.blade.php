@@ -18,7 +18,7 @@
             <x-ui.table-toolbar :count="$shifts->total()" label="shift" :search="route('shifts.index')"
                                 description="Jam kerja yang bisa dipakai saat menyusun jadwal shift.">
                 @can('viewAny', App\Models\Shift::class)
-                    <x-ui.export-excel :href="route('exports.download', 'shifts')" variant="secondary" />
+                    <x-ui.export-excel :href="route('exports.download', ['subject' => 'shifts']).(request()->getQueryString() ? '?'.request()->getQueryString() : '')" variant="secondary" />
                 @endcan
                 @can('create', App\Models\Shift::class)
                     <x-ui.btn type="button" data-modal-open="shift-modal" data-url="{{ route('shifts.store') }}" data-title="Tambah Shift">Tambah Shift</x-ui.btn>

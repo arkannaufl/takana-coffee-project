@@ -122,7 +122,7 @@
                 
                 </div>
                 <x-ui.filter-actions :reset="route('attendance.report')">
-                    <x-ui.export-excel :href="route('exports.download', 'attendances')" />
+                    <x-ui.export-excel :href="route('exports.download', ['subject' => 'attendances']).(request()->getQueryString() ? '?'.request()->getQueryString() : '')" />
                 </x-ui.filter-actions>
             </form>
 

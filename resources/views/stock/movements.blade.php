@@ -71,7 +71,7 @@
                     </div>
                     <x-ui.filter-actions reset="{{ route('stock.movements') }}">
                     @can('stock.report')
-                        <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_movements', 'branch_id' => request('branch_id'), 'type' => request('type'), 'from' => request('from'), 'to' => request('to')]))" variant="secondary" />
+                        <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_movements', 'branch_id' => request('branch_id'), 'item_id' => request('item_id'), 'type' => request('type'), 'from' => request('from'), 'to' => request('to')]))" variant="secondary" />
                     @endcan
                 </x-ui.filter-actions>
             </form>

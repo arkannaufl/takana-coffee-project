@@ -55,7 +55,7 @@
                     <x-ui.filter-actions reset="{{ route('staff.stock-usage.index') }}">
                     <x-ui.btn type="button" data-modal-open="pemakaian-modal" data-url="{{ route('staff.stock-usage.store') }}" data-title="Catat Pemakaian Stok">Catat pemakaian</x-ui.btn>
                     @can('stock.report')
-                        <x-ui.export-excel :href="route('exports.download', 'stock_usages')" variant="secondary" />
+                        <x-ui.export-excel :href="route('exports.download', ['subject' => 'stock_usages']).(request()->getQueryString() ? '?'.request()->getQueryString() : '')" variant="secondary" />
                     @endcan
                 </x-ui.filter-actions>
             </form>

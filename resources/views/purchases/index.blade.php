@@ -99,7 +99,7 @@
                                 <x-ui.btn type="button" data-modal-open="beli-modal" data-url="{{ route('staff.purchase-requests.store') }}" data-title="Buat Pengajuan Pembelian">Buat pengajuan</x-ui.btn>
                             @endcan
                             @can('purchase.report')
-                                <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'purchase_requests', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary" />
+                                <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'purchase_requests', 'status' => request('status'), 'branch_id' => request('branch_id'), 'q' => request('q')]))" variant="secondary" />
                             @endcan
                         </x-ui.filter-actions>
                     </form>

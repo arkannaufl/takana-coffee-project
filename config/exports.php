@@ -57,7 +57,11 @@ return [
             'Jam Selesai' => fn (Shift $s) => substr($s->end_time, 0, 5),
             'Lewat Tengah Malam' => fn (Shift $s) => $s->crosses_midnight ? 'Ya' : 'Tidak',
         ],
-        'query' => fn () => Shift::query()->orderBy('name'),
+        'query' => fn () => Shift::query()
+            ->when(trim((string) request()->input('q', '')) !== '', function ($q): void {
+                $q->where('name', 'like', '%'.trim((string) request()->input('q')).'%');
+            })
+            ->orderBy('name'),
     ],
 
     // Export schedule data
@@ -72,7 +76,15 @@ return [
             'Jam Selesai' => fn (ShiftSchedule $ss) => substr($ss->shift->end_time, 0, 5),
         ],
         'query' => fn () => ShiftSchedule::with(['user', 'branch', 'shift'])
-            ->when(auth()->user()?->role === 'manager', fn ($query) => $query->where('branch_id', auth()->user()->branch_id))
+            ->when(request()->filled('work_date'), fn ($q) => $q->whereDate('work_date', request()->string('work_date')->toString()))
+            ->when(request()->filled('branch_id'), fn ($q) => $q->where('branch_id', request()->integer('branch_id')))
+            ->when(trim((string) request()->input('q', '')) !== '', function ($q): void {
+                $cari = '%'.trim((string) request()->input('q')).'%';
+                $q->where(fn ($sub) => $sub
+                    ->whereHas('user', fn ($u) => $u->where('name', 'like', $cari))
+                    ->orWhereHas('shift', fn ($s) => $s->where('name', 'like', $cari)));
+            })
+            ->when(auth()->user()?->role === 'manager', fn ($q) => $q->where('branch_id', auth()->user()->branch_id))
             ->orderBy('work_date'),
     ],
 
@@ -87,7 +99,12 @@ return [
             'Radius (m)' => fn (Branch $b) => $b->radius_m,
             'Aktif' => fn (Branch $b) => $b->is_active ? 'Ya' : 'Tidak',
         ],
-        'query' => fn () => Branch::query(),
+        'query' => fn () => Branch::query()
+            ->when(trim((string) request()->input('q', '')) !== '', function ($q): void {
+                $cari = '%'.trim((string) request()->input('q')).'%';
+                $q->where(fn ($sub) => $sub->where('name', 'like', $cari)->orWhere('address', 'like', $cari));
+            })
+            ->orderBy('name'),
     ],
 
     // Export users (original)
@@ -104,7 +121,15 @@ return [
         ],
         'query' => fn () => User::query()
             ->with('branch')
-            ->when(auth()->user()?->role === 'manager', fn ($q) => $q->where('role', 'staf')),
+            // Manager hanya boleh mengekspor staf, sama seperti daftar di layar.
+            ->when(auth()->user()?->role === 'manager', fn ($q) => $q->where('role', 'staf'))
+            ->when(request()->filled('role'), fn ($q) => $q->where('role', request()->string('role')->toString()))
+            ->when(request()->filled('branch_id'), fn ($q) => $q->where('branch_id', request()->integer('branch_id')))
+            ->when(trim((string) request()->input('q', '')) !== '', function ($q): void {
+                $cari = '%'.trim((string) request()->input('q')).'%';
+                $q->where(fn ($sub) => $sub->where('name', 'like', $cari)->orWhere('email', 'like', $cari));
+            })
+            ->orderBy('name'),
     ],
 
     // Export items (original)
@@ -119,7 +144,12 @@ return [
             'Stok Minimal' => fn (Item $i) => $i->min_stock,
             'Aktif' => fn (Item $i) => $i->is_active ? 'Ya' : 'Tidak',
         ],
-        'query' => fn () => Item::query(),
+        'query' => fn () => Item::query()
+            ->when(trim((string) request()->input('q', '')) !== '', function ($q): void {
+                $cari = '%'.trim((string) request()->input('q')).'%';
+                $q->where(fn ($sub) => $sub->where('name', 'like', $cari)->orWhere('unit', 'like', $cari));
+            })
+            ->orderBy('name'),
     ],
 
     // Export pemakaian stok harian
@@ -227,8 +257,13 @@ return [
         ],
         'query' => fn () => PurchaseRequest::query()
             ->with(['branch', 'requester'])
+            ->when(auth()->user()?->role === 'staf', fn ($q) => $q->where('requested_by', auth()->id()))
             ->when(request()->filled('branch_id'), fn ($q) => $q->where('branch_id', request()->integer('branch_id')))
             ->when(request()->filled('status'), fn ($q) => $q->where('status', request()->string('status')->toString()))
+            ->when(trim((string) request()->input('q', '')) !== '', function ($q): void {
+                $cari = '%'.trim((string) request()->input('q')).'%';
+                $q->where(fn ($sub) => $sub->where('code', 'like', $cari)->orWhere('note', 'like', $cari));
+            })
             ->orderByDesc('submitted_at'),
     ],
     // Export master akun kas
@@ -374,6 +409,10 @@ return [
                 $sub->where('from_branch_id', request()->integer('branch_id'))
                     ->orWhere('to_branch_id', request()->integer('branch_id'));
             }))
+            ->when(trim((string) request()->input('q', '')) !== '', function ($q): void {
+                $cari = '%'.trim((string) request()->input('q')).'%';
+                $q->where(fn ($sub) => $sub->where('code', 'like', $cari)->orWhere('note', 'like', $cari));
+            })
             ->orderByDesc('id'),
     ],
 ];

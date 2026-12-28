@@ -25,7 +25,7 @@
                     <x-ui.bulk-delete form-id="bulk-hapus-items" :action="route('items.bulk-destroy')" />
                 @endif
                 @can('viewAny', App\Models\Item::class)
-                    <x-ui.export-excel :href="route('exports.download', 'items')" variant="secondary" />
+                    <x-ui.export-excel :href="route('exports.download', ['subject' => 'items']).(request()->getQueryString() ? '?'.request()->getQueryString() : '')" variant="secondary" />
                 @endcan
                 @can('create', App\Models\Item::class)
                     <x-ui.btn type="button" data-modal-open="barang-modal" data-url="{{ route('items.store') }}" data-title="Tambah Barang">Tambah Barang</x-ui.btn>

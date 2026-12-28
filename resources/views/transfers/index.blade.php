@@ -76,7 +76,7 @@
                                 <x-ui.btn type="button" data-modal-open="transfer-modal" data-url="{{ route('transfers.store') }}" data-title="Buat Transfer Stok">Buat transfer</x-ui.btn>
                             @endcan
                             @can('transfers.report')
-                                <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_transfers', 'status' => request('status'), 'branch_id' => request('branch_id')]))" variant="secondary" />
+                                <x-ui.export-excel :href="route('exports.download', array_filter(['subject' => 'stock_transfers', 'status' => request('status'), 'branch_id' => request('branch_id'), 'q' => request('q')]))" variant="secondary" />
                             @endcan
                         </x-ui.filter-actions>
                     </form>
