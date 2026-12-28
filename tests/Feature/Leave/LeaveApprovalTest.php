@@ -208,7 +208,7 @@ test('detail pengajuan dapat dibuka approver dan pengaju', function () {
     $employee = approvalUser();
     $leave = pendingLeave($employee);
 
-    $this->actingAs($employee)->get(route('leaves.show', $leave))->assertOk()->assertSee('Saldo sebelum', false)->assertSee('Saldo sesudah', false);
+    $this->actingAs($employee)->get(route('leaves.show', $leave))->assertOk()->assertSee('Sisa kuota sebelum', false)->assertSee('Sisa kuota sesudah', false);
     $this->actingAs(approver('admin'))->get(route('leaves.show', $leave))->assertOk();
 });
 

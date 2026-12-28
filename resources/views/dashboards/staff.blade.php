@@ -66,13 +66,13 @@
                 </div>
             </x-ui.card>
 
-            <x-ui.card title="Saldo cuti" description="Tahun {{ today()->year }}">
+            <x-ui.card title="Kuota cuti" description="Tahun {{ today()->year }}">
                 <div data-card="leave-balance">
                     @if ($remainingDays !== null)
                         <p class="text-title-sm font-semibold text-brand-700 dark:text-brand-300">{{ $remainingDays }} hari</p>
                         <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">dari kuota {{ $quotaDays }} hari</p>
                     @else
-                        <p class="text-sm text-gray-600 dark:text-gray-400">Saldo cuti belum ditetapkan.</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Kuota cuti belum ditetapkan.</p>
                     @endif
 
                     @if ($pendingLeave)

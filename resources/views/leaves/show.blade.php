@@ -35,20 +35,20 @@
                     <p class="text-sm text-gray-600 dark:text-gray-400">{{ $leaveRequest->days_count }} hari</p>
                     @if ($leaveRequest->is_beyond_balance)
                         <p class="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
-                            Melebihi saldo cuti
+                            Melebihi kuota cuti
                         </p>
                     @endif
                 </div>
             </x-ui.card>
 
-            <x-ui.card title="Dampak saldo cuti">
+            <x-ui.card title="Dampak kuota cuti">
                 <div data-card="leave-balance-delta" class="space-y-2">
                     <div class="flex items-baseline justify-between gap-3">
-                        <span class="text-sm text-gray-600 dark:text-gray-400">Saldo sebelum</span>
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Sisa kuota sebelum</span>
                         <span class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ $balanceBefore }} hari terpakai</span>
                     </div>
                     <div class="flex items-baseline justify-between gap-3">
-                        <span class="text-sm text-gray-600 dark:text-gray-400">Saldo sesudah</span>
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Sisa kuota sesudah</span>
                         <span class="text-sm font-semibold text-brand-700 dark:text-brand-300">{{ $balanceAfter }} hari terpakai</span>
                     </div>
                 </div>

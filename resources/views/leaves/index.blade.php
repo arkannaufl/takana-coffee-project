@@ -26,7 +26,7 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <x-ui.card>
                 <div data-card="leave-balance">
-                    <p class="text-sm text-gray-600 dark:text-gray-400">Saldo tahun berjalan</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Kuota tahun berjalan</p>
                     <p class="mt-3 text-title-sm font-semibold text-brand-700 dark:text-brand-300">{{ $balance->remainingDays() }} hari</p>
                     <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">dari kuota {{ $balance->quota_days }} hari</p>
                 </div>

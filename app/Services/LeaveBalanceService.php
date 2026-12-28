@@ -53,14 +53,14 @@ class LeaveBalanceService
     }
 
     /**
-     * Menyelaraskan pemakaian saldo sebuah presensi ke jumlah hari target.
-     * Idempotent karena delta dihitung dari marker `balance_days` yang tersimpan
+     * Menyelaraskan pemakaian kuota sebuah presensi ke jumlah hari target.
+     * Idempotent karena delta dihitung dari marker `quota_days_used` yang tersimpan
      * pada baris presensi, bukan dari pemanggilan berulang.
      */
     public function syncAttendanceUsage(Attendance $attendance, int $targetDays): void
     {
         $target = max(0, $targetDays);
-        $current = (int) $attendance->balance_days;
+        $current = (int) $attendance->quota_days_used;
         $delta = $target - $current;
 
         if ($delta !== 0) {
@@ -75,7 +75,7 @@ class LeaveBalanceService
         }
 
         if ($current !== $target) {
-            $attendance->update(['balance_days' => $target]);
+            $attendance->update(['quota_days_used' => $target]);
         }
     }
 

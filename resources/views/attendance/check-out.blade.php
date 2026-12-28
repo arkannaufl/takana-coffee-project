@@ -16,6 +16,8 @@
             'opensAt' => $opensAt,
             'windowOpen' => $windowOpen,
             'isLate' => $isLate,
+            'lateLimitAt' => $lateLimitAt,
+            'openAttendance' => $openAttendance,
             'mode' => 'check-out',
         ])
 
@@ -60,10 +62,23 @@
                 </div>
             </div>
 
+            @php
+                $graceMenit = (int) setting('checkout_reason_grace_minutes', 30);
+                $shiftAktif = $schedule?->shift;
+                $batasAlasan = $shiftAktif === null ? null : \Carbon\CarbonImmutable::parse(
+                    $attendance->work_date->toDateString().' '.$shiftAktif->end_time,
+                    config('app.timezone'),
+                )->addMinutes($graceMenit);
+            @endphp
+
             <label for="reason" class="mt-4 block">
-                <span class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Alasan (bila checkout lebih awal)</span>
-                <textarea id="reason" name="reason" rows="3" maxlength="300"
+                <span class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Alasan</span>
+                <textarea id="reason" name="reason" rows="3" maxlength="300" minlength="10"
+                          placeholder="Wajib diisi minimal 10 karakter bila checkout lewat pukul {{ $batasAlasan?->format('H:i') ?? '—' }}"
                           class="w-full rounded-lg border border-coffee-200 bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-500">{{ old('reason') }}</textarea>
+                <span class="mt-1.5 block text-xs text-gray-600 dark:text-gray-400">
+                    Checkout sampai pukul {{ $batasAlasan?->format('H:i') ?? '—' }} tidak perlu alasan; lewat dari itu alasan wajib minimal 10 karakter.
+                </span>
             </label>
 
             <div class="mt-5 flex flex-col gap-3 sm:flex-row">

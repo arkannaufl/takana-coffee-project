@@ -18,11 +18,7 @@ class ScheduleRequest extends FormRequest
             return false;
         }
 
-        if ($actor->role === 'admin') {
-            return $target->role === 'manager';
-        }
-
-        // Manager operasional mengatur staf di semua cabang.
+        // Manager operasional mengatur staf di semua cabang; admin hanya melihat.
         return $actor->role === 'manager'
             && $actor->division === 'operasional'
             && $target->role === 'staf';
@@ -74,8 +70,8 @@ class ScheduleRequest extends FormRequest
                 $validator->errors()->add('branch_id', 'Cabang wajib dipilih untuk staf.');
             }
 
-            if ($target->role === 'manager' && $this->filled('branch_id')) {
-                $validator->errors()->add('branch_id', 'Jadwal manager tidak boleh memiliki cabang.');
+            if ($target->role !== 'staf') {
+                $validator->errors()->add('user_id', 'Jadwal hanya untuk staf.');
             }
         });
     }

@@ -49,14 +49,14 @@ test('staf dapat mengajukan cuti, izin, dan sakit', function (string $type) {
         ->and($leave->days_count)->toBe(2);
 })->with(['cuti', 'izin', 'sakit']);
 
-test('manager aktif dapat mengajukan cuti', function () {
+test('manager tidak dapat mengajukan cuti lewat sistem', function () {
     $user = submissionUser(['role' => 'manager', 'branch_id' => null]);
 
     $this->actingAs($user)
         ->post(route('leaves.store'), leaveSubmissionPayload())
-        ->assertRedirect(route('leaves.index'));
+        ->assertForbidden();
 
-    expect(LeaveRequest::query()->where('user_id', $user->id)->exists())->toBeTrue();
+    expect(LeaveRequest::query()->where('user_id', $user->id)->exists())->toBeFalse();
 });
 
 test('rentang tanggal menghitung hari kalender dan menolak tanggal terbalik', function () {

@@ -18,9 +18,4 @@ class LeaveBalancePolicy
                 && $user->division === 'operasional'
                 && $balance->user?->role === 'staf');
     }
-
-    public function update(User $user): bool
-    {
-        return $user->role === 'admin' && $user->is_active;
-    }
 }

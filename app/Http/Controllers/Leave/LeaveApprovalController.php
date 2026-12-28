@@ -120,7 +120,6 @@ class LeaveApprovalController extends Controller
                     'leave_request_id' => $leaveRequest->id,
                     'work_date' => $workDate,
                     'status' => $leaveRequest->type->value,
-                    'is_auto_checkout' => false,
                 ]);
             } else {
                 $attendance->update([

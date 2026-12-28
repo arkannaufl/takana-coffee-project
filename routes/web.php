@@ -5,6 +5,7 @@ use App\Http\Controllers\Activity\ActivityLogController;
 use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ItemController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -137,7 +138,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/staff/dashboard', StaffDashboardController::class)->name('staff.dashboard');
     });
 
-    Route::middleware(['role:manager,staf'])->group(function (): void {
+    Route::middleware('role:staf')->group(function (): void {
         Route::get('leaves', [LeaveRequestController::class, 'index'])->name('leaves.index');
         Route::post('leaves', [LeaveRequestController::class, 'store'])->name('leaves.store');
         Route::delete('leaves/{leaveRequest}/cancel', [LeaveRequestController::class, 'cancel'])->name('leaves.cancel');
@@ -164,15 +165,21 @@ Route::middleware('auth')->group(function (): void {
     });
 
     Route::middleware('role:admin')->group(function (): void {
-        Route::put('leaves/balance/{user}', [LeaveBalanceController::class, 'update'])->name('leaves.balance.update');
+        Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
     });
 
-    Route::middleware(['role:manager,staf'])->group(function (): void {
+    Route::middleware('role:staf')->group(function (): void {
         Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
         Route::get('attendance/check-in', [AttendanceController::class, 'checkInForm'])->name('attendance.check-in');
         Route::post('attendance/check-in', [AttendanceController::class, 'checkIn'])->name('attendance.check-in.store');
         Route::get('attendance/check-out', [AttendanceController::class, 'checkOutForm'])->name('attendance.check-out');
         Route::post('attendance/check-out', [AttendanceController::class, 'checkOut'])->name('attendance.check-out.store');
+    });
+
+    Route::middleware('role:admin,manager')->group(function (): void {
+        Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
     });
 
     Route::middleware('role:admin,manager')->group(function (): void {

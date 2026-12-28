@@ -39,7 +39,6 @@ function checkOutFixtures(bool $crossesMidnight = false): array
         'work_date' => today(),
         'check_in_at' => now()->subHour(),
         'status' => 'hadir',
-        'is_auto_checkout' => false,
     ]);
 
     return compact('branch', 'user', 'shift', 'schedule', 'attendance');
@@ -87,12 +86,14 @@ test('checkout tanpa selfie ditolak', function () {
     ]))->assertSessionHasErrors('selfie');
 });
 
-test('checkout lebih awal tanpa alasan ditolak', function () {
+test('checkout lebih awal tanpa alasan tetap boleh dan tercatat pulang cepat', function () {
     $data = checkOutFixtures();
 
     $this->actingAs($data['user'])->post('/attendance/check-out', checkOutPayload([
         'reason' => null,
-    ]))->assertSessionHasErrors('reason');
+    ]))->assertRedirect('/attendance')->assertSessionHasNoErrors();
+
+    expect($data['attendance']->fresh()->status)->toBe('pulang_cepat');
 });
 
 test('checkout shift malam memakai jadwal tanggal berikutnya', function () {
@@ -136,4 +137,31 @@ test('checkout kedua pada presensi yang sama ditolak', function () {
         ->assertRedirect('/attendance');
     $this->actingAs($data['user'])->post('/attendance/check-out', checkOutPayload())
         ->assertNotFound();
+});
+
+test('checkout melewati batas hari ditolak', function () {
+    $data = checkOutFixtures();
+    $data['attendance']->update(['work_date' => today()->subDays(10), 'check_in_at' => now()->subDays(10)]);
+
+    $this->actingAs($data['user'])->post('/attendance/check-out', checkOutPayload())
+        ->assertSessionHasErrors('reason');
+
+    expect($data['attendance']->fresh()->check_out_at)->toBeNull();
+});
+
+test('checkout lewat batas tanpa alasan ditolak dan dengan alasan diterima', function () {
+    $data = checkOutFixtures();
+    $data['shift']->update(['start_time' => '07:00', 'end_time' => '10:00']);
+    Carbon::setTestNow(today()->setTime(11, 0));
+
+    $this->actingAs($data['user'])->post('/attendance/check-out', checkOutPayload(['reason' => null]))
+        ->assertSessionHasErrors('reason');
+
+    $this->actingAs($data['user'])->post('/attendance/check-out', checkOutPayload(['reason' => 'Menyelesaikan laporan penjualan harian']))
+        ->assertRedirect('/attendance')
+        ->assertSessionHasNoErrors();
+
+    expect($data['attendance']->fresh()->check_out_at)->not->toBeNull();
+
+    Carbon::setTestNow();
 });

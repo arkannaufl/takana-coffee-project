@@ -28,8 +28,8 @@ return [
             ['label' => 'Jadwal Shift', 'route' => 'shifts.index', 'icon' => 'calendar', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
             ['label' => 'Jadwal Staf', 'route' => 'schedules.index', 'icon' => 'calendar', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
             ['label' => 'Persetujuan Tukar Shift', 'route' => 'shift-swaps.manager.index', 'icon' => 'swap', 'roles' => ['manager'], 'divisions' => ['operasional']],
-            ['label' => 'Presensi', 'route' => 'attendance.index', 'icon' => 'clock', 'roles' => ['manager', 'staf']],
-            ['label' => 'Cuti & Izin', 'route' => 'leaves.index', 'icon' => 'file', 'roles' => ['manager', 'staf']],
+            ['label' => 'Presensi', 'route' => 'attendance.index', 'icon' => 'clock', 'roles' => ['staf']],
+            ['label' => 'Cuti & Izin', 'route' => 'leaves.index', 'icon' => 'file', 'roles' => ['staf']],
             ['label' => 'Persetujuan Cuti', 'route' => 'leaves.approvals', 'icon' => 'file', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
             ['label' => 'Rekap Cuti & Presensi', 'route' => 'leaves.report', 'icon' => 'file', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
             ['label' => 'Transaksi Kas', 'route' => 'manager.cash.index', 'icon' => 'wallet', 'roles' => ['admin', 'manager'], 'divisions' => ['keuangan']],
@@ -63,6 +63,12 @@ return [
         'items' => [
             ['label' => 'Profil Perusahaan', 'route' => 'compro.profile.edit', 'icon' => 'store', 'roles' => ['admin_compro']],
             ['label' => 'Berita', 'route' => 'compro.posts.index', 'icon' => 'file', 'roles' => ['admin_compro']],
+        ],
+    ],
+    [
+        'group' => 'Sistem',
+        'items' => [
+            ['label' => 'Pengaturan', 'route' => 'settings.index', 'icon' => 'list', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
         ],
     ],
 ];

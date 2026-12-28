@@ -10,6 +10,8 @@
         'opensAt' => $opensAt,
         'windowOpen' => $windowOpen,
         'isLate' => $isLate,
+        'lateLimitAt' => $lateLimitAt,
+        'openAttendance' => $openAttendance,
         'mode' => 'index',
     ])
 

@@ -26,5 +26,5 @@
 </div>
 
 <p class="inline-flex items-center gap-2 rounded-xl bg-coffee-200 px-3 py-2 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-    Saldo tahun berjalan: {{ $balance->remainingDays() }} dari {{ $balance->quota_days }} hari
+    Sisa kuota tahun berjalan: {{ $balance->remainingDays() }} dari {{ $balance->quota_days }} hari
 </p>

@@ -19,9 +19,10 @@ class LeaveRequestPolicy
             || $leaveRequest->user_id === $user->id;
     }
 
+    /** Cuti hanya untuk staf; manager mengajukan cuti di luar sistem. */
     public function create(User $user): bool
     {
-        return in_array($user->role, ['manager', 'staf'], true) && $user->is_active;
+        return $user->role === 'staf' && $user->is_active;
     }
 
     public function decideAny(User $user): bool

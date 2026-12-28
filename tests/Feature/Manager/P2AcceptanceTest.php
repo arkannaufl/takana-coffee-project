@@ -47,19 +47,27 @@ test('alur penuh P2 membuat jadwal menukar shift dan mengirim notifikasi', funct
     expect(LoginNotification::where('type', 'shift_swap')->whereIn('user_id', [$leader->id, $staff->id])->count())->toBe(2);
 });
 
-test('admin dapat menjadwalkan manager tanpa cabang dan manager ops tidak dapat mengubahnya', function () {
+test('admin hanya melihat jadwal dan tidak dapat menyusun jadwal manager', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $ops = User::factory()->create(['role' => 'manager', 'division' => 'operasional']);
     $finance = User::factory()->create(['role' => 'manager', 'division' => 'keuangan']);
     $shift = Shift::create(['name' => 'Siang Acceptance', 'start_time' => '11:00', 'end_time' => '20:00', 'crosses_midnight' => false]);
 
+    $this->actingAs($admin)->get('/manager/schedules')->assertOk();
     $this->actingAs($admin)->post('/manager/schedules', [
         'user_id' => $finance->id,
         'shift_id' => $shift->id,
         'branch_id' => null,
         'work_date' => now()->addDay()->toDateString(),
-    ])->assertRedirect('/manager/schedules');
-    $schedule = ShiftSchedule::where('user_id', $finance->id)->sole();
+    ])->assertForbidden();
+
+    $schedule = ShiftSchedule::create([
+        'user_id' => $finance->id,
+        'shift_id' => $shift->id,
+        'branch_id' => null,
+        'work_date' => now()->addDay()->toDateString(),
+        'created_by' => $admin->id,
+    ]);
 
     $this->actingAs($ops)->put("/manager/schedules/{$schedule->id}", [
         'user_id' => $finance->id,

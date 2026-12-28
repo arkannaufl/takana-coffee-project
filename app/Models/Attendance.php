@@ -28,10 +28,9 @@ class Attendance extends Model
         'check_out_attachment_id',
         'check_out_reason',
         'status',
-        'is_auto_checkout',
         'late_minutes',
         'early_minutes',
-        'balance_days',
+        'quota_days_used',
     ];
 
     protected function casts(): array
@@ -44,10 +43,9 @@ class Attendance extends Model
             'check_in_lng' => 'decimal:7',
             'check_in_distance_m' => 'decimal:2',
             'check_out_distance_m' => 'decimal:2',
-            'is_auto_checkout' => 'boolean',
             'late_minutes' => 'integer',
             'early_minutes' => 'integer',
-            'balance_days' => 'integer',
+            'quota_days_used' => 'integer',
         ];
     }
 

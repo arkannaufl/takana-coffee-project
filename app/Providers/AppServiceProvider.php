@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Policies\ActivityLogPolicy;
 use App\Policies\AttendancePolicy;
 use App\Policies\BranchPolicy;
@@ -109,6 +110,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('sop.update', [SopDocumentPolicy::class, 'update']);
         Gate::define('sop.delete', [SopDocumentPolicy::class, 'delete']);
         Gate::define('sop.export', [SopDocumentPolicy::class, 'export']);
+
+        // Pengaturan sistem: admin dan manager operasional.
+        Gate::define('settings.manage', fn (User $user): bool => $user->is_active
+            && ($user->role === 'admin' || ($user->role === 'manager' && $user->division === 'operasional')));
 
         // Log aktivitas (baca saja: tidak ada gate kelola)
         Gate::define('activity.viewAny', [ActivityLogPolicy::class, 'viewAny']);

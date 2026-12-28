@@ -1,12 +1,12 @@
 <?php
 
-use App\Jobs\AutoCheckoutAttendance;
 use App\Jobs\MarkAbsentAttendance;
 use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\Shift;
 use App\Models\ShiftSchedule;
 use App\Models\User;
+use App\Services\LeaveBalanceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -32,45 +32,6 @@ function jobFixtures(bool $crossesMidnight = false): array
     return compact('branch', 'user', 'shift', 'schedule');
 }
 
-test('auto-checkout menutup presensi yang melewati grace period', function () {
-    $data = jobFixtures();
-    $attendance = Attendance::create([
-        'user_id' => $data['user']->id,
-        'branch_id' => $data['branch']->id,
-        'shift_schedule_id' => $data['schedule']->id,
-        'work_date' => today(),
-        'check_in_at' => now()->subHours(10),
-        'status' => 'hadir',
-        'is_auto_checkout' => false,
-    ]);
-
-    (new AutoCheckoutAttendance(now()->addDay()))->handle();
-
-    expect($attendance->fresh()->check_out_at)->not->toBeNull()
-        ->and($attendance->fresh()->is_auto_checkout)->toBeTrue()
-        ->and($attendance->fresh()->check_out_reason)->toContain('autocheckout by system');
-});
-
-test('auto-checkout tidak mengubah presensi yang sudah checkout', function () {
-    $data = jobFixtures();
-    $attendance = Attendance::create([
-        'user_id' => $data['user']->id,
-        'branch_id' => $data['branch']->id,
-        'shift_schedule_id' => $data['schedule']->id,
-        'work_date' => today(),
-        'check_in_at' => now()->subHours(10),
-        'check_out_at' => now()->subHours(1),
-        'status' => 'hadir',
-        'is_auto_checkout' => false,
-    ]);
-    $existing = $attendance->check_out_at;
-
-    (new AutoCheckoutAttendance(now()->addDay()))->handle();
-
-    expect($attendance->fresh()->check_out_at->equalTo($existing))->toBeTrue()
-        ->and($attendance->fresh()->is_auto_checkout)->toBeFalse();
-});
-
 test('mark absent membuat alpha untuk jadwal tanpa presensi', function () {
     $data = jobFixtures();
 
@@ -86,4 +47,42 @@ test('mark absent idempotent dan tidak membuat alpha ganda', function () {
     (new MarkAbsentAttendance(today()))->handle();
 
     expect(Attendance::where('user_id', $data['user']->id)->whereDate('work_date', today())->count())->toBe(1);
+});
+
+test('presensi terbuka melewati batas hari ditutup sebagai alpha', function () {
+    $data = jobFixtures();
+    $attendance = Attendance::create([
+        'user_id' => $data['user']->id,
+        'branch_id' => $data['branch']->id,
+        'shift_schedule_id' => $data['schedule']->id,
+        'work_date' => today()->subDays(10),
+        'check_in_at' => now()->subDays(10)->setTime(7, 5),
+        'status' => 'terlambat',
+    ]);
+    $balance = app(LeaveBalanceService::class)->forUser($data['user'], (int) today()->year);
+
+    (new MarkAbsentAttendance(today()))->handle();
+
+    $fresh = $attendance->fresh();
+    expect($fresh->status)->toBe('alpha')
+        ->and($fresh->check_out_at)->not->toBeNull()
+        ->and($fresh->check_out_reason)->toContain('tidak checkout')
+        ->and($balance->fresh()->used_days)->toBe(1);
+});
+
+test('presensi terbuka dalam batas hari dibiarkan terbuka', function () {
+    $data = jobFixtures();
+    $attendance = Attendance::create([
+        'user_id' => $data['user']->id,
+        'branch_id' => $data['branch']->id,
+        'shift_schedule_id' => $data['schedule']->id,
+        'work_date' => today()->subDay(),
+        'check_in_at' => now()->subDay(),
+        'status' => 'hadir',
+    ]);
+
+    (new MarkAbsentAttendance(today()))->handle();
+
+    expect($attendance->fresh()->status)->toBe('hadir')
+        ->and($attendance->fresh()->check_out_at)->toBeNull();
 });

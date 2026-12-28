@@ -18,6 +18,7 @@
         ? __('ui.staffDashboard.attendance.noShift')
         : $schedule->shift->name.' · '.substr($schedule->shift->start_time, 0, 5).'–'.substr($schedule->shift->end_time, 0, 5);
 
+    $aktif = $openAttendance ?? $attendance;
     $belumPresensi = $attendance === null || $attendance->check_in_at === null;
     $recorded = $belumPresensi
         ? __('ui.staffDashboard.attendance.status.not_started')
@@ -52,42 +53,41 @@
         </div>
     </div>
 
-    @if ($schedule === null)
+    @if ($aktif !== null && $aktif->check_out_at === null)
+        <div class="mt-5 flex flex-col gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="text-sm font-medium text-amber-800 dark:text-amber-200">
+                    {{ ui_text('staffDashboard.attendance.checkInRecorded', ['time' => $aktif->check_in_at?->format('H:i') ?? '—']) }}
+                    · {{ $aktif->work_date->format('d/m/Y') }}
+                </p>
+                <p class="mt-1 text-xs text-amber-700 dark:text-amber-300">Presensi ini belum di-checkout. Checkout dulu sebelum presensi berikutnya.</p>
+            </div>
+            <x-ui.btn :href="route('attendance.check-out')">{{ __('ui.staffDashboard.attendance.checkOut') }}</x-ui.btn>
+        </div>
+    @elseif ($schedule === null)
         <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
             {{ __('ui.staffDashboard.attendance.noShift') }}
         </div>
     @elseif ($attendance === null)
         <div class="mt-5" data-attendance-window-open="{{ $windowOpen ? 'true' : 'false' }}" data-opens-at="{{ $opensAt?->toIso8601String() }}">
             @if ($mode === 'index')
-                <div class="flex flex-col gap-3 sm:flex-row">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                     @if ($windowOpen)
                         <x-ui.btn :href="route('attendance.check-in')">{{ __('ui.staffDashboard.attendance.checkIn') }}</x-ui.btn>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">
+                            Check-in setelah pukul {{ $startsAt?->format('H:i') }} wajib menyertakan alasan. Batas check-in pukul {{ $lateLimitAt?->format('H:i') }}.
+                        </p>
                     @else
                         <p class="w-full rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-                            {{ ui_text('staffDashboard.attendance.checkInOpens', ['time' => $opensAt?->format('H:i') ?? '—']) }}
+                            Check-in dibuka tepat saat shift dimulai pukul {{ $startsAt?->format('H:i') ?? '—' }}.
                         </p>
                     @endif
                 </div>
             @endif
         </div>
-    @elseif ($attendance->check_out_at === null)
-        <div class="mt-5 flex flex-col gap-4 rounded-xl border border-coffee-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <p class="text-sm font-medium text-gray-800 dark:text-white/90">
-                    {{ ui_text('staffDashboard.attendance.checkInRecorded', ['time' => $attendance->check_in_at?->format('H:i') ?? '—']) }}
-                </p>
-                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">{{ $attendance->branch?->name }}</p>
-            </div>
-            <x-ui.btn :href="route('attendance.check-out')">{{ __('ui.staffDashboard.attendance.checkOut') }}</x-ui.btn>
-        </div>
     @else
         <p class="mt-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-200">
             {{ ui_text('staffDashboard.attendance.completed', ['time' => $attendance->check_out_at->format('H:i')]) }}
         </p>
-        @if ($attendance->is_auto_checkout)
-            <p class="mt-2 text-sm text-amber-700 dark:text-amber-300">
-                {{ ui_text('staffDashboard.attendance.completedBySystem', ['time' => $attendance->check_out_at->format('H:i')]) }}
-            </p>
-        @endif
     @endif
 </article>

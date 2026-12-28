@@ -18,6 +18,8 @@
             'opensAt' => $opensAt,
             'windowOpen' => $windowOpen,
             'isLate' => $isLate,
+            'lateLimitAt' => $lateLimitAt,
+            'openAttendance' => $openAttendance,
             'mode' => 'check-in',
         ])
 
@@ -27,12 +29,6 @@
                     {{ ui_text('staffDashboard.attendance.checkInOpens', ['time' => $opensAt?->format('H:i') ?? '—']) }}
                 </p>
             @endunless
-
-            @if (auth()->user()->role === 'manager')
-                <div class="mt-4">
-                    <x-ui.select id="branch_id" name="branch_id" label="Cabang" :options="$branches->pluck('name', 'id')->all()" required />
-                </div>
-            @endif
 
             <div class="mt-4 rounded-xl border border-coffee-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900" data-attendance-camera>
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -77,10 +73,12 @@
                 </div>
             </div>
 
+            <p class="mt-3 text-xs text-gray-600 dark:text-gray-400">Batas telat check-in pukul {{ $lateLimitAt?->format('H:i') ?? '—' }}; lewat dari itu check-in ditolak dan hari ini dicatat alpha.</p>
+
             @if ($isLate)
                 <label for="check_in_reason" class="mt-4 block">
                     <span class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('ui.staffDashboard.attendance.lateReason') }}</span>
-                    <textarea id="check_in_reason" name="check_in_reason" rows="3" maxlength="300" required
+                    <textarea id="check_in_reason" name="check_in_reason" rows="3" maxlength="300" minlength="10" required
                               placeholder="{{ __('ui.staffDashboard.attendance.lateReasonPlaceholder') }}"
                               class="w-full rounded-lg border border-coffee-200 bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-500">{{ old('check_in_reason') }}</textarea>
                 </label>

@@ -120,7 +120,6 @@ it('menghitung presensi semua cabang pada dashboard manager operasional', functi
             'status' => 'hadir',
             'check_in_at' => now()->setTime(7, 0),
             'check_out_at' => now()->setTime(16, 0),
-            'is_auto_checkout' => false,
         ]);
     }
 

@@ -15,9 +15,9 @@ class SettingsSeeder extends Seeder
             ['key' => 'approval_threshold', 'value' => 1000000, 'group' => 'number'],
             ['key' => 'attendance_radius_default', 'value' => 150, 'group' => 'number'],
             ['key' => 'photo_retention_months', 'value' => 2, 'group' => 'number'],
-            ['key' => 'late_tolerance_minutes', 'value' => 5, 'group' => 'number'],
-            ['key' => 'early_tolerance_minutes', 'value' => 5, 'group' => 'number'],
-            ['key' => 'auto_checkout_grace_minutes', 'value' => 30, 'group' => 'number'],
+            ['key' => 'checkin_late_limit_minutes', 'value' => 30, 'group' => 'number'],
+            ['key' => 'checkout_reason_grace_minutes', 'value' => 30, 'group' => 'number'],
+            ['key' => 'checkout_max_days', 'value' => 7, 'group' => 'number'],
             ['key' => 'evaluation_criteria', 'value' => json_encode([
                 'Kedisiplinan',
                 'Kualitas Kerja',

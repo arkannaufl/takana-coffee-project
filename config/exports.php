@@ -36,7 +36,7 @@ return [
             'Check-out' => fn (Attendance $a) => $a->check_out_at?->format('Y-m-d H:i:s') ?? '-',
             'Jarak Masuk' => fn (Attendance $a) => $a->check_in_distance_m,
             'Status' => fn (Attendance $a) => ucfirst($a->status),
-            'Auto Checkout' => fn (Attendance $a) => $a->is_auto_checkout ? 'Ya' : 'Tidak',
+            'Alasan Checkout' => fn (Attendance $a) => $a->check_out_reason,
         ],
         'query' => fn () => AttendanceReportQuery::build(request()),
     ],

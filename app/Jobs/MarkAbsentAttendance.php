@@ -25,6 +25,8 @@ class MarkAbsentAttendance implements ShouldQueue
         $balances ??= app(LeaveBalanceService::class);
         $date = $this->date ?? CarbonImmutable::today(config('app.timezone'));
 
+        $this->closeOverdueAttendances($date, $balances);
+
         ShiftSchedule::query()
             ->whereDate('work_date', $date->toDateString())
             ->whereDoesntHave('attendance')
@@ -39,7 +41,6 @@ class MarkAbsentAttendance implements ShouldQueue
                             'branch_id' => $schedule->branch_id,
                             'shift_schedule_id' => $schedule->id,
                             'status' => 'alpha',
-                            'is_auto_checkout' => false,
                             'check_out_reason' => 'alpha by system',
                         ],
                     );
@@ -47,6 +48,41 @@ class MarkAbsentAttendance implements ShouldQueue
                     if ($attendance->wasRecentlyCreated) {
                         $balances->syncAttendanceUsage($attendance, 1);
                     }
+                });
+            });
+    }
+
+    /**
+     * Presensi yang tidak di-checkout melewati batas hari dicatat alpha dan ditutup,
+     * sehingga tidak lagi menghalangi presensi berikutnya.
+     */
+    private function closeOverdueAttendances(CarbonInterface $today, LeaveBalanceService $balances): void
+    {
+        $batasHari = max(1, (int) setting('checkout_max_days', 7));
+
+        Attendance::query()
+            ->with('shiftSchedule.shift')
+            ->whereNotNull('check_in_at')
+            ->whereNull('check_out_at')
+            ->get()
+            ->each(function (Attendance $attendance) use ($today, $batasHari, $balances): void {
+                if ($attendance->work_date->copy()->addDays($batasHari)->gte($today->startOfDay())) {
+                    return;
+                }
+
+                DB::transaction(function () use ($attendance, $balances): void {
+                    $shift = $attendance->shiftSchedule?->shift;
+
+                    $attendance->update([
+                        'check_out_at' => $shift === null ? $attendance->check_in_at : CarbonImmutable::parse(
+                            $attendance->work_date->toDateString().' '.$shift->end_time,
+                            config('app.timezone'),
+                        ),
+                        'status' => 'alpha',
+                        'check_out_reason' => 'alpha otomatis (tidak checkout)',
+                    ]);
+
+                    $balances->syncAttendanceUsage($attendance, 1);
                 });
             });
     }

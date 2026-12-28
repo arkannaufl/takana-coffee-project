@@ -80,7 +80,7 @@ test('alur P4 utuh: pengajuan cuti, persetujuan, saldo, presensi, rekap, dan exp
     $attendances = Attendance::query()->where('leave_request_id', $leave->id)->orderBy('work_date')->get();
     expect($attendances)->toHaveCount(3)
         ->and($attendances->pluck('status')->unique()->all())->toBe(['cuti'])
-        ->and($attendances->pluck('balance_days')->all())->toBe([1, 1, 1]);
+        ->and($attendances->pluck('quota_days_used')->all())->toBe([1, 1, 1]);
 
     $this->actingAs($data['admin'])->get(route('leaves.report', ['status' => 'cuti']))
         ->assertOk()
@@ -189,7 +189,7 @@ test('alpha idempotent memotong saldo sekali dan koreksi mengembalikan saldo', f
 
     $attendance = Attendance::query()->where('user_id', $data['staff']->id)->sole();
     expect($attendance->status)->toBe('alpha')
-        ->and($attendance->balance_days)->toBe(1)
+        ->and($attendance->quota_days_used)->toBe(1)
         ->and(LeaveBalance::query()->where('user_id', $data['staff']->id)->where('year', 2026)->sole()->used_days)->toBe(1);
 
     $this->actingAs($data['admin'])->put("/attendance/{$attendance->id}/correct", [
@@ -197,7 +197,7 @@ test('alpha idempotent memotong saldo sekali dan koreksi mengembalikan saldo', f
         'check_out_reason' => 'Koreksi berdasarkan bukti presensi.',
     ])->assertRedirect(route('attendance.report'));
 
-    expect($attendance->fresh()->balance_days)->toBe(0)
+    expect($attendance->fresh()->quota_days_used)->toBe(0)
         ->and(LeaveBalance::query()->where('user_id', $data['staff']->id)->where('year', 2026)->sole()->used_days)->toBe(0);
 });
 
@@ -209,7 +209,6 @@ test('presensi manual yang sudah ada menghalangi persetujuan cuti', function () 
         'work_date' => '2026-12-24',
         'status' => 'hadir',
         'check_in_at' => '2026-12-24 07:00:00',
-        'is_auto_checkout' => false,
     ]);
     $leave = acceptanceSubmit($data);
 

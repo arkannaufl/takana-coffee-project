@@ -82,7 +82,7 @@ test('jadwal staf ganda pada tanggal sama ditolak', function () {
     ])->assertSessionHasErrors('user_id');
 });
 
-test('admin dapat menyusun jadwal manager tanpa cabang', function () {
+test('admin hanya melihat dan tidak dapat menyusun jadwal manager', function () {
     $data = scheduleFixtures();
     $admin = User::factory()->create(['role' => 'admin', 'branch_id' => null]);
     $managerTarget = User::factory()->create(['role' => 'manager', 'division' => 'keuangan', 'branch_id' => null]);
@@ -92,9 +92,9 @@ test('admin dapat menyusun jadwal manager tanpa cabang', function () {
         'shift_id' => $data['shift']->id,
         'branch_id' => null,
         'work_date' => now()->addDay()->toDateString(),
-    ])->assertRedirect('/manager/schedules')->assertSessionHasNoErrors();
+    ])->assertForbidden();
 
-    expect(ShiftSchedule::where('user_id', $managerTarget->id)->sole()->branch_id)->toBeNull();
+    expect(ShiftSchedule::where('user_id', $managerTarget->id)->exists())->toBeFalse();
 });
 
 test('manager ops tidak dapat menyusun jadwal manager', function () {

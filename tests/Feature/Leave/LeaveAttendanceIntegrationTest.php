@@ -163,7 +163,6 @@ test('koreksi non alpha ke alpha menambah saldo sekali', function () {
         'work_date' => '2026-12-22',
         'check_in_at' => now(),
         'status' => 'hadir',
-        'is_auto_checkout' => false,
     ]);
 
     $this->actingAs($data['admin'])->put(route('attendance.correct', $attendance), [
@@ -190,7 +189,6 @@ test('approval leave menolak jika tanggal sudah berisi presensi manual', functio
         'work_date' => '2026-12-22',
         'check_in_at' => now(),
         'status' => 'hadir',
-        'is_auto_checkout' => false,
     ]);
     $leave = integrationLeave($data['employee'], 'cuti', 2);
 

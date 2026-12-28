@@ -35,7 +35,6 @@ function correctionFixtures(): array
         'shift_schedule_id' => $schedule->id,
         'work_date' => today(),
         'status' => 'alpha',
-        'is_auto_checkout' => false,
         'check_out_reason' => 'alpha by system',
     ]);
 

@@ -43,14 +43,12 @@ test('attendance menyimpan status dan cast boolean', function () {
         'shift_schedule_id' => $data['schedule']->id,
         'work_date' => now()->toDateString(),
         'status' => 'hadir',
-        'is_auto_checkout' => false,
         'check_in_lat' => -6.1930,
         'check_in_lng' => 106.8800,
         'check_in_distance_m' => 12.5,
     ]);
 
     expect($attendance->status)->toBe('hadir')
-        ->and($attendance->is_auto_checkout)->toBeFalse()
         ->and($attendance->shiftSchedule->id)->toBe($data['schedule']->id)
         ->and($attendance->branch->id)->toBe($data['branch']->id);
 });
@@ -63,7 +61,6 @@ test('attendance menolak duplikasi user dan tanggal', function () {
         'shift_schedule_id' => $data['schedule']->id,
         'work_date' => now()->toDateString(),
         'status' => 'hadir',
-        'is_auto_checkout' => false,
     ];
 
     Attendance::create($attributes);
@@ -79,7 +76,6 @@ test('attendance punya relasi user dan shift schedule', function () {
         'shift_schedule_id' => $data['schedule']->id,
         'work_date' => now()->toDateString(),
         'status' => 'hadir',
-        'is_auto_checkout' => false,
     ]);
 
     expect($attendance->user->id)->toBe($data['user']->id)

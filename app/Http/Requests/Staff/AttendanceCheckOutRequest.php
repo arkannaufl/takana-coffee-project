@@ -8,7 +8,7 @@ class AttendanceCheckOutRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return in_array($this->user()?->role, ['manager', 'staf'], true)
+        return $this->user()?->role === 'staf'
             && $this->user()->is_active;
     }
 

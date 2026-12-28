@@ -12,9 +12,10 @@ class SchedulePolicy
         return $user->role === 'admin' || $this->isOpsManager($user);
     }
 
+    /** Penugasan jadwal milik manager operasional; admin hanya melihat. */
     public function create(User $user): bool
     {
-        return $user->role === 'admin' || $this->isOpsManager($user);
+        return $this->isOpsManager($user);
     }
 
     public function update(User $user, ShiftSchedule $schedule): bool
@@ -29,11 +30,7 @@ class SchedulePolicy
 
     private function canManageSchedule(User $user, ShiftSchedule $schedule): bool
     {
-        if ($user->role === 'admin') {
-            return $schedule->user?->role === 'manager';
-        }
-
-        // Manager operasional mengatur jadwal staf di semua cabang.
+        // Manager operasional mengatur jadwal staf di semua cabang; admin melihat saja.
         return $this->isOpsManager($user)
             && $schedule->user?->role === 'staf';
     }

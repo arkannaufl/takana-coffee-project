@@ -41,7 +41,6 @@ function leaveReportFixtures(): array
         'status' => 'hadir',
         'check_in_at' => '2026-12-22 07:00:00',
         'check_out_at' => '2026-12-22 16:00:00',
-        'is_auto_checkout' => false,
     ]);
     $leave = LeaveRequest::create([
         'user_id' => $staff->id,
@@ -73,7 +72,6 @@ function leaveReportFixtures(): array
         'leave_request_id' => $leave->id,
         'work_date' => '2026-12-23',
         'status' => 'cuti',
-        'is_auto_checkout' => false,
     ]);
 
     return compact('branch', 'otherBranch', 'admin', 'ops', 'staff', 'shift', 'schedule', 'attendance', 'leave', 'attachment', 'leaveAttendance');

@@ -12,9 +12,10 @@ class AttendancePolicy
         return $user->role === 'admin' || $this->isOpsManager($user);
     }
 
+    /** Presensi hanya untuk staf; manager bekerja lintas cabang tanpa presensi. */
     public function checkIn(User $user): bool
     {
-        return in_array($user->role, ['manager', 'staf'], true) && $user->is_active;
+        return $user->role === 'staf' && $user->is_active;
     }
 
     public function checkOut(User $user, Attendance $attendance): bool

@@ -36,7 +36,6 @@ function reportFixtures(): array
         'status' => 'hadir',
         'check_in_at' => now()->setTime(7, 0),
         'check_out_at' => now()->setTime(16, 0),
-        'is_auto_checkout' => false,
     ]);
 
     return compact('branch', 'admin', 'ops', 'staff', 'shift', 'schedule', 'attendance');
@@ -50,7 +49,6 @@ test('admin dapat melihat rekap presensi dengan filter status', function () {
         'shift_schedule_id' => $data['schedule']->id,
         'work_date' => today()->subDay(),
         'status' => 'alpha',
-        'is_auto_checkout' => false,
     ]);
 
     $this->actingAs($data['admin'])->get('/attendance/report?status=hadir')

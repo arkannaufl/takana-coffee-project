@@ -10,7 +10,7 @@ class AttendanceCheckInRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return in_array($this->user()?->role, ['manager', 'staf'], true)
+        return $this->user()?->role === 'staf'
             && $this->user()->is_active;
     }
 
@@ -60,12 +60,8 @@ class AttendanceCheckInRequest extends FormRequest
                 return;
             }
 
-            if ($user->role === 'staf' && (int) $schedule->branch_id !== (int) $user->branch_id) {
+            if ((int) $schedule->branch_id !== (int) $user->branch_id) {
                 $validator->errors()->add('branch_id', 'Cabang jadwal staf tidak valid.');
-            }
-
-            if ($user->role === 'manager' && ! $this->filled('branch_id')) {
-                $validator->errors()->add('branch_id', 'Manager wajib memilih cabang presensi.');
             }
         });
     }
