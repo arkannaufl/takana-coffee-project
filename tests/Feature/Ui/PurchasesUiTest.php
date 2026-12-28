@@ -87,7 +87,7 @@ it('menampilkan kartu metrik dan tab status pada daftar pengajuan', function () 
         ->toContain('PR-UJI-002');
 });
 
-it('menyaring pengajuan berdasarkan status lewat tab', function () {
+it('menyaring pengajuan berdasarkan status lewat filter dropdown', function () {
     $data = purchaseUiFixtures();
 
     $html = $this->actingAs($data['purchasing'])
@@ -96,8 +96,17 @@ it('menyaring pengajuan berdasarkan status lewat tab', function () {
         ->getContent();
 
     expect($html)
+        ->toContain('name="status"')
         ->toContain('PR-UJI-002')
         ->not->toContain('PR-UJI-001');
+});
+
+it('tidak lagi menyediakan tab status di daftar pengajuan', function () {
+    $data = purchaseUiFixtures();
+
+    $html = $this->actingAs($data['purchasing'])->get(route('staff.purchase-requests.index'))->assertOk()->getContent();
+
+    expect($html)->not->toContain('data-tab=');
 });
 
 it('menampilkan detail pengajuan dengan tabel qty disetujui dan panel keputusan', function () {

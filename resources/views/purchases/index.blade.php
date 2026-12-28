@@ -110,18 +110,6 @@
                         <span class="size-2 rounded-full bg-amber-500" aria-hidden="true"></span>
                         {{ $metrics['pending'] }} menunggu tinjauan
                     </span>
-                    <span class="mx-1 hidden h-5 w-px bg-coffee-200 dark:bg-gray-700 sm:block" aria-hidden="true"></span>
-                    <a href="{{ $forStaff ? route('staff.purchase-requests.index') : route('purchases.index') }}" data-tab="all"
-                       class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium {{ request('status') ? 'border border-coffee-200 text-gray-600 dark:border-gray-700 dark:text-gray-300' : 'bg-brand-500 text-white dark:bg-brand-300 dark:text-brand-950' }}">
-                        Semua
-                    </a>
-                    @foreach (['menunggu' => 'Menunggu', 'disetujui_sebagian' => 'Sebagian', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'diterima' => 'Diterima'] as $value => $label)
-                        <a href="{{ ($forStaff ? route('staff.purchase-requests.index') : route('purchases.index')).'?'.http_build_query(array_filter(['status' => $value, 'branch_id' => request('branch_id')])) }}"
-                           data-tab="{{ $value }}"
-                           class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium {{ request('status') === $value ? 'bg-brand-500 text-white dark:bg-brand-300 dark:text-brand-950' : 'border border-coffee-200 text-gray-600 dark:border-gray-700 dark:text-gray-300' }}">
-                            {{ $label }}
-                        </a>
-                    @endforeach
                 </div>
             </div>
 
