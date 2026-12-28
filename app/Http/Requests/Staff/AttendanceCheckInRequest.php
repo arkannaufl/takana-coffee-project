@@ -18,7 +18,6 @@ class AttendanceCheckInRequest extends FormRequest
     {
         return [
             'work_date' => ['required', 'date'],
-            'branch_id' => ['nullable', 'exists:branches,id'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'check_in_reason' => ['nullable', 'string', 'min:10'],
@@ -30,7 +29,6 @@ class AttendanceCheckInRequest extends FormRequest
     {
         return [
             'work_date.required' => 'Tanggal presensi wajib diisi.',
-            'branch_id.exists' => 'Cabang presensi tidak valid.',
             'latitude.required' => 'Lokasi latitude wajib dikirim.',
             'longitude.required' => 'Lokasi longitude wajib dikirim.',
             'selfie.required' => 'Selfie wajib diambil dari kamera.',
@@ -61,7 +59,7 @@ class AttendanceCheckInRequest extends FormRequest
             }
 
             if ((int) $schedule->branch_id !== (int) $user->branch_id) {
-                $validator->errors()->add('branch_id', 'Cabang jadwal staf tidak valid.');
+                $validator->errors()->add('work_date', 'Cabang jadwal staf tidak valid.');
             }
         });
     }

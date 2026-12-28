@@ -17,7 +17,6 @@
             'startsAt' => $startsAt,
             'opensAt' => $opensAt,
             'windowOpen' => $windowOpen,
-            'isLate' => $isLate,
             'lateLimitAt' => $lateLimitAt,
             'openAttendance' => $openAttendance,
             'mode' => 'check-in',
