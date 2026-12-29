@@ -66,9 +66,11 @@ return [
         ],
     ],
     [
-        'group' => 'Sistem',
+        'group' => 'Pengaturan Sistem',
+        'flat' => true,
+        'icon' => 'cog-6-tooth',
         'items' => [
-            ['label' => 'Pengaturan', 'route' => 'settings.index', 'icon' => 'list', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
+            ['label' => 'Pengaturan Sistem', 'route' => 'settings.index', 'icon' => 'cog-6-tooth', 'roles' => ['admin', 'manager'], 'divisions' => ['operasional']],
         ],
     ],
 ];

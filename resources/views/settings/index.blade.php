@@ -1,17 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Pengaturan | Takana Coffee')
+@section('title', 'Pengaturan Sistem | Takana Coffee')
 
 @section('content')
-    <x-ui.breadcrumb :items="[
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Pengaturan'],
-    ]" />
-
     <section class="space-y-6">
         <div class="flex flex-col gap-4 rounded-2xl border border-coffee-200 bg-coffee-100 p-5 dark:border-coffee-800 dark:bg-coffee-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-                <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Pengaturan</h1>
+                <h1 class="text-lg font-semibold text-gray-800 dark:text-white/90">Pengaturan Sistem</h1>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">Nilai di sini dipakai seluruh sistem: presensi, kuota cuti, pengajuan, dan penilaian.</p>
             </div>
         </div>
@@ -39,7 +34,7 @@
                 </div>
             </x-ui.card>
 
-            <x-ui.card title="Pengajuan & Penilaian">
+            <x-ui.card title="Pengajuan">
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     @foreach (collect($definitions)->where('key', 'izin_with_attachment_exempts_quota') as $definition)
                         <div class="sm:col-span-2">
@@ -69,7 +64,11 @@
                             <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400">{{ $definition['help'] }}</p>
                         </div>
                     @endforeach
+                </div>
+            </x-ui.card>
 
+            <x-ui.card title="Penilaian Karyawan">
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     @foreach (collect($definitions)->where('key', 'evaluation_criteria') as $definition)
                         <div class="sm:col-span-2">
                             <label for="{{ $definition['key'] }}" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">{{ $definition['label'] }}</label>
