@@ -78,6 +78,7 @@ test('pengaturan kuota menimpa kuota semua staf dan mempertahankan pemakaian', f
             'approval_threshold' => 1000000,
             'attendance_radius_default' => 150,
             'photo_retention_months' => 2,
+            'item_photo_retention_months' => 12,
         ])
         ->assertRedirect(route('settings.index'));
 

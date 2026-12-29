@@ -37,12 +37,14 @@ test('admin menyimpan batas telat check-in dan batas alasan checkout', function 
             'approval_threshold' => 1000000,
             'attendance_radius_default' => 150,
             'photo_retention_months' => 2,
+            'item_photo_retention_months' => 12,
         ])
         ->assertRedirect(route('settings.index'));
 
     expect((int) setting('checkin_late_limit_minutes'))->toBe(45)
         ->and((int) setting('checkout_reason_grace_minutes'))->toBe(15)
-        ->and((int) setting('checkout_max_days'))->toBe(3);
+        ->and((int) setting('checkout_max_days'))->toBe(3)
+        ->and((int) setting('item_photo_retention_months'))->toBe(12);
 });
 
 test('manager operasional dapat menyimpan kuota cuti dan kriteria penilaian', function () {
@@ -55,6 +57,7 @@ test('manager operasional dapat menyimpan kuota cuti dan kriteria penilaian', fu
             'approval_threshold' => 1000000,
             'attendance_radius_default' => 150,
             'photo_retention_months' => 2,
+            'item_photo_retention_months' => 12,
             'izin_with_attachment_exempts_quota' => '1',
             'evaluation_criteria' => "Kedisiplinan\nKualitas Kerja",
         ])
@@ -75,6 +78,7 @@ test('nilai batas menit wajib angka dan tidak negatif', function () {
             'approval_threshold' => 1000000,
             'attendance_radius_default' => 150,
             'photo_retention_months' => 2,
+            'item_photo_retention_months' => 12,
         ])
         ->assertSessionHasErrors(['checkin_late_limit_minutes', 'checkout_reason_grace_minutes', 'checkout_max_days']);
 });

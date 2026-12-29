@@ -28,17 +28,26 @@ test('gambar disimpan privat dengan lebar maksimum', function () {
         ->and($attachment->uploaded_by)->toBe($admin->id);
 });
 
-test('berkas lebih tua dari dua bulan dihapus job', function () {
+test('retensi selfie presensi dan bukti barang dipisah', function () {
     $branch = Branch::factory()->create();
-    $baru = app(AttachmentService::class)->store(UploadedFile::fake()->image('a.jpg'), $branch, AttachmentKind::FotoBarang);
-    $lama = app(AttachmentService::class)->store(UploadedFile::fake()->image('b.jpg'), $branch, AttachmentKind::FotoBarang);
-    $lama->forceFill(['created_at' => now()->subMonths(3)])->save();
+    $service = app(AttachmentService::class);
 
-    $deleted = app(AttachmentService::class)->purgeExpired();
+    $selfieLama = $service->store(UploadedFile::fake()->image('selfie.jpg'), $branch, AttachmentKind::Selfie);
+    $selfieBaru = $service->store(UploadedFile::fake()->image('selfie2.jpg'), $branch, AttachmentKind::Selfie);
+    $barangTigaBulan = $service->store(UploadedFile::fake()->image('nota.jpg'), $branch, AttachmentKind::Nota);
+    $barangLama = $service->store(UploadedFile::fake()->image('barang.jpg'), $branch, AttachmentKind::FotoBarang);
 
-    expect($deleted)->toBe(1)
-        ->and(Attachment::find($lama->id))->toBeNull()
-        ->and(Attachment::find($baru->id))->not->toBeNull();
+    $selfieLama->forceFill(['created_at' => now()->subMonths(3)])->save();
+    $barangTigaBulan->forceFill(['created_at' => now()->subMonths(3)])->save();
+    $barangLama->forceFill(['created_at' => now()->subMonths(13)])->save();
+
+    $deleted = $service->purgeExpired();
+
+    expect($deleted)->toBe(2)
+        ->and(Attachment::find($selfieLama->id))->toBeNull()
+        ->and(Attachment::find($barangLama->id))->toBeNull()
+        ->and(Attachment::find($selfieBaru->id))->not->toBeNull()
+        ->and(Attachment::find($barangTigaBulan->id))->not->toBeNull();
 });
 
 test('berkas tidak bisa diunduh tanpa tanda tangan sah', function () {

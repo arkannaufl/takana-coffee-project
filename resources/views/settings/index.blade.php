@@ -31,11 +31,7 @@
                             <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400">{{ $definition['help'] }}</p>
                         </div>
                     @endforeach
-                </div>
-            </x-ui.card>
 
-            <x-ui.card title="Pengajuan">
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     @foreach (collect($definitions)->where('key', 'izin_with_attachment_exempts_quota') as $definition)
                         <div class="sm:col-span-2">
                             <x-ui.form-input
@@ -49,36 +45,40 @@
                             <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400">{{ $definition['help'] }}</p>
                         </div>
                     @endforeach
-
-                    @foreach (collect($definitions)->whereIn('key', ['approval_threshold']) as $definition)
-                        <div>
-                            <x-ui.form-input
-                                :id="$definition['key']"
-                                :name="$definition['key']"
-                                :label="$definition['label'].($definition['suffix'] ? ' ('.$definition['suffix'].')' : '')"
-                                type="number"
-                                :value="$definition['value']"
-                                :required="true"
-                                min="{{ $definition['min'] }}"
-                            />
-                            <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400">{{ $definition['help'] }}</p>
-                        </div>
-                    @endforeach
                 </div>
             </x-ui.card>
 
-            <x-ui.card title="Penilaian Karyawan">
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <x-ui.card title="Pengajuan Barang">
+                    <div class="grid grid-cols-1 gap-5">
+                        @foreach (collect($definitions)->whereIn('key', ['item_photo_retention_months', 'approval_threshold']) as $definition)
+                            <div>
+                                <x-ui.form-input
+                                    :id="$definition['key']"
+                                    :name="$definition['key']"
+                                    :label="$definition['label'].($definition['suffix'] ? ' ('.$definition['suffix'].')' : '')"
+                                    type="number"
+                                    :value="$definition['value']"
+                                    :required="true"
+                                    min="{{ $definition['min'] }}"
+                                />
+                                <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400">{{ $definition['help'] }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                </x-ui.card>
+
+                <x-ui.card title="Penilaian Karyawan">
                     @foreach (collect($definitions)->where('key', 'evaluation_criteria') as $definition)
-                        <div class="sm:col-span-2">
+                        <div>
                             <label for="{{ $definition['key'] }}" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">{{ $definition['label'] }}</label>
-                            <textarea id="{{ $definition['key'] }}" name="{{ $definition['key'] }}" rows="6"
+                            <textarea id="{{ $definition['key'] }}" name="{{ $definition['key'] }}" rows="8"
                                       class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs outline-none focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">{{ $definition['value'] }}</textarea>
                             <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400">{{ $definition['help'] }}</p>
                         </div>
                     @endforeach
-                </div>
-            </x-ui.card>
+                </x-ui.card>
+            </div>
 
             <div class="flex flex-wrap items-center justify-end gap-2">
                 <x-ui.btn :href="route('settings.index')" variant="secondary">Batal</x-ui.btn>

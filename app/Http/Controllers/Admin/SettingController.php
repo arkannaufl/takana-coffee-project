@@ -86,6 +86,14 @@ class SettingController extends Controller
                 'min' => 1,
             ],
             [
+                'key' => 'item_photo_retention_months',
+                'label' => 'Retensi foto bukti barang',
+                'help' => 'Lampiran nota dan foto barang pada pengajuan pembelian, transfer stok, dan sejenisnya dihapus otomatis setelah batas ini.',
+                'type' => 'number',
+                'suffix' => 'bulan',
+                'min' => 1,
+            ],
+            [
                 'key' => 'evaluation_criteria',
                 'label' => 'Kriteria penilaian karyawan',
                 'help' => 'Satu kriteria per baris.',

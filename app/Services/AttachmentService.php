@@ -41,10 +41,24 @@ class AttachmentService
 
     public function purgeExpired(?int $months = null): int
     {
-        $months ??= (int) setting('photo_retention_months', 2);
+        $attendanceMonths = $months ?? (int) setting('photo_retention_months', 2);
+        $itemMonths = $months ?? (int) setting('item_photo_retention_months', 12);
+        $itemKinds = [
+            AttachmentKind::Nota->value,
+            AttachmentKind::FotoBarang->value,
+            AttachmentKind::BuktiTransfer->value,
+        ];
 
         $expired = Attachment::query()
-            ->where('created_at', '<', now()->subMonths($months))
+            ->where(function ($query) use ($attendanceMonths, $itemMonths, $itemKinds): void {
+                $query->where(function ($item) use ($itemKinds, $itemMonths): void {
+                    $item->whereIn('kind', $itemKinds)
+                        ->where('created_at', '<', now()->subMonths($itemMonths));
+                })->orWhere(function ($other) use ($itemKinds, $attendanceMonths): void {
+                    $other->whereNotIn('kind', $itemKinds)
+                        ->where('created_at', '<', now()->subMonths($attendanceMonths));
+                });
+            })
             ->get();
 
         $deleted = 0;
