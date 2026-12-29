@@ -61,21 +61,8 @@
 
 
                 <div class="mt-4 border-t border-coffee-200 pt-4 dark:border-gray-700">
-                    <p class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Atau unggah foto dari galeri</p>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <input id="selfie" name="selfie" type="file" accept="image/*" capture="user" required class="peer sr-only">
-                        <label for="selfie" class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-coffee-300 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 transition hover:bg-coffee-100 peer-focus-visible:ring-3 peer-focus-visible:ring-brand-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
-                            <svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M3 9.75A1.75 1.75 0 0 1 4.75 8h1.9l.9-1.6A1.75 1.75 0 0 1 9.08 5.5h5.84a1.75 1.75 0 0 1 1.53.9l.9 1.6h1.9A1.75 1.75 0 0 1 21 9.75v7.5A1.75 1.75 0 0 1 19.25 19H4.75A1.75 1.75 0 0 1 3 17.25v-7.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                                <path d="M15.25 13.25a3.25 3.25 0 1 1-6.5 0 3.25 3.25 0 0 1 6.5 0Z" stroke="currentColor" stroke-width="1.5" />
-                            </svg>
-                            Pilih foto
-                        </label>
-                        <span class="min-w-0 flex-1 truncate text-xs text-gray-600 dark:text-gray-400" data-file-name="selfie">Belum ada foto dipilih</span>
-                    </div>
-                    <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400">
-                        Atau unggah dari galeri; foto kamera dilampirkan otomatis sebagai selfie.
-                    </p>
+                    <x-ui.file-upload name="selfie" label="Atau unggah foto dari galeri" :required="true" capture="user"
+                    description="Foto kamera dilampirkan otomatis sebagai selfie. JPG/PNG/WEBP maks 8 MB." />
                 </div>
             </div>
 

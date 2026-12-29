@@ -82,18 +82,12 @@
                 @csrf @method('PUT')
                 <div class="space-y-4">
                     <h4 class="text-base font-medium text-gray-800 dark:text-white/90">Foto Profil</h4>
-                    <div class="flex items-center gap-4 sm:gap-6">
-                        <div class="relative">
-                            <x-ui.avatar :name="auth()->user()->name" :path="auth()->user()->avatar_path" size="size-20 sm:size-24" />
-                            <label for="profile-avatar-file-input" class="absolute right-0 bottom-0 flex size-8 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                                <svg class="size-4.5" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.673 3.419c-.236-.316-.607-.502-1.001-.502H8.328c-.394 0-.765.186-1.001.502l-.495.663c-.236.316-.607.502-1.001.502H3.542a1.25 1.25 0 0 0-1.25 1.25v8.541c0 .691.559 1.25 1.25 1.25h12.916c.691 0 1.25-.559 1.25-1.25V5.834c0-.691-.559-1.25-1.25-1.25h-2.289c-.394 0-.765-.186-1.001-.502l-.495-.663Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="9.793" r="3.333" stroke="currentColor" stroke-width="1.5"/></svg>
-                            </label>
-                            <input id="profile-avatar-file-input" name="avatar" type="file" accept="image/png,image/jpeg,image/webp" class="hidden">
-                        </div>
-                        <div class="flex flex-col gap-1 text-sm text-gray-600 dark:text-gray-400">
-                            <p>Unggah gambar berbentuk persegi (200×200 piksel).</p>
-                            <p>Format yang didukung: JPEG atau PNG.</p>
-                        </div>
+                    <div class="space-y-2">
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Unggah gambar berbentuk persegi (200×200 piksel). Format JPEG, PNG, atau WEBP.</p>
+                        <x-ui.file-upload name="avatar" label="Foto profil" accept="image/png,image/jpeg,image/webp"
+                            description="JPG, PNG, atau WEBP; maksimal 2 MB."
+                            :existing-url="auth()->user()->avatar_path ? \Illuminate\Support\Facades\Storage::url(auth()->user()->avatar_path) : null"
+                            existing-label="Foto profil saat ini" />
                     </div>
                 </div>
                 <div class="space-y-4">

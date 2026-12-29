@@ -3,6 +3,56 @@ import Alpine from 'alpinejs';
 import './attendance-camera.js';
 import './datepicker.js';
 
+// Pratinjau berkas dipakai semua form unggah: tampilkan gambar, ganti, atau hapus
+// sebelum dikirim. Tidak ada penyimpanan browser; URL objek dilepas setiap ganti.
+Alpine.data('filePicker', ({ multiple = false } = {}) => ({
+    multiple,
+    items: [],
+    pick() {
+        this.$refs.input?.click();
+    },
+    onChange(event) {
+        this.load(event.target.files);
+    },
+    sync() {
+        this.load(this.$refs.input?.files ?? []);
+    },
+    load(fileList) {
+        this.release();
+        this.items = Array.from(fileList ?? []).map((file) => ({
+            key: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`,
+            name: file.name,
+            size: this.formatSize(file.size),
+            url: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
+        }));
+    },
+    remove(index) {
+        const input = this.$refs.input;
+        const transfer = new DataTransfer();
+        Array.from(input?.files ?? []).forEach((file, i) => {
+            if (i !== index) transfer.items.add(file);
+        });
+        if (input) input.files = transfer.files;
+
+        const [removed] = this.items.splice(index, 1);
+        if (removed?.url) URL.revokeObjectURL(removed.url);
+    },
+    clearAll() {
+        if (this.$refs.input) this.$refs.input.value = '';
+        this.release();
+        this.items = [];
+    },
+    release() {
+        this.items.forEach((item) => item.url && URL.revokeObjectURL(item.url));
+    },
+    formatSize(bytes) {
+        if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(1)} MB`;
+        if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
+
+        return `${bytes} B`;
+    },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();
 

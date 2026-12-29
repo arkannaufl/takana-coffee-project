@@ -84,6 +84,8 @@ function setupCamera(panel) {
             const transfer = new DataTransfer();
             transfer.items.add(file);
             fileInput.files = transfer.files;
+            // Komponen pratinjau mendengarkan event ini agar foto kamera ikut tampil.
+            fileInput.dispatchEvent(new CustomEvent('file-picker:sync', { bubbles: true }));
             syncSubmit();
         });
     });
@@ -92,6 +94,7 @@ function setupCamera(panel) {
         dataUrl = '';
         preview.hidden = true;
         fileInput.value = '';
+        fileInput.dispatchEvent(new CustomEvent('file-picker:sync', { bubbles: true }));
         syncSubmit();
         startButton?.click();
     });

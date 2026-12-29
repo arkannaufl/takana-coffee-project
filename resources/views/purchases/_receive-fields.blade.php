@@ -29,20 +29,10 @@
 </div>
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-    <div>
-        <label for="foto_barang" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Foto barang</label>
-        <input id="foto_barang" name="foto_barang[]" type="file" accept="image/*" multiple
-               class="h-11 w-full rounded-lg border border-coffee-200 bg-coffee-50 px-3 py-2 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        <p class="mt-1 text-xs font-medium text-gray-700 dark:text-gray-300" data-file-name="foto_barang">Belum ada file dipilih</p>
-        <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Boleh lebih dari satu. JPG/PNG/WEBP, maks 8 MB per file.</p>
-    </div>
-    <div>
-        <label for="nota" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Nota</label>
-        <input id="nota" name="nota[]" type="file" accept="image/*" multiple
-               class="h-11 w-full rounded-lg border border-coffee-200 bg-coffee-50 px-3 py-2 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        <p class="mt-1 text-xs font-medium text-gray-700 dark:text-gray-300" data-file-name="nota">Belum ada file dipilih</p>
-        <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Minimal salah satu bukti wajib dilampirkan.</p>
-    </div>
+    <x-ui.file-upload name="foto_barang[]" label="Foto barang" :multiple="true"
+        description="Boleh lebih dari satu. JPG/PNG/WEBP, maks 8 MB per file." />
+    <x-ui.file-upload name="nota[]" label="Nota" :multiple="true"
+        description="Minimal salah satu bukti wajib dilampirkan." />
 </div>
 
 <p class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
