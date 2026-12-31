@@ -2,35 +2,60 @@
 ## Analisis Permintaan Klien & Perbandingan dengan Sistem Sekarang
 
 **Disusun untuk:** diskusi tim
-**Sumber:** chat WhatsApp klien (Fatih Hamam), 3 lembar gambar tangan blueprint, screenshot per role, dan penelusuran langsung Accurate Online (data usaha simulasi Takana Coffee)
-**Versi:** 31 Desember 2026 — v1
-**Status:** bahan diskusi — belum ada keputusan arsitektur
+**Sumber:** chat WhatsApp Fatih Hamam (dibaca ulang sampai pesan terbaru), 3 lembar gambar tangan blueprint, screenshot per role, penelusuran langsung Accurate Online (`takana`), dan pembacaan kode sistem kita
+**Versi:** v2 — 1 Januari 2027 (menggantikan v1; ada 2 koreksi, lihat §1.1)
+
 ---
 
 ## 1. Ringkasan untuk yang belum ikut baca
 
-Sistem kita sekarang adalah **pencatat operasional**: presensi, shift, stok, pengajuan pembelian, kas masuk/keluar satu sisi. Klien minta naik satu tingkat jadi **pembukuan ringan (ERP kecil)** — sistem yang bisa menjawab:
+Sistem kita sekarang adalah **pencatat operasional**: presensi, shift, stok, pengajuan pembelian, kas masuk/keluar satu sisi. Klien minta naik satu tingkat jadi **pembukuan ringan (ERP kecil)** — sistem yang bisa menjawab: berapa utang ke pemasok, berapa piutang dari pelanggan, berapa nilai persediaan, berapa laba bulan ini.
 
-- berapa utang saya ke pemasok,
-- berapa piutang saya dari pelanggan,
-- berapa nilai persediaan saya sekarang,
-- berapa laba bulan ini.
-
-Untuk menunjukkan bentuk yang dia mau, klien menunjuk **Accurate Online** sebagai contoh dan menggambar sendiri struktur menunya (3 lembar kertas). Jadi tiga sumber itu satu permintaan yang sama, dilihat dari tiga sudut:
+Tiga sumber itu bukan tiga permintaan berbeda, tapi satu permintaan dilihat dari tiga sudut:
 
 | Sumber | Isi | Fungsinya |
 | --- | --- | --- |
-| Chat WhatsApp | Arti istilah + aturan main | Menjelaskan **maksud** menu |
+| Chat WhatsApp | Arti istilah + aturan main + **jawaban klien atas pertanyaan kita** | Menjelaskan **maksud** menu |
 | 3 lembar kertas | Struktur menu per role + 5 alur | Menentukan **siapa boleh apa** dan **urutan dokumen** |
-| Accurate Online | Aplikasi nyata yang ditiru | Menentukan **bentuk teknis** (field, tombol Ambil, aturan jurnal) |
+| Accurate Online | Aplikasi yang ditiru ("coba cek accurate, disitu video penjelasannya") | Menentukan **bentuk teknis** (field, tombol Ambil, jurnal, hak akses) |
 
-**Kesimpulan singkat:** yang mahal bukan UI-nya, tapi keputusan apakah kita menambah lapisan akuntansi (double-entry) di atas data yang sudah ada, atau mengganti total. Semua modul lain bergantung ke keputusan itu.
+### 1.1 Koreksi terhadap versi sebelumnya
+
+Dua hal di v1 salah dan sudah diperbaiki di dokumen ini:
+
+1. **"Penerimaan barang tidak membuat kas keluar" — salah.** `PurchaseReceiptController::store` membuat **draft kas keluar otomatis** (kategori `Beli Barang`, kode `1.2`) sebesar Σ(qty diterima × harga), sumbernya pengajuan pembelian, status draft → masuk menu **Draft Kas**, dan baru dihitung di Arus Kas & Laba Rugi setelah dikonfirmasi. Yang tetap tidak ada: utang, nilai persediaan, dan pembayaran terpisah.
+2. **"Persetujuan di Accurate belum terverifikasi" — sekarang terverifikasi.** `Preferensi → Persetujuan` berisi **26 centang per jenis dokumen** (7 Penjualan, 6 Pembelian, 7 Persediaan, 6 Lainnya; daftar lengkap di §5.4).
+
+Koreksi lain yang bersifat penajaman: `Penyetuju Transaksi` **bukan menu** di Accurate (tidak ada di 10 menu modul), melainkan mekanisme Preferensi → Persetujuan + penunjukan penyetuju di dokumen; dan `Transfer Bank` di Accurate **tidak punya field biaya**.
 
 ---
 
-## 2. Transkrip blueprint (apa adanya)
+## 2. Kronologi chat & apa yang dibuktikan tiap pesan
 
-### 2.1 Lembar 1 — ADMIN
+Dibaca ulang dari pesan lama ke terbaru. Jam mengikuti tampilan WhatsApp.
+
+| Waktu | Isi | Bukti untuk |
+| --- | --- | --- |
+| (lama) | *"1. Kelompok akses, buat mengelompokkan ceklist2 akses jadi satu kelompok. Costum akses lah gamppangnya"*; *"2. Buku besar: akun perkiraan= itu buat bikin kode akuntansi, misal bikin kode 001 beban listrik, 002 beban gaji, 003 beban bahan baku, 101 bank mandiri, 102 bank BCA, dst. Pencatatan beban itu salah satu untuk mencatat pengeluaran, pencatatan gaji itu khusus buat catat gaji. Setelah dicatat baru di bayar di menu pembayaran di menu kas dan bank"* | Arti 4 menu Buku Besar + relasi beban → pembayaran |
+| (lama) | *"Transfer bank untuk transfer setiap dana dari satu akun keuangan ke akun lainnya."* lalu *"Update"* | Arti Transfer Bank; menandakan jawaban dijawab bertahap |
+| 00:38 | Kita kirim 3 kelompok pertanyaan: (1) Pengaturan → kelompok akses itu apa? (2) Buku Besar → akun perkiraan, pencatatan beban, pencatatan gaji? (3) Kas & Bank → pembayaran, penerimaan, transfer bank, rekonsiliasi + biaya selisih, faktur penerimaan itu apa? | Daftar resmi hal yang **belum** kita pahami |
+| 00:41 | Video call 46 menit | Klarifikasi lisan; tidak ada notulen tertulis → perlu dikonfirmasi ulang |
+| 05:45 | Forward jawaban #1, #2, dan Transfer Bank + *"Update"* | #1, #2 terjawab; #3 **hanya sebagian** |
+| 09:22–09:34 | *"tapi lo paham kann?"* → *"blom begitu paham tp tar gua tanyain lg ke elu"* → *"kalo ada yang mau di tanya langsung tanya aja kann"* → kita tanya: kelompok akses ngelompokin gimana & yang di-custom cuma staf? akun perkiraan kaitannya dengan aktivitas lain? | Menandai dua pertanyaan **masih menggantung** |
+| 09:57 | *"Siap kan"* | Janji menjawab |
+| 13:34 | Forward: *"1. Sebenarnya ini biar gampang aja nanti bila mau ganti flow kerja. Jadi lebih gampang modif alur kerja dan kasih jobdesk. 2. coba cek accurate. Disitu video penjelasannya."* | Menjawab **motivasi** (fleksibilitas alur & jobdesk), bukan detail teknis; rujukan resmi ke Accurate |
+| 22:22–22:23 | Kita: *"nah trs skrg plan kita tetep mau nunggu lu meet sama om lu atau lanjut aja?"* → *"coba lo cek yang ini kan"* | **Klien sebenarnya = om-nya Fatih**; Fatih penghubung; ada rencana pertemuan langsung yang belum terjadi |
+| Sabtu 11:37–11:38 | *"tolong mintain ke om lu semua file excel yang dibutuhin kaya buat keuangan, oprasional, ama purchasing"*; *"ui udah mau kelar, abis kelar baru gua lanjutin revisian kemaren"* | Kebutuhan **contoh format nyata** (Excel) dari 3 divisi |
+| Minggu | Kutipan permintaan Excel + *"Lo minta ke bagian operasional aja"* | Sumber file: **bagian operasional**, bukan om |
+| Hari ini 00:11–00:13 | Kita kirim `revisi-klien-diskusi.pdf` + *"noh tih coba baca baca dlu dah bener ga semua nya sebelum gua terapin"* + 2 video note | Dokumen v1 sudah dikirim ke Fatih untuk dicek |
+
+**Yang belum terjawab klien sampai sekarang:** arti **Penerimaan**, **Rekonsiliasi + Biaya Selisih**, dan **Faktur Penerimaan** (3 dari 5 menu Kas & Bank), cara **mengelompokkan** kelompok akses (siapa masuk grup mana, apakah khusus staf), dan **relasi akun perkiraan** dengan aktivitas lain.
+
+---
+
+## 3. Transkrip blueprint (apa adanya)
+
+### 3.1 Lembar 1 — ADMIN
 
 ```
 ADMIN
@@ -55,33 +80,22 @@ ADMIN
 4. Log Aktivitas
 ```
 
-Tiga hal yang perlu dibaca dari sini:
+Tiga hal yang perlu dibaca: (1) **"Cabang A" adalah wadah menu**, bukan filter; (2) **Buku Besar tempat input**, laporan menempel karena lahir dari jurnal; (3) **Pengaturan berisi 4 hal non-teknis** (pengguna+hak akses, kelompok akses, tambah cabang, penyetuju transaksi) — akses & approval dianggap inti.
 
-1. **"Cabang A" adalah wadah menu, bukan filter.** Klien membayangkan tiap cabang punya Buku Besar, Kas & Bank, Pembelian, dan Persediaan sendiri.
-2. **Buku Besar bukan laporan, tapi tempat input.** Akun perkiraan, pencatatan beban, pencatatan gaji, jurnal umum ada di situ; laporan (arus kas, laba rugi, utang) menempel karena semuanya lahir dari jurnal.
-3. **Pengaturan berisi empat hal non-teknis:** pengguna + hak akses, kelompok akses, tambah cabang, penyetuju transaksi. Akses & approval dia anggap fitur inti, bukan tambahan.
-
-### 2.2 Lembar 2 — 4 role
+### 3.2 Lembar 2 — 4 role
 
 | Role | Menu |
 | --- | --- |
 | **Manager Operasional** | Dashboard · Jadwal & Shift (jadwal, tukar shift, daftar jadwal) · Presensi (rekap) · Pengguna (tambah staff + leader) · Penilaian Staff |
 | **Manager Keuangan** — Cabang A | Buku Besar (a–f) · Kas & Bank (Pembayaran, Penerimaan, Transfer Bank, Rekonsiliasi, Biaya Selisih, Faktur Penerimaan) · Pembelian (Faktur pembelian, Pembayaran pembelian) · Dashboard |
 | **Manager Purchasing** — Cabang A | Pembelian (Pesanan Pembelian, Penerimaan Barang) · Persediaan (permintaan, pemindahan, SO, hasil SO, barang/bahan, kategori & satuan, stok minimum) · Dashboard |
-| **Staff Operasional** | Shift & Presensi (presensi, jadwal, tukar shift) · Faktur Penerimaan · Penerimaan Barang · Persediaan (permintaan, pemindahan, SO, list barang) · SOP · Resep |
+| **Staff Operasional** | Shift & Presensi · Faktur Penerimaan · Penerimaan Barang · Persediaan (permintaan, pemindahan, SO, list barang) · SOP · Resep |
 
-Yang perlu dibaca:
+Yang perlu dibaca: pembagian tugas tegas (purchasing bikin PO + terima barang; keuangan bikin faktur + bayar; staf mengajukan & menerima); **satu transaksi disentuh dua role** → butuh status dokumen & jejak; ada jenjang **leader**; dan tiga manager di kertas **setara** dengan `manager` + `division` kita.
 
-1. **Pembagian tugas tegas:** purchasing bikin PO dan terima barang; keuangan bikin faktur dan bayar; staf mengajukan permintaan dan menerima barang di outlet.
-2. **Satu transaksi disentuh dua role** → butuh status dokumen dan jejak siapa melakukan apa. Inilah alasan Accurate punya tombol **Ambil** (dokumen lanjutan menarik dokumen sebelumnya, bukan input ulang).
-3. **"leader"** muncul di lembar ini (manager menambah staff + leader) → ada jenjang di dalam staf yang belum ada di sistem kita.
-4. Dibanding kita: kita punya `manager` + `division` (operasional/keuangan/purchasing). Fungsinya mirip dengan tiga manager di kertas, tapi tidak tampil sebagai role terpisah.
-
-### 2.3 Lembar 3 — 5 alur transaksi
+### 3.3 Lembar 3 — 5 alur
 
 ```
-Judul: Transaksi Arus Kas dan Laba Rugi (Beban dan project)
-
 ① Melalui pengajuan permintaan     [Staff, M.Purchasing, Keuangan]
    Permintaan Barang → Pesanan Pembelian → Penerimaan Barang
                                           Faktur Pembelian → Pembayaran Pembelian
@@ -100,195 +114,190 @@ Judul: Transaksi Arus Kas dan Laba Rugi (Beban dan project)
    Faktur Penjualan → Penerimaan → Transfer Bank
 ```
 
-Cara membacanya:
-
-- **Tiap panah = dokumen baru yang mengambil data dokumen sebelumnya.**
-- **Dua jalur pembelian (① dan ②) sengaja dipisah:** ada pengajuan (perlu persetujuan) vs beli langsung dari faktur (belanja mendesak).
-- **③ dan ④ membedakan "beban" dan "jurnal umum":** beban/gaji dicatat dulu (jadi utang) lalu dibayar; kalau transaksinya cuma perpindahan uang tanpa dokumen beban, pakai jurnal umum.
-- **⑤ alur uang masuk:** faktur penjualan (piutang) → penerimaan (piutang lunas) → transfer bank kalau uangnya dipindah rekening.
+Tiap panah = dokumen baru yang mengambil dokumen sebelumnya (di Accurate: tombol `Ambil`). ③ membedakan **beban** (diakui dulu, jadi utang) dari ④ **jurnal umum** (hanya arus kas).
 
 ---
 
-## 3. Apa yang klien katakan di chat (poin yang mengikat)
+## 4. Kosakata klien → arti, dengan bukti
 
-- **Kelompok akses:** *"buat mengelompokkan ceklist2 akses jadi satu kelompok. Custom akses lah gampangnya."*
-- **Akun perkiraan:** *"itu buat bikin kode akuntansi, misal bikin kode 001 beban listrik, 002 beban gaji, 003 beban bahan baku, 101 bank mandiri, 102 bank BCA, dst."*
-- **Alur beban:** *"Pencatatan beban itu salah satu untuk mencatat pengeluaran, pencatatan gaji itu khusus buat catat gaji. Setelah dicatat baru di bayar di menu pembayaran di menu kas dan bank."*
-- **Transfer bank:** *"untuk transfer setiap dana dari satu akun keuangan ke akun lainnya."*
-- **Faktur pembelian:** *"pencatatan, keduanya tercatat sebagai hutang. Jika sudah dibayar, hutangnya lunas dan dicatat sebagai pengeluaran."*
-- **Faktur pemasukan:** *"tercatat sebagai piutang atau (-utang). Jika sudah diterima, maka piutangnya sudah lunas dan dicatat sebagai pemasukan."*
-- **Penerimaan barang:** *"Setiap ada penerimaan barang maka ada 2 kemungkinan. Bisa merubah stok … atau tidak merubah stok."*
-- **Jurnal umum:** *"digunakan untuk membeli/membayar sesuatu yang hanya dicatat di arus kas."*
-- **Alasan fleksibilitas:** *"biar gampang aja nanti bila mau ganti flow kerja. Jadi lebih gampang modif alur kerja dan kasih jobdesk."*
-- **Rujukan:** *"coba cek accurate. Di situ video penjelasannya."*
-
----
-
-## 4. Kosakata klien → arti sebenarnya
-
-| Istilah di kertas/chat | Arti |
-| --- | --- |
-| **Akun perkiraan** | Daftar kode akuntansi (COA). Tiap akun punya tipe: kas & bank, piutang, persediaan, aset tetap, utang, modal, pendapatan, beban, dst. |
-| **Pencatatan beban** | Mengakui beban **tanpa langsung membayar**: beban naik, lawannya utang beban. Uang keluar belakangan |
-| **Pencatatan gaji** | Sama, khusus gaji: pendapatan bruto, potongan, gaji dibayarkan; dibayar lewat Kas & Bank |
-| **Jurnal umum** | Input manual debit/kredit untuk transaksi yang hanya menyentuh arus kas |
-| **Pembayaran** | Uang keluar dari kas/bank; bisa mengambil beban/gaji/faktur yang belum dibayar |
-| **Penerimaan** | Uang masuk; bisa penerimaan non-penjualan atau pelunasan piutang |
-| **Transfer bank** | Pindah dana antar akun kas/bank (mis. kasir → rekening BCA), bisa ada biaya transfer |
-| **Rekonsiliasi + biaya selisih** | Bandingkan mutasi rekening koran dengan catatan kita; selisih (mis. biaya admin bank) dibukukan ke akun biaya selisih |
-| **Faktur pembelian** | Tagihan pemasok → jadi **hutang**; lunas saat dibayar → jadi pengeluaran |
-| **Faktur penerimaan** | Klien pakai untuk uang masuk dari penjualan (Accurate: Faktur Penjualan + Penerimaan Penjualan) → **piutang** lalu lunas. Istilah masih ambigu, perlu dikonfirmasi |
-| **Pesanan pembelian (PO)** | Pesanan ke pemasok. Belum ada uang, belum ada barang |
-| **Penerimaan barang** | Barang datang; menentukan stok atau tidak tergantung jenis barang |
-| **SO (stock opname)** | Hitung fisik. Di Accurate ada dua dokumen: Perintah Stok Opname dan Hasil Stok Opname |
-| **Kelompok akses** | Bundel hak akses (checklist) yang bisa dipakai banyak pengguna |
-| **Penyetuju transaksi** | Orang yang harus menyetujui dokumen tertentu sebelum berlaku |
-| **Barang stok minimum** | Daftar barang di bawah batas stok → dasar pengajuan pembelian |
+| Istilah | Arti | Status bukti |
+| --- | --- | --- |
+| **Akun perkiraan** | COA / kode akuntansi; tiap akun bertipe (kas & bank, piutang, persediaan, utang, modal, pendapatan, beban, …) | Chat + form `Akun Perkiraan` (field Tipe Akun, Sub Akun, Kode Perkiraan, Nama, Catatan, Informasi Bank) |
+| **Pencatatan beban** | Beban diakui, lawannya utang beban; bayar belakangan | Chat + form punya toggle **Hutang Beban** (`expensePayable`) |
+| **Pencatatan gaji** | Beban gaji: bruto, potongan pajak, gaji dibayarkan | Form: Tipe Pembayaran Bulanan/Non Bulanan, Bulan, Tahun, Jatuh Tempo, rincian karyawan |
+| **Jurnal umum** | Input debit/kredit manual untuk transaksi yang hanya menyentuh arus kas | Form: `transDate`, `typeAutoNumber`, Rincian Jurnal (Kode, Nama Perkiraan, Debit, Kredit), Total Debit vs Total Credit |
+| **Pembayaran / Penerimaan** | Uang keluar / masuk kas-bank, bisa menarik dokumen lain | Form: `bank`, `transDate`, `typeAutoNumber`, Rincian (Akun, Nama Akun, Nilai) |
+| **Transfer bank** | Pindah dana antar akun kas/bank | Form terverifikasi: `fromBank`, `fromBankAmount`, `toBank`, `transDate`, `typeAutoNumber` — **tidak ada field biaya** |
+| **Rekonsiliasi bank** | Cocokkan mutasi rekening koran vs jurnal | Halaman: `bank`, `startDate`, `endDate`, panel **REKENING BANK** vs **JURNAL ACCURATE**, tombol Refresh |
+| **"Biaya selisih"** | Selisih rekonsiliasi (mis. biaya admin bank) dibukukan ke akun biaya | **Tidak ditemukan di Accurate** sebagai field/menu → tambahan klien; implementasinya = jurnal/penyesuaian |
+| **Faktur pembelian** | Tagihan pemasok → utang; lunas saat dibayar | Form: Pemasok, Tanggal, No Form, `Ambil Proses`, rincian barang |
+| **Faktur penerimaan** | Diduga uang masuk dari penjualan (piutang → lunas) | **Belum pasti.** Accurate tidak punya menu ini di Kas & Bank; yang ada `Faktur Penjualan` + `Penerimaan Penjualan` (di modul Penjualan). Klien juga belum menjawab saat ditanya |
+| **Pesanan pembelian** | Pesanan ke pemasok; belum ada uang/barang | Form: Pemasok, Tanggal, Nomor, `Ambil Proses`, Harga/Diskon/Total, Sub Total, Diskon %, Total |
+| **Penerimaan barang** | Barang datang; ubah stok atau tidak tergantung **jenis barang** | Form tidak punya saklar stok; `Barang & Jasa` punya **Jenis Barang: Persediaan / Non Persediaan / Jasa / Grup** |
+| **SO** | Stok opname: Perintah + Hasil | Menu `Perintah Stok Opname`, `Hasil Stok Opname` (field: Tanggal Opname, Perintah Opname, No. Opname) |
+| **Kelompok akses** | Bundel checklist hak akses | `Pengaturan → Akses Grup`: tab Umum + tab Hak Akses (matriks modul × Aktif/Buat/Ubah/Hapus/Lihat, Akses Menu, Salin Hak) |
+| **Penyetuju transaksi** | Penunjukan siapa yang menyetujui dokumen | Bukan menu; mekanismenya `Preferensi → Persetujuan` (centang per dokumen) + penyetuju di dokumen |
+| **Barang stok minimum** | Barang di bawah batas → dasar pengajuan | Menu `Barang Stok Minimum` ada di modul Persediaan |
 
 ---
 
-## 5. Kenapa "cek aja di Accurate": kertasnya salinan menu Accurate
+## 5. Mekanik Accurate (terverifikasi dari aplikasi)
 
-| Kertas | Accurate (terverifikasi langsung) |
-| --- | --- |
-| Akun Perkiraan · Pencatatan Beban · Pencatatan Gaji · Jurnal Umum | `Buku Besar →` menu dengan nama sama |
-| Pembayaran · Penerimaan · Transfer Bank · Rekonsiliasi · Faktur Penerimaan | `Kas & Bank →` Pembayaran, Penerimaan, Transfer Bank, Rekonsiliasi Bank, Penerimaan Penjualan |
-| Pesanan Pembelian · Penerimaan Barang · Faktur Pembelian · Pembayaran Pembelian | `Pembelian →` sama persis |
-| Permintaan Barang · Pemindahan · Penyesuaian · Hasil SO · Barang & Jasa · Satuan · Stok Minimum | `Persediaan →` sama persis |
-| Kelompok Akses · Pengguna + Hak Akses · Penyetuju Transaksi | `Pengaturan → Akses Grup`, `Pengguna`, `Preferensi → Persetujuan` |
+### 5.1 Menu (10 modul, diklik satu per satu)
 
-Kalau ada istilah yang tidak jelas, jawabannya bukan tafsiran kita — ada di Accurate. Karena itu gua buatkan data usaha simulasi (lihat bagian 6).
+Pengaturan · Perusahaan/Preferensi · Buku Besar · Kas & Bank · Penjualan · Pembelian · Persediaan · Aset Tetap · Pajak · Laporan.
+
+Kas & Bank: Pembayaran, Penerimaan, Transfer Bank, SmartLink e-Banking, Rekening Koran, Histori Bank, Rekonsiliasi Bank, SmartLink Virtual Account, SmartLink e-Payment.
+Penjualan: Penawaran, Pesanan, Pengiriman Pesanan, Uang Muka, Penerimaan Penjualan, Retur, Kategori Pelanggan, Kategori Penjualan, Penyesuaian Harga/Diskon, Komisi Penjual, Target Penjualan, SmartLink e-Commerce.
+
+### 5.2 Dokumen berantai
+
+Pembelian: Pesanan Pembelian → Penerimaan Barang → Faktur Pembelian → Pembayaran Pembelian (tombol `Ambil`, `Ambil Proses`, `Ambil Faktur`).
+Penjualan: Faktur Penjualan → Penerimaan Penjualan.
+Hasil: **catat ≠ bayar**; satu pembayaran bisa melunasi beberapa faktur (tabel No. Faktur, Tgl Faktur, Total Faktur, Terutang, Bayar, Diskon).
+
+### 5.3 Jurnal otomatis
+
+Semua dokumen menulis jurnal; Jurnal Umum validasi Total Debit = Total Credit. Tidak ada transaksi tanpa dua sisi.
+
+### 5.4 Persetujuan per jenis dokumen (terverifikasi, 26 dokumen)
+
+`Preferensi → Persetujuan`, empat tab:
+
+- **Penjualan (7):** Penawaran Penjualan, Pesanan Penjualan, Pengiriman Pesanan, Faktur Penjualan, Penerimaan Penjualan, Retur Penjualan, Penyesuaian Harga/Diskon (`approvalSalesQuotation`, `approvalSalesOrder`, `approvalDeliveryOrder`, `approvalSalesInvoice`, `approvalSalesReceipt`, `approvalSalesReturn`, `approvalSellingPrice`)
+- **Pembelian (6):** Pesanan Pembelian, Penerimaan Barang, Faktur Pembelian, Pembayaran Pembelian, Retur Pembelian, Harga Pemasok (`approvalPurchaseOrder`, `approvalReceiveItem`, `approvalPurchaseInvoice`, `approvalPurchasePayment`, `approvalPurchaseReturn`, `approvalVendorPrice`)
+- **Persediaan (7):** Permintaan Barang, Penyesuaian Persediaan, Pemindahan Barang, Pekerjaan Pesanan, Penambahan Bahan Baku, Penyelesaian Pesanan, Hasil Stok Opname
+- **Lainnya (6):** Pembayaran, Penerimaan, Transfer Bank, Pencatatan Beban, Pencatatan Gaji, Pindah Aset
+
+Tidak ada ambang nominal di daftar ini — persetujuan bersifat **per jenis dokumen**, bukan per nilai.
+
+### 5.5 Hak akses
+
+`Pengaturan → Akses Grup`: tab Umum (nama grup, Pembatasan Akses: ikut preferensi / terbatas waktu, daftar pengguna) + tab Hak Akses (modul × 5 aksi, Akses Menu per menu, Akses Lainnya, Salin Hak). Pengguna: No HP/Email, Jenis Akses **Operator / Administrator**.
+
+### 5.6 Data usaha simulasi
+
+`Takana Coffee` (alias `takana`), RETAILER, Food & Drink, 11–50 karyawan, mulai 01/12/2026, HPP rata-rata, COA otomatis, trial s/d 31 Januari 2027, versi `v1.0.1#5300-3221305`.
 
 ---
 
-## 6. Mekanik Accurate (hasil penelusuran langsung)
+## 6. Contoh konkret: beli bahan Rp 1.000.000, dibayar 2 minggu kemudian
 
-Data usaha simulasi yang dibuat: **Takana Coffee** (alias `takana`), RETAILER, Food & Drink, 11–50 karyawan, mulai data 01/12/2026, HPP rata-rata, COA otomatis, trial s/d 31 Januari 2027.
+**Accurate**
 
-Temuan yang mengikat desain:
-
-1. **Semua transaksi berujung ke jurnal double-entry.** Jurnal Umum punya Total Debit vs Total Credit dan tidak bisa disimpan bila tidak balance.
-2. **Dokumen berantai lewat tombol Ambil** (`Ambil`, `Ambil Proses`, `Ambil Faktur`):
-   - Pembelian: Pesanan Pembelian → Penerimaan Barang → Faktur Pembelian → Pembayaran Pembelian.
-   - Penjualan: Faktur Penjualan → Penerimaan Penjualan.
-3. **Catat ≠ bayar.** Pencatatan Beban punya toggle **Hutang Beban**; uang keluar terjadi di Kas & Bank → Pembayaran yang menarik beban/gaji belum dibayar.
-4. **Kas & Bank empat pintu:** Pembayaran, Penerimaan, Transfer Bank (Dari Kas/Bank → Nilai Transfer → Ke Kas/Bank), Rekonsiliasi Bank (pilih bank + rentang tanggal → kolom REKENING BANK vs JURNAL ACCURATE → Refresh). Tipe kas/bank: Bank, Deposito Bank, Kas & Bank, Kas Kecil, Nomor Bukti Kas/Bank, Setara Kas.
-5. **Stok ditentukan jenis barang, bukan dokumen.** `Barang & Jasa → Jenis Barang`: Persediaan / Non Persediaan / Jasa / Grup. Penerimaan Barang tidak punya saklar stok. Ini jawaban langsung untuk pertanyaan klien.
-6. **Persetujuan per jenis dokumen.** `Preferensi → Persetujuan` berisi centang per dokumen (Penawaran/Pesanan/Pengiriman/Faktur/Penerimaan/Retur Penjualan, dst.) dalam tab Penjualan, Pembelian, Persediaan, Lainnya. Ada juga menu Penyetuju Transaksi.
-7. **Hak akses = matriks.** `Pengaturan → Akses Grup`: tab Umum (nama grup, Pembatasan Akses: ikut preferensi / terbatas waktu, daftar pengguna) dan tab Hak Akses: modul (Perusahaan, Buku Besar, Kas/Bank, Penjualan, Pembelian, Persediaan, Aset Tetap, Target, Kalender, Widget, Laporan) × 5 kolom (**Aktif, Buat, Ubah, Hapus, Lihat**), plus Akses Menu per menu, Akses Lainnya, dan Salin Hak.
-8. **Pembelian punya 4 dokumen, bukan 1.** Pembayaran Pembelian punya tabel faktur (No. Faktur, Tgl Faktur, Total Faktur, Terutang, Bayar, Diskon) → satu pembayaran bisa melunasi beberapa faktur.
-
----
-
-## 7. Contoh konkret (paling cepat untuk memahami)
-
-### 7.1 Beli bahan Rp 1.000.000, dibayar 2 minggu kemudian
-
-**Accurate:**
-
-| Langkah | Dokumen | Jurnal yang terbentuk |
+| Langkah | Dokumen | Jurnal |
 | --- | --- | --- |
 | 1 | Pesanan Pembelian | tidak ada |
 | 2 | Penerimaan Barang | Dr Persediaan / Cr Barang diterima belum ditagih |
 | 3 | Faktur Pembelian | Dr Barang diterima belum ditagih / Cr **Hutang Usaha** |
 | 4 | Pembayaran Pembelian | Dr Hutang Usaha / Cr **Bank** |
 
-Hasil: persediaan +1.000.000, utang sempat +1.000.000 lalu nol, laba tidak terpengaruh (beli bahan bukan beban sampai bahan terpakai).
+**Sistem kita sekarang**
 
-**Sistem kita sekarang:**
-
-| Langkah | Yang tercatat |
+| Langkah | Yang terjadi |
 | --- | --- |
-| 1 | `purchase_requests` (qty, harga, status) → disetujui |
-| 2 | `purchases.receive` → `branch_item_stocks` + `stock_movements` naik |
-| 3–4 | tidak ada utang, tidak ada jurnal, tidak ada kas keluar (kecuali dicatat manual di `cash_transactions`) |
+| 1 | `purchase_requests` dibuat staf, status `menunggu` |
+| 2 | `purchases.decide`: ≤ Rp 1jt diputuskan manager purchasing, ≥ Rp 1jt harus admin |
+| 3 | `purchases.receive`: stok bertambah (`stock_movements` tipe Penerimaan) **dan** dibuat **draft kas keluar** kategori `Beli Barang` (kode `1.2`) sebesar qty × harga, `source` = pengajuan, status `draft` |
+| 4 | Draft itu muncul di **Draft Kas**; setelah dikonfirmasi jadi `final` dan masuk Arus Kas & Laba Rugi |
+| — | Tidak ada PO, tidak ada faktur, tidak ada utang, tidak ada nilai persediaan (hanya qty + harga), tidak ada pembayaran terpisah |
 
-Akibat: utang tidak bisa dijawab, nilai persediaan dalam rupiah tidak terlacak (hanya qty), laba dihitung dari kategori kas.
+**Konsekuensi:** biaya sudah "keluar" saat barang diterima (bukan saat dibayar), utang tidak pernah tercatat, dan persediaan tidak punya nilai rupiah. Laba = kas masuk − kas keluar, bukan pendapatan − beban.
 
-### 7.2 Gaji Rp 5.000.000
-
-- Accurate: Pencatatan Gaji → Dr Beban Gaji / Cr Hutang Gaji; lalu Pembayaran → Dr Hutang Gaji / Cr Bank.
-- Kita: belum ada modul gaji. Paling jauh satu baris `cash_transactions` keluar kategori "Gaji".
-
-### 7.3 Jual kopi Rp 100.000 tunai
-
-- Accurate: Faktur Penjualan → Dr Piutang / Cr Pendapatan; Penerimaan Penjualan → Dr Bank / Cr Piutang.
-- Kita: belum ada penjualan sama sekali, jadi laba rugi kita sebenarnya "kas masuk vs kas keluar", bukan laba.
+Gaji dan penjualan: **belum ada modulnya**; paling jauh satu baris kas keluar (gaji) atau tidak tercatat sama sekali (penjualan).
 
 ---
 
-## 8. Sistem kita sekarang — apa adanya
+## 7. Sistem kita sekarang (terverifikasi dari kode)
 
-**Menu** (`config/menu.php`): Dashboard · Master Data (Cabang, Pengguna, Barang) · Operasional (Jadwal Shift, Jadwal Staf, Persetujuan Tukar Shift, Presensi, Cuti & Izin, Persetujuan Cuti, Rekap Cuti & Presensi, Transaksi Kas, Draft Kas, Arus Kas, Akun Kas, Kategori Pengeluaran, Laba Rugi, Audit 12 Bulan, Stok Cabang, Pergerakan Stok, Pengajuan Pembelian, Transfer Stok, Penilaian Karyawan, SOP & Resep, Log Aktivitas) · Menu Staf · Company Profile · Pengaturan Sistem.
+**Skema inti**
 
-**Tabel utama:** `users` (role admin/manager/staf/admin_compro + division), `branches`, `items`, `branch_item_stocks`, `stock_movements`, `stock_usages`, `stock_transfers`, `purchase_requests` + `purchase_decisions`, `cash_accounts`, `expense_categories`, `cash_transactions`, `shifts`, `shift_schedules`, `shift_swap_requests`, `attendances`, `leave_requests`, `leave_balances`, `employee_evaluations`, `sop_documents`, `activity_logs`, `settings`.
+- `cash_transactions`: `date`, `type` (masuk/keluar), `cash_account_id`, `expense_category_id` (nullable), `amount`, `status` (draft/final), `nullableMorphs('source')`, `created_by`, `confirmed_by`, `confirmed_at`, `note` → **single-entry**.
+- `cash_accounts`: `name`, `type` (bank/cash), `opening_balance`, `opening_date`, `is_active`.
+- `expense_categories`: `code` unik, `name`, `is_system`, `is_active` (contoh sistem: `1.2 Beli Barang`).
+- `items`: `name`, `unit`, `package_qty`, `package_price`, `unit_price`, `min_stock`, `is_active` — **tanpa** SKU/barcode/jenis barang/kategori.
+- `purchase_requests` + `purchase_decisions` + item (`qty_requested`, `qty_approved`, `qty_received`, `unit_price`, `subtotal`), status `menunggu / disetujui_sebagian / disetujui / ditolak / diterima / dibatalkan`.
+- `stock_transfers` + item; `stock_usages`; `stock_movements` (punya `source`).
+- `users`: `role` = `admin | manager | staf | admin_compro`, `division` = `operasional | keuangan | purchasing`.
 
-**Enam keterbatasan inti:**
+**Perilaku penting**
 
-1. **Kas single-entry.** `cash_transactions` = satu akun + kategori + nominal; tidak ada sisi lawan.
-2. **Tanpa COA.** Hanya `cash_accounts` dan `expense_categories`; tidak ada kode akun dan tipe akun standar.
-3. **Tanpa hutang/piutang.** Tidak ada faktur penjualan/pembelian → tidak ada terutang, jatuh tempo, laporan utang.
-4. **Persediaan tanpa nilai.** Hanya qty per cabang + `unit_price` di master; tidak ada nilai persediaan/HPP.
-5. **Approval berbasis nominal.** `approval_threshold` (default Rp 1.000.000) di `PurchaseDecisionPolicy` dan `StockTransferPolicy`; bukan per jenis dokumen.
-6. **Role tetap 4.** Tidak ada kelompok akses custom, matriks 5 aksi, atau jenjang leader.
+- **Laba Rugi** (`ProfitLossQuery`): hanya transaksi `final`; `masuk` dianggap pendapatan, `keluar` dianggap beban; dikelompokkan per tanggal/bulan dan opsional per akun kas.
+- **Arus Kas** (`CashFlowQuery`): mutasi per akun + saldo berjalan, saldo awal dari `opening_balance`.
+- **Penerimaan barang** (`PurchaseReceiptController`): stok masuk + draft kas keluar (lihat §6); status jadi `diterima`; selisih qty dicatat di Log Aktivitas.
+- **Transfer stok** (`StockTransferController::receive`): hanya `stock_movements` keluar/masuk, **tanpa** kas.
+- **Approval** (`PurchaseDecisionPolicy`, `StockTransferPolicy`): `setting('approval_threshold', 1000000)`; di bawah ambang → `manager` divisi `purchasing`; di atas/sama → `admin`. Tidak per jenis dokumen.
+- **Menu** (`config/menu.php`): Dashboard · Master Data (Cabang, Pengguna, Barang) · Operasional (Jadwal Shift, Jadwal Staf, Persetujuan Tukar Shift, Presensi, Cuti & Izin, Persetujuan Cuti, Rekap Cuti & Presensi, Transaksi Kas, Draft Kas, Arus Kas, Akun Kas, Kategori Pengeluaran, Laba Rugi, Audit 12 Bulan, Stok Cabang, Pergerakan Stok, Pengajuan Pembelian, Transfer Stok, Penilaian Karyawan, SOP & Resep, Log Aktivitas) · Menu Staf · Company Profile · Pengaturan Sistem.
+- **Setting aktif** (10 kunci): `cuti_quota_days`, `checkin_late_limit_minutes`, `checkout_reason_grace_minutes`, `checkout_max_days`, `attendance_radius_default`, `photo_retention_months`, `item_photo_retention_months`, `approval_threshold`, `evaluation_criteria`, `izin_with_attachment_exempts_quota`.
 
 ---
 
-## 9. Gap per modul
+## 8. Gap per modul
 
 | Modul di kertas | Status kita | Yang perlu dibangun |
 | --- | --- | --- |
 | Dashboard | Ada per role | Ringkasan utang/piutang/kas setelah jurnal ada |
-| Pengguna + Hak Akses | Ada (role + policy) | Permission granular / kelompok akses |
+| Pengguna + Hak Akses | Role statis + policy | Permission granular / kelompok akses |
 | Kelompok Akses | **Tidak ada** | Tabel grup + matriks modul × 5 aksi + salin hak |
-| Tambah Cabang | Ada Master Cabang | Putuskan: cabang = entitas buku atau filter data |
-| Penyetuju Transaksi | Sebagian (ambang nominal) | Setting per dokumen + daftar penyetuju |
-| Shift & Presensi | **Ada, sudah matang** | Jenjang leader (kalau perlu) |
+| Tambah Cabang | Ada Master Cabang | Putuskan: cabang = entitas buku atau filter |
+| Penyetuju Transaksi | Ambang nominal | Setting per jenis dokumen + penunjukan penyetuju |
+| Shift & Presensi | **Ada, matang** | Jenjang leader (kalau perlu) |
 | Buku Besar (a–f) | **Tidak ada** | COA + jurnal + pencatatan beban/gaji + laporan dari jurnal |
-| Kas & Bank (a–e) | Sebagian (kas masuk/keluar) | Pembayaran/penerimaan berbasis dokumen, transfer antar akun, rekonsiliasi, faktur penerimaan |
-| Pembelian (a–d) | Sebagian (pengajuan + terima) | PO, faktur (hutang), pembayaran pembelian |
-| Persediaan (a–g) | Sebagian (transfer stok, pemakaian, barang) | Permintaan barang formal, SO (perintah+hasil), kategori/satuan terstruktur, stok minimum |
+| Kas & Bank (a–e) | Kas masuk/keluar + draft | Pembayaran/penerimaan berbasis dokumen, transfer antar akun, rekonsiliasi, penerimaan penjualan |
+| Pembelian (a–d) | Pengajuan → keputusan → terima | PO, faktur (utang), pembayaran pembelian |
+| Persediaan (a–g) | Transfer, pemakaian, stok | Permintaan barang formal, SO, kategori & satuan, jenis barang, stok minimum |
 | Penjualan (alur ⑤) | **Tidak ada** | Faktur penjualan + penerimaan (piutang) |
-| SOP & Resep | Ada (dokumen) | Resep sebagai dokumen; kalau resep = komposisi bahan, itu modul baru |
+| SOP & Resep | Ada (dokumen) | Resep sebagai komposisi bahan = modul baru (kalau diminta) |
 | Log Aktivitas | Ada | Perluas ke dokumen baru |
 
 ---
 
-## 10. Tiga level perubahan
+## 9. Tiga level perubahan
 
-- **Level A — tambah dokumen, tanpa ubah inti.** Permintaan barang formal, PO, penerimaan dari PO, SO, kategori/satuan, stok minimum. Tidak butuh akuntansi.
-- **Level B — lapisan akuntansi.** COA + jurnal + dokumen sumber yang menulis jurnal otomatis. Paling menentukan; sumber laporan berubah.
-- **Level C — model akses & approval.** Kelompok akses + persetujuan per dokumen + jenjang penyetuju. Tidak menyentuh data transaksi, tapi menyentuh hampir semua halaman.
+- **Level A — tambah dokumen, tanpa akuntansi.** Permintaan barang, PO, penerimaan dari PO, SO, kategori/satuan/jenis barang, stok minimum.
+- **Level B — lapisan akuntansi.** COA + jurnal + dokumen sumber yang menulis jurnal otomatis. Paling menentukan; sumber semua laporan berubah.
+- **Level C — akses & approval.** Kelompok akses + persetujuan per dokumen + penunjuk penyetuju.
 
-Urutan yang disarankan: **B dulu**, lalu **A**, lalu **C**, karena A dan C menumpang di atas dokumen yang dihasilkan B.
+Urutan disarankan: **B → A → C**, karena A dan C menumpang di atas dokumen yang dihasilkan B.
 
 ---
 
-## 11. Keputusan yang perlu didiskusikan
+## 10. Keputusan yang perlu didiskusikan
 
 | # | Pertanyaan | Opsi | Rekomendasi |
 | --- | --- | --- | --- |
-| 1 | Double-entry ditempel atau diganti total? | (a) tambah `accounts` + `journal_entries` + `journal_lines`, `cash_transactions` jadi dokumen sumber yang menulis jurnal otomatis; (b) ganti total ke jurnal, tulis ulang semua laporan | **(a)** — laporan lama tetap jalan, migrasi bertahap |
-| 2 | Cabang = entitas buku atau filter data? | (a) satu COA, akun kas/bank per cabang dengan kode berbeda (101-BCA-Pusat, 102-BCA-Cabang A); (b) tiap cabang buku terpisah | **(a)** — sesuai struktur kita sekarang |
-| 3 | COA otomatis atau manual? | (a) generate bagan standar seperti Accurate lalu bisa diedit; (b) klien menentukan sendiri | (a), dengan hasil bisa diedit |
-| 4 | Penjualan masuk lingkup sekarang atau nanti? | ya / nanti | Perlu klarifikasi — kertas menaruh "Faktur Penerimaan" di staff dan alur ⑤, jadi tampaknya perlu |
-| 5 | Approval model | (a) per jenis dokumen seperti Accurate; (b) tetap ambang nominal + penyetuju per cabang | (a) + opsi ambang nominal |
-| 6 | Pajak (PPN) dan PPh 21 | masuk / tidak | Klarifikasi — memengaruhi desain faktur dan gaji |
+| 1 | Double-entry ditempel atau diganti total? | (a) tambah `accounts` + `journal_entries` + `journal_lines`; `cash_transactions` jadi dokumen sumber yang menulis jurnal; (b) ganti total ke jurnal, tulis ulang laporan | **(a)** — laporan lama tetap jalan, migrasi bertahap |
+| 2 | Cabang = entitas buku atau filter? | (a) satu COA, akun kas/bank per cabang berkode (101-BCA-Pusat, 102-BCA-Cabang A); (b) buku terpisah per cabang | **(a)** |
+| 3 | COA otomatis atau manual? | (a) generate bagan standar lalu bisa diedit; (b) klien menentukan sendiri | (a) |
+| 4 | Penjualan masuk lingkup sekarang? | ya / nanti | Perlu klarifikasi; kertas menaruh "Faktur Penerimaan" di staf dan alur ⑤ |
+| 5 | Approval model | (a) per jenis dokumen seperti Accurate (26 jenis); (b) ambang nominal (kondisi sekarang); (c) keduanya | (a) + opsi ambang |
+| 6 | Pajak PPN & PPh 21 | masuk / tidak | Klarifikasi |
 
-### Pertanyaan tambahan untuk klien
+### Pertanyaan yang masih menggantung ke klien
 
-1. "Faktur Penerimaan" itu maksudnya Penerimaan Penjualan (uang masuk dari pelanggan) atau dokumen lain?
-2. Leader itu jenjang wewenang (bisa approve) atau hanya penamaan jabatan?
-3. Rekonsiliasi bank: unggah rekening koran (CSV/Excel) atau input manual?
-4. Kalau ada beberapa cabang, laporan keuangan digabung atau per cabang?
+1. **Faktur Penerimaan** itu apa? (Accurate tidak punya menu ini; yang ada Penerimaan Penjualan.) Sudah ditanya di grup, belum dijawab.
+2. **Rekonsiliasi + Biaya Selisih**: biaya selisih dicatat ke akun apa, dan rekonsiliasi pakai unggah rekening koran atau manual?
+3. **Penerimaan** (Kas & Bank) dipakai untuk apa saja selain pelunasan piutang?
+4. **Kelompok akses** dikelompokkan berdasarkan apa (jabatan/divisi), dan apakah custom hak akses hanya untuk staf/leader?
+5. **Akun perkiraan** apakah hanya penamaan kode, atau jadi basis semua laporan (pendapatan/beban/neraca)?
+6. **Leader** itu jenjang wewenang (bisa menyetujui) atau hanya nama jabatan?
+7. **Excel contoh** dari bagian operasional (keuangan/operasional/purchasing) — kapan bisa didapat? Ini yang menentukan bentuk laporan & kolom yang klien pakai sehari-hari.
+
+---
+
+## 11. Langkah berikutnya
+
+1. Tunggu jawaban Fatih atas 7 pertanyaan di §10 (terutama Faktur Penerimaan & biaya selisih).
+2. Minta file Excel 3 divisi ke bagian operasional; pakai sebagai acuan kolom laporan.
+3. Setelah jawaban masuk: susun skema Level B (tabel COA/jurnal + titik posting otomatis) sebagai dokumen teknis terpisah.
+4. Jangan mulai coding akuntansi sebelum keputusan §10.1 diambil.
 
 ---
 
 ## 12. Ringkasan sekali baca
 
-- Klien tidak minta "tambah menu"; dia minta **sistem punya pembukuan** supaya bisa menjawab utang, piutang, persediaan, laba.
-- Kertas = **daftar menu Accurate** yang dipangkas sesuai 4 role.
-- Chat = **aturan akuntansinya** (faktur jadi hutang, jurnal umum untuk arus kas, stok tergantung jenis barang).
-- Accurate = **bentuk teknisnya** (tombol Ambil, dokumen berantai, jurnal otomatis, matriks hak akses).
-- Kita kuat di **operasional** (presensi, shift, stok, pengajuan pembelian), lemah di **pembukuan** (COA, jurnal, hutang/piutang, laporan keuangan).
-- Prioritas keputusan: **poin 11.1 (double-entry)**. Semua sisanya mengikuti.
+- Klien (= om-nya Fatih; Fatih penghubung) minta **pembukuan**, bukan tambah menu.
+- Kertas = **daftar menu Accurate** yang dipangkas per role; chat = **aturan akuntansi** + jawaban bertahap (3 menu Kas & Bank belum dijawab); Accurate = **bentuk teknis**.
+- Accurate: dokumen berantai + jurnal otomatis + **persetujuan per 26 jenis dokumen** + hak akses matriks. Transfer Bank tanpa biaya; tidak ada menu "Faktur Penerimaan" maupun "Penyetuju Transaksi".
+- Kita: kuat di operasional (presensi, shift, stok, pengajuan pembelian), dan **sudah** otomatis membuat draft kas keluar saat penerimaan barang — tapi tetap tanpa utang, tanpa nilai persediaan, tanpa jurnal, dan laba = kas masuk − kas keluar.
+- Keputusan termahal: **cara menempelkan double-entry** (§10.1). Sisanya mengikuti.
