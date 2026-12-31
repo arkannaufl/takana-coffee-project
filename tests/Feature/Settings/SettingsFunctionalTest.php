@@ -153,12 +153,11 @@ test('ambang persetujuan pengajuan mengikuti setting', function () {
         ->and($policy->decide($purchasing, $purchase))->toBeTrue();
 });
 
-test('radius presensi bawaan dipakai sebagai nilai awal form cabang', function () {
-    Setting::put('attendance_radius_default', 175);
+test('form cabang baru memakai radius bawaan 150 meter', function () {
     $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
     $this->actingAs($admin)->get(route('branches.index'))
         ->assertOk()
         ->assertSee('name="radius_m"', false)
-        ->assertSee('value="175"', false);
+        ->assertSee('value="150"', false);
 });

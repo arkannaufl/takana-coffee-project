@@ -70,14 +70,6 @@ class SettingController extends Controller
                 'min' => 0,
             ],
             [
-                'key' => 'attendance_radius_default',
-                'label' => 'Radius presensi bawaan',
-                'help' => 'Radius geofence bawaan untuk cabang baru.',
-                'type' => 'number',
-                'suffix' => 'meter',
-                'min' => 1,
-            ],
-            [
                 'key' => 'photo_retention_months',
                 'label' => 'Retensi foto presensi',
                 'help' => 'Foto selfie presensi lebih lama dari batas ini dihapus otomatis.',

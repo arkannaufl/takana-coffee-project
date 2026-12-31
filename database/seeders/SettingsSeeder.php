@@ -13,7 +13,6 @@ class SettingsSeeder extends Seeder
             ['key' => 'izin_with_attachment_exempts_quota', 'value' => true, 'group' => 'bool'],
             ['key' => 'cuti_quota_days', 'value' => 12, 'group' => 'number'],
             ['key' => 'approval_threshold', 'value' => 1000000, 'group' => 'number'],
-            ['key' => 'attendance_radius_default', 'value' => 150, 'group' => 'number'],
             ['key' => 'photo_retention_months', 'value' => 2, 'group' => 'number'],
             ['key' => 'item_photo_retention_months', 'value' => 12, 'group' => 'number'],
             ['key' => 'checkin_late_limit_minutes', 'value' => 30, 'group' => 'number'],

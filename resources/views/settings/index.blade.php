@@ -17,7 +17,7 @@
 
             <x-ui.card title="Presensi & Kuota Cuti">
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    @foreach (collect($definitions)->whereIn('key', ['cuti_quota_days', 'checkin_late_limit_minutes', 'checkout_reason_grace_minutes', 'checkout_max_days', 'attendance_radius_default', 'photo_retention_months']) as $definition)
+                    @foreach (collect($definitions)->whereIn('key', ['cuti_quota_days', 'checkin_late_limit_minutes', 'checkout_reason_grace_minutes', 'checkout_max_days', 'photo_retention_months']) as $definition)
                         <div>
                             <x-ui.form-input
                                 :id="$definition['key']"

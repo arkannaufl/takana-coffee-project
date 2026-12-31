@@ -51,15 +51,16 @@ test('mark absent idempotent dan tidak membuat alpha ganda', function () {
 
 test('presensi terbuka melewati batas hari ditutup sebagai alpha', function () {
     $data = jobFixtures();
+    $workDate = today()->subDays(10);
     $attendance = Attendance::create([
         'user_id' => $data['user']->id,
         'branch_id' => $data['branch']->id,
         'shift_schedule_id' => $data['schedule']->id,
-        'work_date' => today()->subDays(10),
-        'check_in_at' => now()->subDays(10)->setTime(7, 5),
+        'work_date' => $workDate,
+        'check_in_at' => $workDate->copy()->setTime(7, 5),
         'status' => 'terlambat',
     ]);
-    $balance = app(LeaveBalanceService::class)->forUser($data['user'], (int) today()->year);
+    $balance = app(LeaveBalanceService::class)->forUser($data['user'], (int) $workDate->year);
 
     (new MarkAbsentAttendance(today()))->handle();
 

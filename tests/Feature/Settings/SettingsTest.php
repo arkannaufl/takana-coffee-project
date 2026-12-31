@@ -35,7 +35,6 @@ test('admin menyimpan batas telat check-in dan batas alasan checkout', function 
             'checkout_reason_grace_minutes' => 15,
             'checkout_max_days' => 3,
             'approval_threshold' => 1000000,
-            'attendance_radius_default' => 150,
             'photo_retention_months' => 2,
             'item_photo_retention_months' => 12,
         ])
@@ -55,7 +54,6 @@ test('manager operasional dapat menyimpan kuota cuti dan kriteria penilaian', fu
             'checkout_reason_grace_minutes' => 30,
             'checkout_max_days' => 7,
             'approval_threshold' => 1000000,
-            'attendance_radius_default' => 150,
             'photo_retention_months' => 2,
             'item_photo_retention_months' => 12,
             'izin_with_attachment_exempts_quota' => '1',
@@ -76,7 +74,6 @@ test('nilai batas menit wajib angka dan tidak negatif', function () {
             'checkout_reason_grace_minutes' => 'abc',
             'checkout_max_days' => 0,
             'approval_threshold' => 1000000,
-            'attendance_radius_default' => 150,
             'photo_retention_months' => 2,
             'item_photo_retention_months' => 12,
         ])
