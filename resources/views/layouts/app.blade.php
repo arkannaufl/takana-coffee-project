@@ -42,12 +42,12 @@
             </a>
         </div>
 
-        <nav class="no-scrollbar flex-1 overflow-y-auto" aria-label="Navigasi utama">
+        <nav data-sidebar-nav class="no-scrollbar flex-1 overflow-y-auto" aria-label="Navigasi utama">
             @include('partials.sidebar')
         </nav>
     </aside>
 
-    <div class="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
+    <div data-scroll-area class="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
         {{-- Header mengikuti takana-demo-ui: tinggi datang dari padding (py-3 / xl:py-4),
              bukan h-16, supaya ukuran tombol 40/44px dan jarak antar elemen sama. --}}
         <header class="sticky top-0 z-50 flex w-full shrink-0 border-coffee-200 bg-coffee-50 xl:border-b dark:border-coffee-800 dark:bg-coffee-card">

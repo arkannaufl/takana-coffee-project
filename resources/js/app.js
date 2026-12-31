@@ -209,6 +209,95 @@ sidebar?.querySelectorAll('a[data-sidebar-item][href]').forEach((tautan) => {
     });
 });
 
+// Konten dan sidebar bergulir di kontainernya sendiri, bukan di window, jadi
+// browser tidak memulihkan posisinya saat kembali dari halaman lain. Tanpa ini
+// halaman master data terasa "ngulang dari atas" tiap kali dibuka lagi.
+const navSidebar = document.querySelector('[data-sidebar-nav]');
+const areaGulir = document.querySelector('[data-scroll-area]');
+
+const bacaPosisi = (kunci) => {
+    try {
+        const nilai = window.sessionStorage.getItem(kunci);
+
+        return nilai === null ? null : Number(nilai);
+    } catch {
+        return null;
+    }
+};
+
+const simpanPosisi = (kunci, nilai) => {
+    try {
+        window.sessionStorage.setItem(kunci, String(Math.round(nilai)));
+    } catch {
+        // Mode privat atau kuota penuh: gulir tetap jalan, hanya tidak diingat.
+    }
+};
+
+const pantauGulir = (elemen, kunci) => {
+    if (!elemen) {
+        return null;
+    }
+
+    let jeda;
+
+    elemen.addEventListener(
+        'scroll',
+        () => {
+            window.clearTimeout(jeda);
+            jeda = window.setTimeout(() => simpanPosisi(kunci, elemen.scrollTop), 120);
+        },
+        { passive: true },
+    );
+
+    window.addEventListener('pagehide', () => simpanPosisi(kunci, elemen.scrollTop));
+
+    return {
+        pulihkan: () => {
+            const posisi = bacaPosisi(kunci);
+
+            if (posisi !== null) {
+                elemen.scrollTop = posisi;
+            }
+        },
+    };
+};
+
+const pantauSidebar = pantauGulir(navSidebar, 'gulir:sidebar');
+const pantauKonten = pantauGulir(areaGulir, `gulir:konten:${window.location.pathname}${window.location.search}`);
+
+if (pantauSidebar) {
+    pantauSidebar.pulihkan();
+
+    // Grup menu lain bisa terbuka/tertutup antar halaman, jadi pastikan item
+    // aktif tetap kelihatan walaupun posisi gulir lama sudah dipulihkan.
+    const itemAktif = navSidebar?.querySelector('[aria-current="page"]');
+    const kotakNav = navSidebar?.getBoundingClientRect();
+    const kotakItem = itemAktif?.getBoundingClientRect();
+
+    if (itemAktif && kotakNav && kotakItem && (kotakItem.top < kotakNav.top || kotakItem.bottom > kotakNav.bottom)) {
+        itemAktif.scrollIntoView({ block: 'nearest' });
+        simpanPosisi('gulir:sidebar', navSidebar.scrollTop);
+    }
+}
+
+// Kembali ke halaman sebelumnya atau reload: konten kembali ke posisi terakhir.
+// Navigasi biasa ke halaman baru tetap mulai dari atas.
+const tipeNavigasi = () => performance.getEntriesByType('navigation')[0]?.type ?? 'navigate';
+const pulihkanKonten = () => {
+    if (['back_forward', 'reload'].includes(tipeNavigasi())) {
+        pantauKonten?.pulihkan();
+    }
+};
+
+pulihkanKonten();
+
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+        pantauSidebar?.pulihkan();
+        pantauKonten?.pulihkan();
+    }
+});
+
 // Grup menu: satu panel terbuka, tinggi dianimasikan lewat .menu-panel.
 const menuGroups = sidebar ? [...sidebar.querySelectorAll('[data-menu-group-btn]')] : [];
 

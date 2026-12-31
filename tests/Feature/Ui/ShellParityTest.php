@@ -113,6 +113,24 @@ it('merender sidebar dengan rel ikon dan panel grup yang bisa dilipat', function
         ->toContain('data-menu-panel')
         ->toContain('menu-group-icon');
 });
+it('memulihkan posisi gulir sidebar dan konten setelah kembali', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $html = $this->actingAs($admin)->get(route('branches.index'))->assertOk()->getContent();
+    $js = File::get(resource_path('js/app.js'));
+
+    // Konten dan sidebar bergulir di kontainer sendiri, jadi browser tidak
+    // memulihkannya otomatis saat back/forward.
+    expect($html)
+        ->toContain('data-scroll-area')
+        ->toContain('data-sidebar-nav')
+        ->and($js)->toContain("document.querySelector('[data-scroll-area]')")
+        ->toContain("document.querySelector('[data-sidebar-nav]')")
+        ->toContain('sessionStorage')
+        ->toContain('back_forward')
+        ->toContain('pageshow');
+});
+
 it('mengumumkan status sidebar dan menutupnya lewat tombol escape', function () {
     $admin = User::factory()->create(['role' => 'admin']);
 
