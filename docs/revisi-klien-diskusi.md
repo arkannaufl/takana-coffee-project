@@ -3,7 +3,7 @@
 
 **Disusun untuk:** diskusi tim
 **Sumber:** chat WhatsApp Fatih Hamam (dibaca ulang sampai pesan terbaru), 3 lembar gambar tangan blueprint, screenshot per role, penelusuran langsung Accurate Online (`takana`), dan pembacaan kode sistem kita
-**Versi:** v2 — 1 Januari 2027 (menggantikan v1; ada 2 koreksi, lihat §1.1)
+**Versi:** v2.1 — 1 Januari 2027 (menggantikan v1; ada 2 koreksi, lihat §1.1)
 
 ---
 
@@ -183,7 +183,7 @@ Tidak ada ambang nominal di daftar ini — persetujuan bersifat **per jenis doku
 
 ## 6. Contoh konkret: beli bahan Rp 1.000.000, dibayar 2 minggu kemudian
 
-**Accurate**
+**Accurate** — baris jurnal di bawah adalah **model standar Accurate** (dokumen berantai + dua sisi), bukan hasil pengamatan transaksi nyata; database simulasi masih kosong sehingga jurnal belum pernah terbentuk di layar.
 
 | Langkah | Dokumen | Jurnal |
 | --- | --- | --- |
@@ -294,7 +294,37 @@ Urutan disarankan: **B → A → C**, karena A dan C menumpang di atas dokumen y
 
 ---
 
-## 12. Ringkasan sekali baca
+## 12. Status bukti: terverifikasi vs asumsi
+
+Supaya tidak ada yang dipakai sebagai "fakta" padahal dugaan.
+
+**Terverifikasi langsung (bisa ditunjuk layarnya / kodenya)**
+
+- 10 modul & daftar menu Accurate; tidak ada menu `Penyetuju Transaksi`, tidak ada `Faktur Penerimaan` di Kas & Bank.
+- `Preferensi → Persetujuan`: 26 centang per jenis dokumen beserta nama field-nya.
+- `Transfer Bank`: field `fromBank`, `fromBankAmount`, `toBank` — tanpa biaya.
+- `Rekonsiliasi Bank`: `bank`, `startDate`, `endDate`; panel REKENING BANK vs JURNAL ACCURATE.
+- `Jurnal Umum`: Total Debit vs Total Credit; `Pencatatan Beban` punya toggle Hutang Beban.
+- `Barang & Jasa`: Jenis Barang = Persediaan / Non Persediaan / Jasa / Grup (form Penerimaan Barang tanpa saklar stok).
+- `Akses Grup`: matriks modul × Aktif/Buat/Ubah/Hapus/Lihat, Akses Menu, Salin Hak.
+- Sistem kita: skema `cash_transactions`, `items`, `purchase_requests`; `PurchaseReceiptController` membuat draft kas keluar; `ProfitLossQuery` memakai kas `final`; policy ambang Rp 1.000.000; role 4 + division 3; **0 rute penjualan**; **tidak ada tabel kategori/satuan** (satuan = enum 7 nilai); 10 kunci setting.
+
+**Asumsi / inferensi (jangan dipakai sebagai dasar kontrak)**
+
+| Hal | Status | Kenapa |
+| --- | --- | --- |
+| Klien = om-nya Fatih, Fatih penghubung | Inferensi dari *"ke om lu"* dan *"nunggu lu meet sama om lu"* | Belum ada pernyataan eksplisit siapa pemilik |
+| Video call 00:41 berdurasi 46 menit | Angka dari kartu panggilan | Bisa jadi 4,6 menit; tidak penting, tapi jangan dikutip sebagai notulen |
+| Trial Accurate s/d 31 Januari 2027 | Dari tampilan kartu database | Bukan halaman langganan |
+| PO tidak menulis jurnal; Penerimaan Barang Dr Persediaan / Cr belum ditagih; Faktur → Hutang Usaha; Pembayaran → Bank | Model standar Accurate | Belum diuji transaksi nyata (DB simulasi kosong) |
+| "Faktur Penerimaan" = Penerimaan Penjualan | Hipotesis | Klien belum menjawab saat ditanya |
+| "Biaya selisih" = akun penampung selisih rekonsiliasi | Inferensi dari nama | Tidak ada field/menu bernama itu di Accurate |
+
+**Kesalahan yang sempat terjadi dan sudah dibetulkan:** klaim "terima barang tidak membuat kas keluar" (salah, lihat §1.1) dan status persetujuan Accurate yang tadinya "belum terverifikasi".
+
+---
+
+## 13. Ringkasan sekali baca
 
 - Klien (= om-nya Fatih; Fatih penghubung) minta **pembukuan**, bukan tambah menu.
 - Kertas = **daftar menu Accurate** yang dipangkas per role; chat = **aturan akuntansi** + jawaban bertahap (3 menu Kas & Bank belum dijawab); Accurate = **bentuk teknis**.
